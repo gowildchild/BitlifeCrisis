@@ -3,6 +3,7 @@
   "protocol": {
     "name": "PolyCrisis",
     "filename": "bltc_polycrisis.json",
+    "description": "A polymorphic handshake protocol usable for Bitlife Crisis and other purposes",
     "version": 1,
     "magic_hex": "4152",
     "prefix": "PC1",
