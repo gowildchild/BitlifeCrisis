@@ -1,0 +1,201 @@
+{
+  "$schema": "https://github.com/gowildchild/BitlifeCrisis/PolyCrisis",
+  "protocol": {
+    "name": "PolyCrisis",
+    "filename": "bltc_polycrisis.json",
+    "version": 1,
+    "magic_hex": "4152",
+    "prefix": "PC1",
+    "endianness": "big",
+    "word_bits": 32,
+    "polysize_bits": 48,
+    "namespace_uuid": "d94f2b80-3c1a-5e7d-9b42-6a8f0c5e1d3b"
+  },
+  "polysize_layout": {
+    "description": "48-bit (6-byte) geometry header partitioned into 6 x 8-bit slots.",
+    "slots": [
+      { "name": "flags",           "byte_index": 0, "bit_shift": 40, "bits": 8, "enum": "PolySizeFlag" },
+      { "name": "system_words",    "byte_index": 1, "bit_shift": 32, "bits": 8, "zone": "system" },
+      { "name": "prep_words",      "byte_index": 2, "bit_shift": 24, "bits": 8, "zone": "preparation" },
+      { "name": "step_count",      "byte_index": 3, "bit_shift": 16, "bits": 8, "zone": "steps" },
+      { "name": "provision_words", "byte_index": 4, "bit_shift": 8,  "bits": 8, "zone": "provisioning" },
+      { "name": "usage_words",     "byte_index": 5, "bit_shift": 0,  "bits": 8, "zone": "usage" }
+    ],
+    "default_zone_order": [
+      "system",
+      "preparation",
+      "steps",
+      "provisioning",
+      "usage"
+    ]
+  },
+  "attestation_pillars": [
+    { "slot": 0, "pillar": "WHAT_YOU_USE",  "field": "allowed_asn",        "bits": 32, "description": "BGP Autonomous System Number permitted to connect (0 = any)" },
+    { "slot": 1, "pillar": "WHAT_YOU_HAVE", "field": "fingerprint_32",     "bits": 32, "description": "Hardware, silicon DMI UUID, UDID, or LAN gateway fingerprint" },
+    { "slot": 2, "pillar": "WHAT_YOU_KNOW", "field": "owner_admin_secret", "bits": 32, "description": "XOR-masked secret combination known only to owner and/or admin" },
+    { "slot": 3, "pillar": "WHAT_YOU_ARE",  "field": "identity_are_32",    "bits": 32, "description": "CustomUser UUID + reference + WebAuthn/Passkey/biometric assertion" }
+  ],
+  "bitmasks": {
+    "PolySizeFlag": {
+      "width_bits": 8,
+      "flags": {
+        "NONE":               0,
+        "SYSTEM_BINDING":     1,
+        "TOKEN_PREPARATION":  2,
+        "INTERMEDIATE_STEPS": 4,
+        "PROVISION_PAYLOAD":  8,
+        "ACTIVE_USAGE":       16,
+        "DYNAMIC_TRAILER":    32,
+        "ARGORITHM_CANARY":   64,
+        "COMPRESSED_BODY":    128
+      }
+    },
+    "PolyFieldFlag": {
+      "width_bits": 32,
+      "description": "Self-describing selector: each set bit adds 1 x 32-bit word in ascending bit order.",
+      "flags": {
+        "NONE":               0,
+        "NONCE_32":           1,
+        "MONOTONIC_COUNTER":  2,
+        "ISSUED_AT_EPOCH":    4,
+        "EXPIRES_AT_EPOCH":   8,
+        "WINDOW_STEP_64S":    16,
+        "MAX_USES_REMAINING": 32,
+        "ROLLING_SALT_32":    64,
+        "SESSION_EPOCH_HASH": 128,
+        "METHOD_UUID_32":     256,
+        "RULE_CHAIN_REF":     512,
+        "TARGET_OBJECT_ID":   1024,
+        "USER_REF_HASH_32":   2048,
+        "PAYLOAD_LEN_CRC16":  4096,
+        "RATE_BUCKET_LIMIT":  8192,
+        "CANARY_VECTOR_32":   16384,
+        "EXTENSION_WORDS":    32768
+      }
+    },
+    "PolyCrypto": {
+      "width_bits": 16,
+      "flags": {
+        "NONE":              0,
+        "HMAC_TAG_128":      1,
+        "AEAD_ENVELOPE":     2,
+        "HKDF_USER_BOUND":   4,
+        "XOR_SECRET_MASK":   8,
+        "ECDH_KEY_EXCHANGE": 16,
+        "CMS_PKCS7_SIGN":    32,
+        "GPG_ARMORED":       64,
+        "ROLLING_SALT":      128
+      }
+    },
+    "PolyAlgorithm": {
+      "width_bits": 16,
+      "flags": {
+        "NONE":              0,
+        "CRC32":             1,
+        "MODULO_256":        2,
+        "SHA256":            4,
+        "SHA512":            8,
+        "BLAKE2B":           16,
+        "AES_256_GCM":       32,
+        "CHACHA20_POLY1305": 64,
+        "X25519_ED25519":    128
+      }
+    },
+    "PolyVerify": {
+      "width_bits": 16,
+      "flags": {
+        "NONE":              0,
+        "CRC32_HEADER":      1,
+        "MOD256_INVARIANT":  2,
+        "ASN_REPUTATION":    4,
+        "DEVICE_ATTEST":     8,
+        "SECRET_KNOWLEDGE":  16,
+        "IDENTITY_WEBAUTHN": 32,
+        "REPLAY_COUNTER":    64,
+        "SCRIPT_SELF_HASH":  128,
+        "CANARY_HEARTBEAT":  256
+      }
+    },
+    "PolyHandshake": {
+      "width_bits": 16,
+      "flags": {
+        "NONE":             0,
+        "STATELESS_SINGLE": 1,
+        "CHALLENGE_64S":    2,
+        "RADIUS_OOB_GATE":  4,
+        "DEVICE_CODE_QR":   8,
+        "WEBAUTHN_ASSERT":  16,
+        "OIDC_PKCE_EXCH":   32,
+        "NGINX_AUTH_REQ":   64,
+        "MUTUAL_TLS_CERT":  128
+      }
+    },
+    "PolyUsageFlag": {
+      "width_bits": 16,
+      "flags": {
+        "NONE":               0,
+        "ALWAYS_ON_DEMAND":   1,
+        "CONTINUOUS_ATTEST":  2,
+        "AUTO_KEY_ROTATION":  4,
+        "IDLE_TIMEOUT_LOCK":  8,
+        "BANDWIDTH_QUOTA":    16,
+        "USAGE_TELEMETRY":    32,
+        "SELF_HEAL_REBUILD":  64,
+        "REMOTE_KILL_SWITCH": 128
+      }
+    },
+    "PolyGlue": {
+      "width_bits": 16,
+      "internal_only": true,
+      "flags": {
+        "NONE":               0,
+        "USER_SESSION_BIND":  1,
+        "OBLIVIOUS_XOR_MASK": 2,
+        "SILENT_HONEY_SNARE": 4,
+        "AUTO_ROLLING_SALT":  8,
+        "NGINX_CACHE_SYNC":   16,
+        "WEBFINGER_HYDRATE":  32,
+        "AUDIT_FORENSIC_LOG": 64,
+        "DUMB_CLIENT_SPLIT":  128
+      }
+    }
+  },
+  "endpoints": {
+    "django-dashboard-internal": {
+      "plane": 1,
+      "polysize": {
+        "flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "INTERMEDIATE_STEPS", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER"],
+        "system_words": 2,
+        "prep_words": 2,
+        "step_count": 1,
+        "provision_words": 2,
+        "usage_words": 1
+      },
+      "crypto": ["AEAD_ENVELOPE", "HKDF_USER_BOUND", "XOR_SECRET_MASK"],
+      "algorithms": ["AES_256_GCM", "SHA256", "CRC32", "MODULO_256"],
+      "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "ASN_REPUTATION", "DEVICE_ATTEST", "SECRET_KNOWLEDGE", "IDENTITY_WEBAUTHN", "REPLAY_COUNTER"],
+      "handshake": ["STATELESS_SINGLE", "WEBAUTHN_ASSERT"],
+      "trailer_fields": ["NONCE_32", "MONOTONIC_COUNTER", "EXPIRES_AT_EPOCH", "METHOD_UUID_32"],
+      "usage": ["ALWAYS_ON_DEMAND", "USAGE_TELEMETRY", "REMOTE_KILL_SWITCH"],
+      "glue": ["USER_SESSION_BIND", "SILENT_HONEY_SNARE", "WEBFINGER_HYDRATE", "AUDIT_FORENSIC_LOG"]
+    },
+    "external-gateway-provider": {
+      "plane": 2,
+      "polysize": {
+        "flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER", "ARGORITHM_CANARY"],
+        "system_words": 2,
+        "prep_words": 2,
+        "step_count": 0,
+        "provision_words": 2,
+        "usage_words": 1
+      },
+      "crypto": ["HMAC_TAG_128", "XOR_SECRET_MASK", "ROLLING_SALT"],
+      "algorithms": ["SHA256", "CRC32", "MODULO_256"],
+      "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "ASN_REPUTATION", "REPLAY_COUNTER", "CANARY_HEARTBEAT"],
+      "handshake": ["CHALLENGE_64S", "RADIUS_OOB_GATE", "NGINX_AUTH_REQ"],
+      "trailer_fields": ["NONCE_32", "WINDOW_STEP_64S", "ROLLING_SALT_32", "CANARY_VECTOR_32"],
+      "usage": ["CONTINUOUS_ATTEST", "AUTO_KEY_ROTATION", "REMOTE_KILL_SWITCH"],
+      "glue": ["OBLIVIOUS_XOR_MASK", "SILENT_HONEY_SNARE", "NGINX_CACHE_SYNC", "DUMB_CLIENT_SPLIT"]
+    }
+  }
+}
