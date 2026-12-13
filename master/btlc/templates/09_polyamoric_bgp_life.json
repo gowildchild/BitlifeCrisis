@@ -1,0 +1,76 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/btlc/templates/",
+    "filename": "09_polyamoric_bgp_life.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/09_polyamoric_bgp_life.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "09_polyamoric_bgp_life",
+    "version": "0.1.0",
+    "title": "PoC 09 — PolyAmoric BGP Anti-Spoofing Chain (GREEN / ORANGE / RED)",
+    "name": "PolyAmoric BGP Path & Monotonic Flow Chain",
+    "description": "Port of Argorithm/polyamoric BGP-TACO hop-by-hop attestation, enforcing monotonic counter progression and consecutive ASN + 1 path continuity.",
+    "summary": "Stateful-in-wire BGP anti-spoofing chain: GREEN when monotonic counter advances AND next_asn == prev_asn + 1 AND correct trace; ORANGE when ASNs drift; RED when counter reverses or mirror math breaks (15s cooldown or soft reset).",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol",
+    "envelope": "sha256-of-envelope"
+  },
+  "protocol": {
+    "plane": "PLANE_HYBRID",
+    "domain": "bgp_anti_spoofing_flow",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": { "color_hex": "#00FFAA", "label": "POLYAMORIC GREEN — MONOTONIC & ASN+1 VERIFIED", "icon": "check-circle-fill" },
+      "ORANGE_DRIFT_WARN": { "color_hex": "#FFA500", "label": "POLYAMORIC ORANGE — BGP ASN CHAIN DRIFT", "icon": "exclamation-triangle-fill" },
+      "RED_LOCK_BREACH": { "color_hex": "#FF2A55", "label": "POLYAMORIC RED — COUNTER REVERSAL LOCK (15s / SOFT RESET)", "icon": "octagon-fill" }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "INTERMEDIATE_STEPS", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER", "ARGORITHM_CANARY"],
+    "zones": {
+      "system_words": 2,
+      "prep_words": 2,
+      "step_count": 4,
+      "provision_words": 2,
+      "usage_words": 1,
+      "extension_words": 0
+    },
+    "trailer_fields": ["NONCE_32", "MONOTONIC_COUNTER", "EXPIRES_AT_EPOCH", "ROLLING_SALT_32", "CANARY_VECTOR_32"],
+    "crypto": ["HMAC_TAG_128", "XOR_SECRET_MASK", "ROLLING_SALT"],
+    "algorithms": ["SHA256", "CRC32", "MODULO_256"],
+    "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "ASN_REPUTATION", "REPLAY_COUNTER", "CANARY_HEARTBEAT"],
+    "handshake": ["STATELESS_SINGLE", "NGINX_AUTH_REQ"],
+    "usage": ["CONTINUOUS_ATTEST", "AUTO_KEY_ROTATION", "USAGE_TELEMETRY"],
+    "glue": ["USER_SESSION_BIND", "SILENT_HONEY_SNARE", "AUTO_ROLLING_SALT", "AUDIT_FORENSIC_LOG"]
+  },
+  "register_map": {
+    "register_count": 16,
+    "word_width_bits": 32,
+    "slots": [
+      { "alias": "VM_OUTCOME", "register": "R0", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "FAULT_ACCUM", "register": "R1", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "SCRATCH_EXPECTED_ASN", "register": "R2", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META", "comment": "Computed PREV_CHAIN_ASN + 1" },
+      { "alias": "SCRATCH_RESET_DIGEST", "register": "R3", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "WIRE_PREV_ASN", "register": "R4", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_USE", "comment": "Previous BGP ASN saved in wire chain state" },
+      { "alias": "LIVE_NEXT_ASN", "register": "R5", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "next_asn", "pillar": "WHAT_YOU_USE", "comment": "Incoming hop BGP ASN (must equal WIRE_PREV_ASN + 1 for GREEN)" },
+      { "alias": "FLOW_COUNTER_UP", "register": "R6", "datasize": "WORD", "slice_index": 1, "bit_offset": 16, "bit_mask": "0xFFFF0000", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "Monotonic 65536-scale flow up-counter" },
+      { "alias": "FLOW_COUNTER_DOWN", "register": "R6", "datasize": "WORD", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x0000FFFF", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "Mirror complement: FLOW_COUNTER_UP + FLOW_COUNTER_DOWN == 65535" },
+      { "alias": "LIVE_PREV_COUNTER", "register": "R7", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "prev_counter", "pillar": "COUNTER" },
+      { "alias": "WIRE_SOFT_RESET_KEY", "register": "R8", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_KNOW", "comment": "Authorized cryptographic soft-reset key digest" },
+      { "alias": "LIVE_SOFT_RESET_TOKEN", "register": "R9", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "soft_reset_token", "pillar": "WHAT_YOU_KNOW" },
+      { "alias": "WIRE_LOCK_RELEASE_EPOCH", "register": "R10", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "TEMPORAL", "comment": "15-second cooldown expiration timestamp after RED lock" },
+      { "alias": "LIVE_UNIX_EPOCH", "register": "R11", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "unix_epoch", "pillar": "TEMPORAL" },
+      { "alias": "ROLLING_SALT", "register": "R12", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "WHAT_YOU_KNOW" },
+      { "alias": "CANARY_VECTOR", "register": "R13", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "WHAT_YOU_HAVE" }
+    ]
+  },
