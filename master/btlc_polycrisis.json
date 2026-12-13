@@ -5,13 +5,22 @@
     "path": "/tree/main/master/",
     "filename": "btlc_polycrisis.json"
   },
-  "title": "BitlifeCrisis - PolyCrisis Handshake Protocol",
-  "location": "https://github.com/gowildchild/BitlifeCrisis/PolyCrisis",
-  "protocol": {
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",  
     "name": "PolyCrisis",
-    "sha256": "sha256 hash of file",
-    "description": "A polymorphic handshake protocol usable for Bitlife Crisis and other purposes",
-    "version": 1,
+    "title": "BitlifeCrisis - PolyCrisis Handshake Protocol",
+    "version": "0.1.0",
+    "description": "A polymorphic handshake protocol usable for Bitlife Crisis and other purposes",    
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol"
+  },
+  "protocol": {
     "magic_hex": "4152",
     "prefix": "PC1",
     "endianness": "big",
