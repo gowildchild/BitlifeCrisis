@@ -1,9 +1,10 @@
 {
-  "$schema": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/02_otp_restrictions.json",
+  "$schema": "../../02_otp_restrictions.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/btlc/templates/",
-    "filename": "02_otp_restrictions.json"
+    "filename": "02_otp_restrictions.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/02_otp_restrictions.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
