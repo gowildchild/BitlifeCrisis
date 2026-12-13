@@ -1,0 +1,157 @@
+{
+  "$schema": "https://github.com/gowildchild/BitlifeCrisis/",
+  "protocol": {
+    "name": "PolyPerpetual",
+    "companion_protocol": "PolyAmoric",
+    "filename": "btlc_perpetual.json",
+    "version": 1,
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0",
+    "endianness": "big",
+    "instruction_atom_format": ">BBBBI",
+    "instruction_atom_bytes": 8,
+    "register_scaling": {
+      "min_registers": 4,
+      "max_registers": "UNBOUNDED_BY_PROFILE",
+      "word_width_bits": 32,
+      "merged_64bit_supported": true,
+      "sub_slices": ["BOOL", "NIBBLE", "BYTE", "WORD", "DOUBLE"]
+    }
+  },
+  "bitmasks": {
+    "PerpetualMode": {
+      "width_bits": 8,
+      "flags": {
+        "NONE": 0,
+        "SINGLE_USE_BURN": 1,
+        "RATCHET_FORWARD": 2,
+        "MIRROR_EQUILIBRIUM": 4,
+        "ROLLING_SALT_XOR": 8,
+        "EPOCH_WINDOW_1M": 16,
+        "SELF_HEAL_LAG_T1": 32,
+        "LOCAL_VAULT_PERSIST": 64,
+        "DYNAMIC_ENDPOINT_MORPH": 128
+      }
+    },
+    "PolyAmoricState": {
+      "width_bits": 8,
+      "flags": {
+        "NONE": 0,
+        "GREEN_ALL_CLEAR": 1,
+        "ORANGE_DRIFT_WARN": 2,
+        "RED_LOCK_BREACH": 4,
+        "HONEY_SNARE_DEFLECT": 8,
+        "COOLDOWN_15S_ACTIVE": 16,
+        "SOFT_RESET_PENDING": 32,
+        "BRICKED_ZEROED": 64
+      }
+    },
+    "EndpointMotionFlag": {
+      "width_bits": 16,
+      "flags": {
+        "NONE": 0,
+        "ADVERTISE_CHALLENGE": 1,
+        "RANDOM_FACTOR_ORDER": 2,
+        "ANY_ONE_FACTOR_SUFFICES": 4,
+        "ALL_FACTORS_REQUIRED": 8,
+        "UNFOLD_ON_TOUCH": 16,
+        "EMIT_NEXT_LOCAL_TOKEN": 32,
+        "EMIT_REDACTED_PAYLOAD": 64,
+        "TRIGGER_OUTBOUND_HOOK": 128,
+        "BIND_CLIENT_CONTEXT": 256,
+        "ROTATE_ENDPOINT_URI": 512
+      }
+    }
+  },
+  "polyperpetual_engine": {
+    "description": "Deterministic stateless kinetic ratchet: validates current capsule and emits mutated next-cycle token.",
+    "mirror_counter_invariant": {
+      "supported_scales":,
+      "equation": "(counter_up + counter_down) == (scale - 1)",
+      "step_forward": {
+        "counter_up_next": "(counter_up + step_delta) % scale",
+        "counter_down_next": "(scale - 1) - counter_up_next"
+      },
+      "countdown_mode": {
+        "trigger_at_zero": true,
+        "zero_action": "Controls.STOP | Policy.DEMAND"
+      },
+      "on_invariant_break": {
+        "polyamoric_state": "RED_LOCK_BREACH",
+        "vm_state": "State.DEFLECT",
+        "action": "ZERO_SEQUENCE_REGISTERS"
+      }
+    },
+    "temporal_convergence_wall": {
+      "epoch_unit_seconds": 60,
+      "formula": "T = floor(unix_epoch / epoch_unit_seconds)",
+      "accepted_windows": ["T", "T - 1"],
+      "grace_flag": "SELF_HEAL_LAG_T1",
+      "on_window_miss": {
+        "polyamoric_state": "RED_LOCK_BREACH",
+        "vm_state": "State.DEFLECT"
+      }
+    },
+    "rolling_salt_handover": {
+      "formula": "next_salt = (base_salt ^ context_digest_32 ^ counter_up_next ^ epoch_window) & 0xFFFFFFFF",
+      "cipher_stream_xor": "wire_word ^ rotl32(next_salt, (counter_up & 31))",
+      "integrity_check": ["CRC32", "MODULO_256"]
+    }
+  },
+  "polyamoric_engine": {
+    "description": "Stateful-in-wire BGP anti-spoofing trajectory & multi-factor dynamic handshake state machine.",
+    "states": {
+      "GREEN": {
+        "flag": "GREEN_ALL_CLEAR",
+        "vm_state": "State.FREE",
+        "color_hex": "#00FFAA",
+        "conditions": [
+          "mirror_counter_invariant == TRUE",
+          "counter_up_curr > counter_up_prev",
+          "next_asn == (prev_asn + 1) OR asn_chain_rule_valid == TRUE"
+        ],
+        "emission": "MUTATE_AND_EMIT_NEXT_TOKEN"
+      },
+      "ORANGE": {
+        "flag": "ORANGE_DRIFT_WARN",
+        "vm_state": "State.DETAINED",
+        "color_hex": "#FFA500",
+        "conditions": [
+          "mirror_counter_invariant == TRUE",
+          "counter_up_curr >= counter_up_prev",
+          "next_asn != (prev_asn + 1)"
+        ],
+        "emission": "HOLD_OR_EMIT_DEGRADED_TOKEN"
+      },
+      "RED": {
+        "flag": "RED_LOCK_BREACH",
+        "vm_state": "State.DEFLECT",
+        "color_hex": "#FF2A55",
+        "conditions": [
+          "mirror_counter_invariant == FALSE",
+          "OR counter_up_curr <= counter_up_prev (replay/reversal)",
+          "OR ecc_modulo_256_valid == FALSE"
+        ],
+        "lockout_policy": {
+          "lock_execution": true,
+          "cooldown_seconds": 15,
+          "recovery_requires": ["COOLDOWN_15S_ELAPSED", "SOFT_RESET_KEY_VALID"],
+          "honey_snare_mode": "SILENT_DEFLECT_DUMMY_STREAM"
+        }
+      }
+    },
+    "dynamic_handshake_negotiation": {
+      "description": "Allows an endpoint to advertise N required factors in arbitrary order; token dynamically unfolds and complies.",
+      "factor_resolution_modes": [
+        "ALL_ADVERTISED_FACTORS",
+        "THRESHOLD_K_OF_N",
+        "ANY_SINGLE_FACTOR_WITH_IDENTITY_ANCHOR"
+      ],
+      "on_compliance_success": {
+        "polyamoric_state": "GREEN_ALL_CLEAR",
+        "ratchet_step": true,
+        "emit_next_local_token": true
+      }
+    }
+  }
+}
