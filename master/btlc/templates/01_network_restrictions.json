@@ -1,9 +1,10 @@
 {
-  "$schema": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/01_network_restrictions.json",
+  "$schema": "../../01_network_restrictions.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/btlc/templates/",
-    "filename": "01_network_restrictions.json"
+    "filename": "01_network_restrictions.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/01_network_restrictions.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
