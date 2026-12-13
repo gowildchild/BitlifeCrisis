@@ -80,7 +80,7 @@
   "polyperpetual_engine": {
     "description": "Deterministic stateless kinetic ratchet: validates current capsule and emits mutated next-cycle token.",
     "mirror_counter_invariant": {
-      "supported_scales":,
+      "supported_scales": [16, 256, 4096, 32768, 65536],
       "equation": "(counter_up + counter_down) == (scale - 1)",
       "step_forward": {
         "counter_up_next": "(counter_up + step_delta) % scale",
