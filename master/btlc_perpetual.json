@@ -10,13 +10,14 @@
     "name": "PolyPerpetual",
     "title": "BitlifeCrisis - Perpetual Motion",
     "description": "From static stateless to stateless engine!",
-    "version": 1,
+    "version": "0.1.0",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
   "integrity": {
     "file": "sha256-of-file",
-    "meta": "sha256-of-meta"  
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol"    
   },
   "protocol": {
     "companion_protocol": "PolyAmoric",
