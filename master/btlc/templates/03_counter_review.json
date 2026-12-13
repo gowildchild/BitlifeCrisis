@@ -1,0 +1,217 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc/templates/",
+    "filename": "03_counter_review.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/03_counter_review.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "03_counter_review",
+    "version": "0.1.0",
+    "title": "PoC 03 — 256→0 Countdown, Review Counter & Cryptographic Reset Key",
+    "name": "ASN Gate with Review counter and Countdown",
+    "description": "Stateful-in-wire metered download governor with paired 256->0 countdown, review escalation at 0, and dual-word reset key at review ceiling 255.",
+    "summary": "Verifies connecting ASN == Word A; steps a 256->0 login countdown (>0 grants download; ==0 increments Word B review counter and demands file review; at 255 requires reset key derived from Words C & D).",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol",
+    "envelope": "sha256-of-envelope"
+  },
+  "protocol": {
+    "plane": "PLANE_INTERNAL",
+    "domain": "metered_access_control",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": { "color_hex": "#00FFAA", "label": "DOWNLOAD PERMITTED — COUNTER ACTIVE", "icon": "arrow-down-circle" },
+      "ORANGE_DRIFT_WARN": { "color_hex": "#FFA500", "label": "COUNTDOWN ZERO — FILE REVIEW REQUIRED", "icon": "clipboard-check" },
+      "RED_LOCK_BREACH": { "color_hex": "#FF2A55", "label": "REVIEW CEILING 255 — RESET KEY REQUIRED", "icon": "lock-fill" }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "INTERMEDIATE_STEPS", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER"],
+    "zones": {
+      "system_words": 2,
+      "prep_words": 2,
+      "step_count": 4,
+      "provision_words": 2,
+      "usage_words": 1,
+      "extension_words": 0
+    },
+    "trailer_fields": ["NONCE_32", "MONOTONIC_COUNTER", "MAX_USES_REMAINING", "ROLLING_SALT_32"],
+    "crypto": ["HMAC_TAG_128", "XOR_SECRET_MASK", "ROLLING_SALT"],
+    "algorithms": ["SHA256", "CRC32", "MODULO_256"],
+    "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "ASN_REPUTATION", "SECRET_KNOWLEDGE", "REPLAY_COUNTER"],
+    "handshake": ["STATELESS_SINGLE", "NGINX_AUTH_REQ"],
+    "usage": ["ALWAYS_ON_DEMAND", "AUTO_KEY_ROTATION", "USAGE_TELEMETRY"],
+    "glue": ["USER_SESSION_BIND", "AUTO_ROLLING_SALT", "AUDIT_FORENSIC_LOG"]
+  },
+  "register_map": {
+    "register_count": 16,
+    "word_width_bits": 32,
+    "slots": [
+      { "alias": "VM_OUTCOME", "register": "R0", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "FAULT_ACCUM", "register": "R1", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "SCRATCH_RESET_KEY", "register": "R2", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META", "comment": "Expected SHA256_TRUNC32(Word_C || Word_D)" },
+      { "alias": "SCRATCH_TMP", "register": "R3", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "WORD_A_ALLOWED_ASN", "register": "R4", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_USE", "comment": "Word A: Permitted BGP ASN" },
+      { "alias": "LOGIN_COUNTDOWN", "register": "R5", "datasize": "BYTE", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x000000FF", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "256->0 login countdown (stored as 255..0)" },
+      { "alias": "LOGIN_COUNTER_UP", "register": "R5", "datasize": "BYTE", "slice_index": 1, "bit_offset": 8, "bit_mask": "0x0000FF00", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "Mirror complement: LOGIN_COUNTER_UP + LOGIN_COUNTDOWN == 255" },
+      { "alias": "WORD_B_REVIEW_COUNTER", "register": "R6", "datasize": "BYTE", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x000000FF", "source": "WIRE_PAYLOAD", "pillar": "COUNTER", "comment": "Word B: Cumulative file review counter (0..255)" },
+      { "alias": "WORD_C_RESET_SEED_A", "register": "R7", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_KNOW", "comment": "Word C: Reset key derivation seed A" },
+      { "alias": "WORD_D_RESET_SEED_B", "register": "R8", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_KNOW", "comment": "Word D: Reset key derivation seed B" },
+      { "alias": "LIVE_ASN", "register": "R9", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "connecting_asn", "pillar": "WHAT_YOU_USE" },
+      { "alias": "LIVE_RESET_KEY", "register": "R10", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "reset_key", "pillar": "WHAT_YOU_KNOW" },
+      { "alias": "LIVE_REVIEW_ACK", "register": "R11", "datasize": "BOOL", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x00000001", "source": "LIVE_CONTEXT", "context_key": "file_review_completed", "pillar": "WHAT_YOU_ARE" },
+      { "alias": "ROLLING_SALT", "register": "R12", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "WHAT_YOU_KNOW" },
+      { "alias": "EPOCH_MINUTE", "register": "R13", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "TEMPORAL" }
+    ]
+  },
+  "endpoint_contract": {
+    "generates_dynamic_endpoint": false,
+    "motion_flags": ["EMIT_NEXT_LOCAL_TOKEN", "BIND_CLIENT_CONTEXT"],
+    "client_storage_directive": { "persist_next_token": true, "storage_key": "btlc_poc03_ratchet", "offline_capable": false }
+  },
+  "execution_pipelines": [
+    {
+      "pipeline_id": "pipe_asn_verify",
+      "description": "Verify connecting ASN matches Word A.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x02_bgp_asn_boundary",
+      "steps": [
+        {
+          "step_id": "step_asn_eq",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Validate": "CMP" },
+          "transform": "NONE",
+          "target_alias": "LIVE_ASN",
+          "operand_alias": "WORD_A_ALLOWED_ASN",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 144, "u32_imm_ref": "WORD_A_ALLOWED_ASN" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_ASN_DENY"
+    },
+    {
+      "pipeline_id": "pipe_review_ceiling_check",
+      "description": "Check if Word B review counter has reached 255; if so, require valid reset key computed from Words C & D.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_check_review_lt_255",
+          "lexicon": { "Operators": "LESSER", "Evaluation": "BELOW", "Policy": "LIMIT" },
+          "transform": "NONE",
+          "target_alias": "WORD_B_REVIEW_COUNTER",
+          "immediate": 255,
+          "atom_encoding": { "b0_op_comp": 1, "b1_shift_arith": 0, "b2_eval_valid": 16, "b3_reg_slice": 96, "u32_imm_ref": "CONST_255" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_REQUIRE_RESET_KEY"
+    },
+    {
+      "pipeline_id": "pipe_validate_reset_key",
+      "description": "Fallback when Word B == 255: compute SHA256_TRUNC32(Word_C || Word_D) and compare against LIVE_RESET_KEY.",
+      "group_mode": "OPTIONAL_FALLBACK",
+      "steps": [
+        {
+          "step_id": "step_compute_reset_digest",
+          "lexicon": { "Integrity": "HASHED", "Crypto": "WITNESS" },
+          "transform": "SHA256_TRUNC32",
+          "target_alias": "SCRATCH_RESET_KEY",
+          "operand_alias": "WORD_C_RESET_SEED_A",
+          "salt_alias": "WORD_D_RESET_SEED_B",
+          "atom_encoding": { "b0_op_comp": 0, "b1_shift_arith": 16, "b2_eval_valid": 1, "b3_reg_slice": 32, "u32_imm_ref": "WORD_D_RESET_SEED_B" }
+        },
+        {
+          "step_id": "step_cmp_reset_key",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Controls": "RESET" },
+          "transform": "NONE",
+          "target_alias": "LIVE_RESET_KEY",
+          "operand_alias": "SCRATCH_RESET_KEY",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 160, "u32_imm_ref": "SCRATCH_RESET_KEY" }
+        }
+      ],
+      "on_pass_action": "Grants.GRANT",
+      "on_fail_branch": "BRANCH_LOCKED_AWAITING_RESET"
+    },
+    {
+      "pipeline_id": "pipe_countdown_governance",
+      "description": "Evaluate 256->0 countdown: >0 allows download and decrements; ==0 increments Word B review counter and demands file review.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_countdown_gt_zero",
+          "lexicon": { "Operators": "BIGGER", "Evaluation": "ABOVE", "Arithmics": "DEC" },
+          "transform": "NONE",
+          "target_alias": "LOGIN_COUNTDOWN",
+          "immediate": 0,
+          "atom_encoding": { "b0_op_comp": 2, "b1_shift_arith": 8, "b2_eval_valid": 8, "b3_reg_slice": 80, "u32_imm_ref": "CONST_0" }
+        }
+      ],
+      "on_pass_action": "Grants.GRANT",
+      "on_fail_branch": "BRANCH_DEMAND_FILE_REVIEW"
+    }
+  ],
+  "failure_branches": {
+    "BRANCH_ASN_DENY": {
+      "action_code": "DENY_ASN_MISMATCH",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DENY",
+      "lexicon_response": "Response.ERROR",
+      "http_status_hint": 403
+    },
+    "BRANCH_DEMAND_FILE_REVIEW": {
+      "action_code": "INCREMENT_WORD_B_AND_DEMAND_FILE_REVIEW",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.NO",
+      "lexicon_response": "Response.SIGNAL",
+      "notify_channel": "file_review_gate",
+      "http_status_hint": 428
+    },
+    "BRANCH_REQUIRE_RESET_KEY": {
+      "action_code": "EVALUATE_RESET_KEY_AT_255",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.NO",
+      "lexicon_response": "Response.CRITICAL",
+      "fallback_pipeline": "pipe_validate_reset_key",
+      "http_status_hint": 423
+    },
+    "BRANCH_LOCKED_AWAITING_RESET": {
+      "action_code": "REQUIRE_RESET_KEY_WORDS_CD",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.REJECT",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 423
+    },
+    "DEFAULT_DEFLECT": {
+      "action_code": "HONEY_SNARE",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "HONEY_SNARE_DEFLECT",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    }
+  },
+  "ratchet_and_state": {
+    "perpetual_modes": ["RATCHET_FORWARD", "MIRROR_EQUILIBRIUM", "ROLLING_SALT_XOR"],
+    "counter_scale": 256,
+    "counter_direction": "DOWN_COUNTDOWN",
+    "up_counter_alias": "LOGIN_COUNTER_UP",
+    "down_counter_alias": "LOGIN_COUNTDOWN",
+    "salt_alias": "ROLLING_SALT",
+    "epoch_alias": "EPOCH_MINUTE",
+    "emit_next_token": true,
+    "compound_all_fail_branch": "DEFAULT_DEFLECT"
+  }
+}
