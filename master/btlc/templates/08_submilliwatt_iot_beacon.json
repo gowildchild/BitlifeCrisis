@@ -1,0 +1,178 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/btlc/templates/",
+    "filename": "08_submilliwatt_iot_beacon.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/08_submilliwatt_iot_beacon.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "08_submilliwatt_iot_beacon",
+    "version": "0.1.0",
+    "title": "PoC 08 — Minimal 8-Register Sub-Milliwatt IoT / Berry / eBPF Beacon",
+    "name": "Sub-Milliwatt IoT & eBPF Telemetry Beacon (8-Register Minimal)",
+    "description": "Ultra-lightweight 32-byte register footprint beacon designed for sub-milliwatt duty cycles on ESP32/Berry and XDP/eBPF packet filters.",    
+    "summary": "8-register (32-byte) profile for ESP32, Berry, Forth and eBPF packet telemetry enforcing paired counter_up + counter_down == 4095 equilibrium, silicon ID binding and zero-heap CRC32 verification.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol",
+    "envelope": "sha256-of-envelope"
+  },
+  "protocol": {
+    "plane": "PLANE_EXTERNAL",
+    "domain": "iot_submilliwatt_telemetry",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": { "color_hex": "#00FFAA", "label": "BEACON EQUILIBRIUM & SILICON VERIFIED", "icon": "cpu-fill" },
+      "ORANGE_DRIFT_WARN": { "color_hex": "#FFA500", "label": "TELEMETRY CRC OR SEQUENCE DRIFT", "icon": "wifi-off" },
+      "RED_LOCK_BREACH": { "color_hex": "#FF2A55", "label": "COUNTER EQUILIBRIUM BROKEN OR ROGUE NODE", "icon": "exclamation-diamond-fill" }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": ["SYSTEM_BINDING", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER"],
+    "zones": {
+      "system_words": 1,
+      "prep_words": 1,
+      "step_count": 3,
+      "provision_words": 1,
+      "usage_words": 1,
+      "extension_words": 0
+    },
+    "trailer_fields": ["MONOTONIC_COUNTER", "PAYLOAD_LEN_CRC16", "ROLLING_SALT_32"],
+    "crypto": ["XOR_SECRET_MASK", "ROLLING_SALT"],
+    "algorithms": ["CRC32", "MODULO_256"],
+    "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "DEVICE_ATTEST", "REPLAY_COUNTER"],
+    "handshake": ["STATELESS_SINGLE"],
+    "usage": ["CONTINUOUS_ATTEST", "USAGE_TELEMETRY"],
+    "glue": ["OBLIVIOUS_XOR_MASK", "SILENT_HONEY_SNARE", "DUMB_CLIENT_SPLIT"]
+  },
+  "register_map": {
+    "register_count": 8,
+    "word_width_bits": 32,
+    "slots": [
+      { "alias": "VM_OUTCOME", "register": "R0", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "FAULT_ACCUM", "register": "R1", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "WIRE_SILICON_UUID_32", "register": "R2", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_HAVE", "comment": "Hardware eFuse / MAC / silicon UUID digest" },
+      { "alias": "WIRE_TELEMETRY_CRC32", "register": "R3", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_KNOW", "comment": "XOR-masked CRC32 of sensor telemetry frame" },
+      { "alias": "LIVE_SILICON_UUID_32", "register": "R4", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "device_silicon_id", "pillar": "WHAT_YOU_HAVE" },
+      { "alias": "BEACON_COUNTER_UP", "register": "R5", "datasize": "WORD", "slice_index": 1, "bit_offset": 16, "bit_mask": "0xFFFF0000", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "Ascending 4096-scale beacon step (0..4095)" },
+      { "alias": "BEACON_COUNTER_DOWN", "register": "R5", "datasize": "WORD", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x0000FFFF", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "Descending complement: BEACON_COUNTER_UP + BEACON_COUNTER_DOWN == 4095" },
+      { "alias": "LIVE_LAST_BEACON_STEP", "register": "R6", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "last_beacon_step", "pillar": "COUNTER" },
+      { "alias": "LIVE_TELEMETRY_CRC32", "register": "R7", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "telemetry_frame_crc32", "pillar": "WHAT_YOU_KNOW" }
+    ]
+  },
+  "endpoint_contract": {
+    "generates_dynamic_endpoint": false,
+    "motion_flags": ["EMIT_NEXT_LOCAL_TOKEN", "BIND_CLIENT_CONTEXT"],
+    "client_storage_directive": {
+      "persist_next_token": true,
+      "storage_key": "btlc_esp32_rtc_beacon_state",
+      "offline_capable": true
+    }
+  },
+  "execution_pipelines": [
+    {
+      "pipeline_id": "pipe_beacon_monotonic_step",
+      "description": "Verify 4096-scale beacon up-counter strictly advances beyond last seen step while maintaining mirror equilibrium.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x04_stateless_counter_equilibrium",
+      "steps": [
+        {
+          "step_id": "step_beacon_counter_gt",
+          "lexicon": { "Operators": "BIGGER", "Evaluation": "HIGHER", "Arithmics": "UP", "Integrity": "EXACT" },
+          "transform": "NONE",
+          "target_alias": "BEACON_COUNTER_UP",
+          "operand_alias": "LIVE_LAST_BEACON_STEP",
+          "atom_encoding": { "b0_op_comp": 2, "b1_shift_arith": 16, "b2_eval_valid": 2, "b3_reg_slice": 80, "u32_imm_ref": "LIVE_LAST_BEACON_STEP" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_COUNTER_EQUILIBRIUM_BREACH"
+    },
+    {
+      "pipeline_id": "pipe_silicon_efuse_binding",
+      "description": "Verify hardware silicon UUID in R2 matches live device eFuse/MAC digest in R4.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_cmp_silicon_id",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Integrity": "VERIFY" },
+          "transform": "NONE",
+          "target_alias": "LIVE_SILICON_UUID_32",
+          "operand_alias": "WIRE_SILICON_UUID_32",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 64, "u32_imm_ref": "WIRE_SILICON_UUID_32" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_ROGUE_NODE_DEFLECT"
+    },
+    {
+      "pipeline_id": "pipe_telemetry_crc32_fast",
+      "description": "Single-cycle comparison of telemetry frame CRC32 (R7) against wire payload CRC32 (R3).",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_cmp_telemetry_crc32",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Integrity": "EXACT" },
+          "transform": "NONE",
+          "target_alias": "LIVE_TELEMETRY_CRC32",
+          "operand_alias": "WIRE_TELEMETRY_CRC32",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 112, "u32_imm_ref": "WIRE_TELEMETRY_CRC32" }
+        }
+      ],
+      "on_pass_action": "Grants.GRANT",
+      "on_fail_branch": "BRANCH_TELEMETRY_CRC_DRIFT"
+    }
+  ],
+  "failure_branches": {
+    "BRANCH_TELEMETRY_CRC_DRIFT": {
+      "action_code": "DROP_CORRUPT_SENSOR_FRAME",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.NO",
+      "lexicon_response": "Response.SIGNAL",
+      "http_status_hint": 422
+    },
+    "BRANCH_COUNTER_EQUILIBRIUM_BREACH": {
+      "action_code": "REJECT_BEACON_REPLAY_OR_MIRROR_BREAK",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.REJECT",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 409
+    },
+    "BRANCH_ROGUE_NODE_DEFLECT": {
+      "action_code": "DEFLECT_UNREGISTERED_SILICON_ID",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    },
+    "DEFAULT_DEFLECT": {
+      "action_code": "HONEY_SNARE",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "HONEY_SNARE_DEFLECT",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    }
+  },
+  "ratchet_and_state": {
+    "perpetual_modes": ["RATCHET_FORWARD", "MIRROR_EQUILIBRIUM", "ROLLING_SALT_XOR"],
+    "counter_scale": 4096,
+    "counter_direction": "PAIRED_MIRROR",
+    "up_counter_alias": "BEACON_COUNTER_UP",
+    "down_counter_alias": "BEACON_COUNTER_DOWN",
+    "salt_alias": "WIRE_TELEMETRY_CRC32",
+    "emit_next_token": true,
+    "compound_all_fail_branch": "DEFAULT_DEFLECT"
+  }
+}
