@@ -1,8 +1,15 @@
 {
-  "$schema": "https://github.com/gowildchild/BitlifeCrisis/PolyCrisis",
+  "$schema": "https://json-schema.org",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/",
+    "filename": "btlc_polycrisis.json"
+  },
+  "title": "BitlifeCrisis - PolyCrisis Handshake Protocol",
+  "location": "https://github.com/gowildchild/BitlifeCrisis/PolyCrisis",
   "protocol": {
     "name": "PolyCrisis",
-    "filename": "btlc_polycrisis.json",
+    "sha256": "sha256 hash of file",
     "description": "A polymorphic handshake protocol usable for Bitlife Crisis and other purposes",
     "version": 1,
     "magic_hex": "4152",
