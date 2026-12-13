@@ -1,0 +1,217 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/02_otp_restrictions.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/btlc/templates/",
+    "filename": "02_otp_restrictions.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "02_otp_restrictions",
+    "name": "Masked IP and 1 minute TOTP with Recovery",    
+    "title": "PoC 02 — Masked IP, 60s TOTP & Conditional Username Fallback",
+    "version": "0.1.0",
+    "description": "Combines CIDR subnet masking with 60-second TOTP verification and a conditional SHA-256 identity recovery branch.",
+    "summary": "Verifies (connecting_ip & Word B) == Word A and 60s TOTP from Word C (time) + Word D (key); on bad OTP, checks username SHA-256 in Word E to branch between SEND_EMAIL_TOKEN and WARN_USER_MISUSE.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol"
+  },
+  "protocol": {
+    "plane": "PLANE_HYBRID",
+    "domain": "mfa_authentication",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": { "color_hex": "#00FFAA", "label": "OTP & SUBNET VERIFIED", "icon": "key" },
+      "ORANGE_DRIFT_WARN": { "color_hex": "#FFA500", "label": "BAD OTP — EMAIL RECOVERY SENT", "icon": "envelope-check" },
+      "RED_LOCK_BREACH": { "color_hex": "#FF2A55", "label": "MISUSE WARNING — IDENTITY MISMATCH", "icon": "exclamation-octagon" }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "INTERMEDIATE_STEPS", "PROVISION_PAYLOAD", "ACTIVE_USAGE"],
+    "zones": {
+      "system_words": 2,
+      "prep_words": 2,
+      "step_count": 3,
+      "provision_words": 2,
+      "usage_words": 1,
+      "extension_words": 0
+    },
+    "trailer_fields": ["NONCE_32", "WINDOW_STEP_64S"],
+    "crypto": ["HMAC_TAG_128", "XOR_SECRET_MASK"],
+    "algorithms": ["SHA256", "CRC32", "MODULO_256"],
+    "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "DEVICE_ATTEST", "SECRET_KNOWLEDGE"],
+    "handshake": ["CHALLENGE_64S", "RADIUS_OOB_GATE"],
+    "usage": ["ALWAYS_ON_DEMAND", "USAGE_TELEMETRY"],
+    "glue": ["USER_SESSION_BIND", "SILENT_HONEY_SNARE", "AUDIT_FORENSIC_LOG"]
+  },
+  "register_map": {
+    "register_count": 16,
+    "word_width_bits": 32,
+    "slots": [
+      { "alias": "VM_OUTCOME", "register": "R0", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "FAULT_ACCUM", "register": "R1", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "SCRATCH_MASKED_IP", "register": "R2", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "SCRATCH_TOTP", "register": "R3", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "WORD_A_NET_PREFIX", "register": "R4", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_USE", "comment": "Word A: Expected masked IPv4 prefix" },
+      { "alias": "WORD_B_NET_MASK", "register": "R5", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_USE", "comment": "Word B: IPv4 CIDR subnet mask" },
+      { "alias": "WORD_C_TOTP_TIME", "register": "R6", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "TEMPORAL", "comment": "Word C: 60s TOTP epoch reference / step" },
+      { "alias": "WORD_D_OTP_KEY", "register": "R7", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_KNOW", "comment": "Word D: 32-bit TOTP key seed" },
+      { "alias": "WORD_E_USER_SHA256", "register": "R8", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_ARE", "comment": "Word E: Expected SHA256_TRUNC32(username)" },
+      { "alias": "LIVE_IPV4", "register": "R9", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "connecting_ipv4", "pillar": "WHAT_YOU_USE" },
+      { "alias": "LIVE_OTP_CODE", "register": "R10", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "otp_code", "pillar": "WHAT_YOU_KNOW" },
+      { "alias": "LIVE_UNIX_TIME", "register": "R11", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "unix_epoch", "pillar": "TEMPORAL" },
+      { "alias": "LIVE_USERNAME_RAW", "register": "R12", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "username", "pillar": "WHAT_YOU_ARE" },
+      { "alias": "SCRATCH_USER_HASH", "register": "R13", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "COUNTER_UP", "register": "R14", "datasize": "WORD", "slice_index": 1, "bit_offset": 16, "bit_mask": "0xFFFF0000", "source": "WIRE_TRAILER", "pillar": "COUNTER" },
+      { "alias": "COUNTER_DOWN", "register": "R14", "datasize": "WORD", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x0000FFFF", "source": "WIRE_TRAILER", "pillar": "COUNTER" }
+    ]
+  },
+  "endpoint_contract": {
+    "generates_dynamic_endpoint": false,
+    "motion_flags": ["CHALLENGE_64S", "BIND_CLIENT_CONTEXT"],
+    "client_storage_directive": { "persist_next_token": false, "offline_capable": false }
+  },
+  "execution_pipelines": [
+    {
+      "pipeline_id": "pipe_ip_cidr_match",
+      "description": "Apply Word B mask to connecting IPv4 and compare against Word A.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x01_ipv4_cidr_check",
+      "steps": [
+        {
+          "step_id": "step_mask_ip",
+          "lexicon": { "Shifts": "AND", "SourceTargetNet": "IP" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASKED_IP",
+          "operand_alias": "LIVE_IPV4",
+          "salt_alias": "WORD_B_NET_MASK",
+          "atom_encoding": { "b0_op_comp": 0, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "WORD_B_NET_MASK" }
+        },
+        {
+          "step_id": "step_cmp_subnet",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASKED_IP",
+          "operand_alias": "WORD_A_NET_PREFIX",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "WORD_A_NET_PREFIX" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_IP_DENY"
+    },
+    {
+      "pipeline_id": "pipe_totp_60s",
+      "description": "Compute 60s TOTP from Word C (time) and Word D (OTP key) and verify against live OTP.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_derive_totp",
+          "lexicon": { "Times": "PRESENT", "Crypto": "TIMSTAMP", "Integrity": "VERIFY" },
+          "transform": "TOTP_60S",
+          "target_alias": "SCRATCH_TOTP",
+          "operand_alias": "WORD_C_TOTP_TIME",
+          "salt_alias": "WORD_D_OTP_KEY",
+          "atom_encoding": { "b0_op_comp": 0, "b1_shift_arith": 16, "b2_eval_valid": 2, "b3_reg_slice": 48, "u32_imm_ref": "WORD_D_OTP_KEY" }
+        },
+        {
+          "step_id": "step_verify_totp",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Validate": "CMP" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_TOTP",
+          "operand_alias": "LIVE_OTP_CODE",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 48, "u32_imm_ref": "LIVE_OTP_CODE" }
+        }
+      ],
+      "on_pass_action": "Grants.GRANT",
+      "on_fail_branch": "BRANCH_OTP_FAILED"
+    },
+    {
+      "pipeline_id": "pipe_otp_fallback_username",
+      "description": "Fallback check executed only when OTP fails: hashes username and checks Word E.",
+      "group_mode": "OPTIONAL_FALLBACK",
+      "steps": [
+        {
+          "step_id": "step_hash_fallback_user",
+          "lexicon": { "Integrity": "HASHED", "Crypto": "IDENTITY" },
+          "transform": "SHA256_TRUNC32",
+          "target_alias": "SCRATCH_USER_HASH",
+          "operand_alias": "LIVE_USERNAME_RAW",
+          "atom_encoding": { "b0_op_comp": 0, "b1_shift_arith": 0, "b2_eval_valid": 1, "b3_reg_slice": 208, "u32_imm_ref": "WORD_E_USER_SHA256" }
+        },
+        {
+          "step_id": "step_cmp_fallback_user",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_USER_HASH",
+          "operand_alias": "WORD_E_USER_SHA256",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 208, "u32_imm_ref": "WORD_E_USER_SHA256" }
+        }
+      ],
+      "on_pass_action": "BRANCH_SEND_EMAIL_TOKEN",
+      "on_fail_branch": "BRANCH_WARN_USER_MISUSE"
+    }
+  ],
+  "failure_branches": {
+    "BRANCH_IP_DENY": {
+      "action_code": "DENY_SUBNET_MISMATCH",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DENY",
+      "lexicon_response": "Response.ERROR",
+      "http_status_hint": 403
+    },
+    "BRANCH_OTP_FAILED": {
+      "action_code": "EVALUATE_OTP_FALLBACK",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.NO",
+      "lexicon_response": "Response.SIGNAL",
+      "fallback_pipeline": "pipe_otp_fallback_username",
+      "http_status_hint": 202
+    },
+    "BRANCH_SEND_EMAIL_TOKEN": {
+      "action_code": "SEND_EMAIL_TOKEN",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.YES",
+      "lexicon_response": "Response.SIGNAL",
+      "notify_channel": "email_recovery_dispatch",
+      "http_status_hint": 202
+    },
+    "BRANCH_WARN_USER_MISUSE": {
+      "action_code": "WARN_USER_MISUSE",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.REJECT",
+      "lexicon_response": "Response.CRITICAL",
+      "notify_channel": "security_audit_warn",
+      "http_status_hint": 401
+    },
+    "DEFAULT_DEFLECT": {
+      "action_code": "HONEY_SNARE",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "HONEY_SNARE_DEFLECT",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    }
+  },
+  "ratchet_and_state": {
+    "perpetual_modes": ["MIRROR_EQUILIBRIUM", "EPOCH_WINDOW_1M"],
+    "counter_scale": 256,
+    "counter_direction": "PAIRED_MIRROR",
+    "up_counter_alias": "COUNTER_UP",
+    "down_counter_alias": "COUNTER_DOWN",
+    "salt_alias": "WORD_D_OTP_KEY",
+    "epoch_alias": "WORD_C_TOTP_TIME",
+    "emit_next_token": false,
+    "compound_all_fail_branch": "DEFAULT_DEFLECT"
+  }
+}
