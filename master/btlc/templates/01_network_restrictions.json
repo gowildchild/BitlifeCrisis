@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org",
+  "$schema": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/01_network_restrictions.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/btlc/templates/",
