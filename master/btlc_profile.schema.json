@@ -9,6 +9,7 @@
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",  
+    "$id": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
     "name": "Profile Schema",
     "title": "BitlifeCrisis - Profile Schema",
     "version": "0.1.0",
@@ -22,7 +23,6 @@
     "protocol": "sha256-of-protocol"
   },
   "protocol": {
-    "$id": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
     "type": "object"
   },
   "required": [
