@@ -1,0 +1,77 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc/templates/",
+    "filename": "06_mdm_perpetual_download.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/06_mdm_perpetual_download.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "06_mdm_perpetual_download",
+    "version": "0.1.0",
+    "title": "PoC 06 — Single-Use Ratcheted .mobileconfig / MDM Download Link",
+    "name": "Perpetual MDM Provisioning & .mobileconfig Ratchet",
+    "description": "Binds a single-use .mobileconfig MDM enrollment link to device UDID fingerprint, API bearer token hash, payload target ID, and PolyPerpetual next-token emission.",
+    "summary": "Zero-state kinetic link generator for Apple/Android MDM .mobileconfig payloads that burns on single download and deterministically rotates the next check-in endpoint.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol",
+    "envelope": "sha256-of-envelope"
+  },
+  "protocol": {
+    "plane": "PLANE_HYBRID",
+    "domain": "mdm_provisioning",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": { "color_hex": "#00FFAA", "label": "MDM PROFILE ISSUED — NEXT TOKEN RATCHETED", "icon": "phone-vibrate" },
+      "ORANGE_DRIFT_WARN": { "color_hex": "#FFA500", "label": "MDM ENROLLMENT WINDOW EXPIRED", "icon": "hourglass-split" },
+      "RED_LOCK_BREACH": { "color_hex": "#FF2A55", "label": "DEVICE UDID OR API TOKEN REPLAY BURNED", "icon": "shield-lock-fill" }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER"],
+    "zones": {
+      "system_words": 2,
+      "prep_words": 2,
+      "step_count": 4,
+      "provision_words": 2,
+      "usage_words": 1,
+      "extension_words": 0
+    },
+    "trailer_fields": ["NONCE_32", "MONOTONIC_COUNTER", "EXPIRES_AT_EPOCH", "ROLLING_SALT_32", "TARGET_OBJECT_ID"],
+    "crypto": ["AEAD_ENVELOPE", "HKDF_USER_BOUND", "XOR_SECRET_MASK", "ROLLING_SALT"],
+    "algorithms": ["AES_256_GCM", "SHA256", "CRC32", "MODULO_256"],
+    "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "DEVICE_ATTEST", "SECRET_KNOWLEDGE", "REPLAY_COUNTER"],
+    "handshake": ["STATELESS_SINGLE", "DEVICE_CODE_QR"],
+    "usage": ["ALWAYS_ON_DEMAND", "AUTO_KEY_ROTATION", "REMOTE_KILL_SWITCH"],
+    "glue": ["USER_SESSION_BIND", "SILENT_HONEY_SNARE", "AUTO_ROLLING_SALT", "AUDIT_FORENSIC_LOG"]
+  },
+  "register_map": {
+    "register_count": 16,
+    "word_width_bits": 32,
+    "slots": [
+      { "alias": "VM_OUTCOME", "register": "R0", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "FAULT_ACCUM", "register": "R1", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "SCRATCH_API_HASH", "register": "R2", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "SCRATCH_DEVICE_HASH", "register": "R3", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "WIRE_API_TOKEN_HASH", "register": "R4", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_KNOW", "comment": "Salted SHA256_TRUNC32(api_token || rolling_salt)" },
+      { "alias": "WIRE_DEVICE_UDID_HASH", "register": "R5", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_HAVE", "comment": "32-bit Apple/Android hardware UDID / serial digest" },
+      { "alias": "WIRE_PROFILE_UUID_32", "register": "R6", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "WHAT_YOU_USE", "comment": "Target .mobileconfig payload identifier" },
+      { "alias": "WIRE_EXPIRES_EPOCH", "register": "R7", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "TEMPORAL", "comment": "Single-use download link expiration timestamp" },
+      { "alias": "LIVE_API_TOKEN_RAW", "register": "R8", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "api_bearer_token", "pillar": "WHAT_YOU_KNOW" },
+      { "alias": "LIVE_DEVICE_UDID", "register": "R9", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "device_udid_hash", "pillar": "WHAT_YOU_HAVE" },
+      { "alias": "LIVE_PROFILE_UUID_32", "register": "R10", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "requested_profile_uuid", "pillar": "WHAT_YOU_USE" },
+      { "alias": "LIVE_UNIX_EPOCH", "register": "R11", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "unix_epoch", "pillar": "TEMPORAL" },
+      { "alias": "LIVE_EXPECTED_STEP", "register": "R12", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "expected_ratchet_step", "pillar": "COUNTER" },
+      { "alias": "MDM_COUNTER_UP", "register": "R13", "datasize": "WORD", "slice_index": 1, "bit_offset": 16, "bit_mask": "0xFFFF0000", "source": "WIRE_TRAILER", "pillar": "COUNTER" },
+      { "alias": "MDM_COUNTER_DOWN", "register": "R13", "datasize": "WORD", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x0000FFFF", "source": "WIRE_TRAILER", "pillar": "COUNTER" },
+      { "alias": "ROLLING_SALT", "register": "R14", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "WHAT_YOU_KNOW" }
+    ]
+  },
