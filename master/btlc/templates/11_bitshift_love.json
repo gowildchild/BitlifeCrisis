@@ -1,0 +1,314 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/btlc/templates/",
+    "filename": "11_bitshift_love.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/11_bitshift_love.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "11_bitshift_love",
+    "version": "0.1.0",
+    "title": "PoC 11 — VisualMIX Bitshift Love & Existenz Core",
+    "name": "Bitshift Love 128-Bit Human Rights Canary Matrix",
+    "summary": "Bitshift Love port and existenz.json (DEFAULT 0xA7F7FFFF) into BitlifeCrisis: enforces immutable Bit-0 EXISTENCE, cascading CHK-SUM IntFlag rules (Sovereign, Somatic, Ableism, Safety, Rights, Core OK), and returns portable state tokens.",
+    "description": "Zero-trust bitmask evaluator, porting VisualMIX Bitshift Love and the Existenz 128-bit Pillar/Shield/Canary matrix into deterministic VM bytecode.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol",
+    "envelope": "sha256-of-envelope"
+  },
+  "protocol": {
+    "plane": "PLANE_HYBRID",
+    "domain": "visualmix_bitshift_existenz",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": { "color_hex": "#00FFAA", "label": "EXISTENZ CORE & ALL CANARY INTFLAGS VERIFIED", "icon": "cpu-fill" },
+      "ORANGE_DRIFT_WARN": { "color_hex": "#FFA500", "label": "PARTIAL CANARY DRIFT — ABLEISM OR DURESS FLAG", "icon": "exclamation-triangle-fill" },
+      "RED_LOCK_BREACH": { "color_hex": "#FF2A55", "label": "ROOT EXISTENCE BIT-0 OR SOVEREIGN INTEGRITY BROKEN", "icon": "shield-slash-fill" }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "INTERMEDIATE_STEPS", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER", "ARGORITHM_CANARY"],
+    "zones": {
+      "system_words": 2,
+      "prep_words": 2,
+      "step_count": 6,
+      "provision_words": 2,
+      "usage_words": 1,
+      "extension_words": 0
+    },
+    "trailer_fields": ["NONCE_32", "MONOTONIC_COUNTER", "ROLLING_SALT_32", "CANARY_VECTOR_32"],
+    "crypto": ["HMAC_TAG_128", "XOR_SECRET_MASK", "ROLLING_SALT"],
+    "algorithms": ["SHA256", "CRC32", "MODULO_256"],
+    "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "REPLAY_COUNTER", "CANARY_HEARTBEAT"],
+    "handshake": ["STATELESS_SINGLE", "POLYAMORIC_NEGOTIATE"],
+    "usage": ["ALWAYS_ON_DEMAND", "USAGE_TELEMETRY"],
+    "glue": ["USER_SESSION_BIND", "AUTO_ROLLING_SALT", "AUDIT_FORENSIC_LOG"]
+  },
+  "register_map": {
+    "register_count": 16,
+    "word_width_bits": 32,
+    "slots": [
+      { "alias": "VM_OUTCOME", "register": "R0", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "FAULT_ACCUM", "register": "R1", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "SCRATCH_MASK_AND", "register": "R2", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META", "comment": "Holds (ACTIVE_MATRIX_32 & TARGET_MASK) during IntFlag checks" },
+      { "alias": "SCRATCH_TMP", "register": "R3", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "WIRE_EXISTENZ_WORD", "register": "R4", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_ARE", "comment": "32-bit Existenz state word (default 0xA7F7FFFF = 2818047999)" },
+      { "alias": "MASK_ROOT_EXISTENCE", "register": "R5", "datasize": "DOUBLE", "slice_index": 0, "source": "CONSTANT", "immediate": 1, "pillar": "META", "comment": "Bit 0 (0x00000001): Immutable EXISTENCE root bit" },
+      { "alias": "MASK_CANARY_1_SOVEREIGN", "register": "R6", "datasize": "DOUBLE", "slice_index": 0, "source": "CONSTANT", "immediate": 7, "pillar": "META", "comment": "Bit 3 mask (0x00000007 = 7): EXISTENCE | AUTONOMY | INTEGRITY" },
+      { "alias": "MASK_CANARY_2_SOMATIC", "register": "R7", "datasize": "DOUBLE", "slice_index": 0, "source": "CONSTANT", "immediate": 63, "pillar": "META", "comment": "Bit 9 mask (0x0000003F = 63): Sovereign + PSYCHOLOGY | PHYSICAL" },
+      { "alias": "MASK_CANARY_3_ABLEISM", "register": "R8", "datasize": "DOUBLE", "slice_index": 0, "source": "CONSTANT", "immediate": 639, "pillar": "META", "comment": "Bit 13 mask (0x0000027F = 639): Somatic + DISABILITY | DEVELOPMENT | CANARY_2" },
+      { "alias": "MASK_CANARY_P_SAFETY", "register": "R9", "datasize": "DOUBLE", "slice_index": 0, "source": "CONSTANT", "immediate": 409599, "pillar": "META", "comment": "Bit 21 mask (0x00063FFF = 409599): Presence + Safe + Out-of-Duress + Footprint" },
+      { "alias": "MASK_CANARY_V_RIGHTS", "register": "R10", "datasize": "DOUBLE", "slice_index": 0, "source": "CONSTANT", "immediate": 66469887, "pillar": "META", "comment": "Bit 26 mask (0x03F63FFF = 66469887): Human, Inclusive, Asylum & Basic Rights" },
+      { "alias": "MASK_CANARY_CORE_OK", "register": "R11", "datasize": "DOUBLE", "slice_index": 0, "source": "CONSTANT", "immediate": 640033288, "pillar": "META", "comment": "Bit 31 mask (0x26262208 = 640033288): Compound CHK-SUM of all upstream canaries" },
+      { "alias": "LIVE_ACTIVE_MATRIX", "register": "R12", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "existenz_bitmask_32", "pillar": "WHAT_YOU_ARE", "comment": "Live 32-bit bitmask from Bitshift Love UI or client state" },
+      { "alias": "MATRIX_COUNTER_UP", "register": "R13", "datasize": "WORD", "slice_index": 1, "bit_offset": 16, "bit_mask": "0xFFFF0000", "source": "WIRE_TRAILER", "pillar": "COUNTER" },
+      { "alias": "MATRIX_COUNTER_DOWN", "register": "R13", "datasize": "WORD", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x0000FFFF", "source": "WIRE_TRAILER", "pillar": "COUNTER" },
+      { "alias": "ROLLING_SALT", "register": "R14", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "WHAT_YOU_KNOW" }
+    ]
+  },
+  "endpoint_contract": {
+    "generates_dynamic_endpoint": false,
+    "motion_flags": ["EMIT_NEXT_LOCAL_TOKEN", "BIND_CLIENT_CONTEXT"],
+    "client_storage_directive": {
+      "persist_next_token": true,
+      "storage_key": "btlc_visualmix_bitshift_existenz_state",
+      "offline_capable": true
+    }
+  },
+  "execution_pipelines": [
+    {
+      "pipeline_id": "pipe_bit0_root_existence_invariant",
+      "description": "Verify immutable Bit-0 EXISTENCE (0x00000001) is set in LIVE_ACTIVE_MATRIX; clearing Bit-0 triggers immediate RED lock.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_mask_root_bit0",
+          "lexicon": { "Shifts": "AND", "Integrity": "EXACT" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "LIVE_ACTIVE_MATRIX",
+          "salt_alias": "MASK_ROOT_EXISTENCE",
+          "atom_encoding": { "b0_op_comp": 64, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "MASK_ROOT_EXISTENCE" }
+        },
+        {
+          "step_id": "step_cmp_root_bit0",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Validate": "CMP" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "MASK_ROOT_EXISTENCE",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "MASK_ROOT_EXISTENCE" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_ROOT_EXISTENCE_CLEARED"
+    },
+    {
+      "pipeline_id": "pipe_canary_1_sovereign",
+      "description": "Verify CANARY_1_SOVEREIGN mask (0x00000007 = 7: EXISTENCE | AUTONOMY | INTEGRITY).",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_mask_canary_1",
+          "lexicon": { "Shifts": "AND", "Operators": "INCLUDES" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "LIVE_ACTIVE_MATRIX",
+          "salt_alias": "MASK_CANARY_1_SOVEREIGN",
+          "atom_encoding": { "b0_op_comp": 64, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_1_SOVEREIGN" }
+        },
+        {
+          "step_id": "step_cmp_canary_1",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "MASK_CANARY_1_SOVEREIGN",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_1_SOVEREIGN" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_SOVEREIGN_INTEGRITY_FAULT"
+    },
+    {
+      "pipeline_id": "pipe_canary_2_somatic_and_3_ableism",
+      "description": "Verify CANARY_2_SOMATIC (mask 63) and CANARY_3_ABLEISM (mask 639) IntFlag rules.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_mask_canary_2",
+          "lexicon": { "Shifts": "AND", "Operators": "INCLUDES" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "LIVE_ACTIVE_MATRIX",
+          "salt_alias": "MASK_CANARY_2_SOMATIC",
+          "atom_encoding": { "b0_op_comp": 64, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_2_SOMATIC" }
+        },
+        {
+          "step_id": "step_cmp_canary_2",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "MASK_CANARY_2_SOMATIC",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_2_SOMATIC" }
+        },
+        {
+          "step_id": "step_mask_canary_3",
+          "lexicon": { "Shifts": "AND", "Operators": "INCLUDES" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "LIVE_ACTIVE_MATRIX",
+          "salt_alias": "MASK_CANARY_3_ABLEISM",
+          "atom_encoding": { "b0_op_comp": 64, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_3_ABLEISM" }
+        },
+        {
+          "step_id": "step_cmp_canary_3",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "MASK_CANARY_3_ABLEISM",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_3_ABLEISM" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_CANARY_DRIFT_ORANGE"
+    },
+    {
+      "pipeline_id": "pipe_canary_p_safety_and_v_rights",
+      "description": "Verify CANARY_P_SAFETY (mask 409599) and CANARY_V_RIGHTS (mask 66469887) shield & duress bits.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_mask_canary_safety",
+          "lexicon": { "Shifts": "AND", "Operators": "INCLUDES" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "LIVE_ACTIVE_MATRIX",
+          "salt_alias": "MASK_CANARY_P_SAFETY",
+          "atom_encoding": { "b0_op_comp": 64, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_P_SAFETY" }
+        },
+        {
+          "step_id": "step_cmp_canary_safety",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "MASK_CANARY_P_SAFETY",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_P_SAFETY" }
+        },
+        {
+          "step_id": "step_mask_canary_rights",
+          "lexicon": { "Shifts": "AND", "Operators": "INCLUDES" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "LIVE_ACTIVE_MATRIX",
+          "salt_alias": "MASK_CANARY_V_RIGHTS",
+          "atom_encoding": { "b0_op_comp": 64, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_V_RIGHTS" }
+        },
+        {
+          "step_id": "step_cmp_canary_rights",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "MASK_CANARY_V_RIGHTS",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_V_RIGHTS" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_CANARY_DRIFT_ORANGE"
+    },
+    {
+      "pipeline_id": "pipe_canary_core_ok_compound",
+      "description": "Verify compound Bit-31 CANARY_CORE_OK (mask 640033288 = 0x26262208) confirming all upstream CHK-SUM flags agree.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_mask_canary_core_ok",
+          "lexicon": { "Shifts": "AND", "Operators": "INCLUDES", "Integrity": "VERIFY" },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "LIVE_ACTIVE_MATRIX",
+          "salt_alias": "MASK_CANARY_CORE_OK",
+          "atom_encoding": { "b0_op_comp": 64, "b1_shift_arith": 2, "b2_eval_valid": 0, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_CORE_OK" }
+        },
+        {
+          "step_id": "step_cmp_canary_core_ok",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Validate": "CMP" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_MASK_AND",
+          "operand_alias": "MASK_CANARY_CORE_OK",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "MASK_CANARY_CORE_OK" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_CANARY_DRIFT_ORANGE"
+    },
+    {
+      "pipeline_id": "pipe_wire_matrix_sync",
+      "description": "Verify LIVE_ACTIVE_MATRIX matches the signed WIRE_EXISTENZ_WORD state.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_cmp_wire_matrix",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Integrity": "EXACT" },
+          "transform": "NONE",
+          "target_alias": "LIVE_ACTIVE_MATRIX",
+          "operand_alias": "WIRE_EXISTENZ_WORD",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 192, "u32_imm_ref": "WIRE_EXISTENZ_WORD" }
+        }
+      ],
+      "on_pass_action": "Grants.GRANT",
+      "on_fail_branch": "BRANCH_CANARY_DRIFT_ORANGE"
+    }
+  ],
+  "failure_branches": {
+    "BRANCH_ROOT_EXISTENCE_CLEARED": {
+      "action_code": "LOCK_BIT0_EXISTENCE_INVARIANT_VIOLATION",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.REJECT",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    },
+    "BRANCH_SOVEREIGN_INTEGRITY_FAULT": {
+      "action_code": "LOCK_CANARY_1_SOVEREIGN_MISMATCH",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DENY",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    },
+    "BRANCH_CANARY_DRIFT_ORANGE": {
+      "action_code": "WARN_INTFLAG_CANARY_STATE_DRIFT",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.NO",
+      "lexicon_response": "Response.SIGNAL",
+      "http_status_hint": 422
+    },
+    "DEFAULT_DEFLECT": {
+      "action_code": "HONEY_SNARE",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "HONEY_SNARE_DEFLECT",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    }
+  },
+  "ratchet_and_state": {
+    "perpetual_modes": ["RATCHET_FORWARD", "MIRROR_EQUILIBRIUM", "ROLLING_SALT_XOR"],
+    "counter_scale": 65536,
+    "counter_direction": "PAIRED_MIRROR",
+    "up_counter_alias": "MATRIX_COUNTER_UP",
+    "down_counter_alias": "MATRIX_COUNTER_DOWN",
+    "salt_alias": "ROLLING_SALT",
+    "emit_next_token": true,
+    "compound_all_fail_branch": "DEFAULT_DEFLECT"
+  }
+}
