@@ -1,0 +1,255 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc/templates/",
+    "filename": "04_anti_replay_granular.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/04_anti_replay_granular.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "04_anti_replay_granular",
+    "version": "0.1.0",
+    "title": "PoC 04 — 65536 Anti-Replay, 300s TTL & 6-Branch Granular Policy",
+    "name": "Anti-Replay & Granular Download Gate",
+    "description": "Granular zero-trust download controller separating identity denial, ASN redaction, TTL detail screen, replay sysadmin alerts, and compound failure warnings.",
+    "summary": "Verifies salted username hash == Word A (salt Word B), ASN == Word B, Word C = 300s TTL, 65536 anti-replay up-counter, and SHA-256 download parameters in Word D across 6 distinct outcome branches.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol",
+    "envelope": "sha256-of-envelope"
+  },
+  "protocol": {
+    "plane": "PLANE_HYBRID",
+    "domain": "anti_replay_dlp",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": { "color_hex": "#00FFAA", "label": "ALL GATES PASSED — FULL DOWNLOAD", "icon": "check-circle-fill" },
+      "ORANGE_DRIFT_WARN": { "color_hex": "#FFA500", "label": "PARTIAL MATCH — REDACTED OR EXPIRED", "icon": "eye-slash" },
+      "RED_LOCK_BREACH": { "color_hex": "#FF2A55", "label": "REPLAY ATTACK OR HARD DENY", "icon": "shield-exclamation" }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": ["SYSTEM_BINDING", "TOKEN_PREPARATION", "INTERMEDIATE_STEPS", "PROVISION_PAYLOAD", "ACTIVE_USAGE", "DYNAMIC_TRAILER"],
+    "zones": {
+      "system_words": 2,
+      "prep_words": 2,
+      "step_count": 5,
+      "provision_words": 2,
+      "usage_words": 1,
+      "extension_words": 0
+    },
+    "trailer_fields": ["NONCE_32", "MONOTONIC_COUNTER", "EXPIRES_AT_EPOCH", "ROLLING_SALT_32"],
+    "crypto": ["HMAC_TAG_128", "XOR_SECRET_MASK", "ROLLING_SALT"],
+    "algorithms": ["SHA256", "CRC32", "MODULO_256"],
+    "verify": ["CRC32_HEADER", "MOD256_INVARIANT", "ASN_REPUTATION", "SECRET_KNOWLEDGE", "REPLAY_COUNTER"],
+    "handshake": ["STATELESS_SINGLE", "NGINX_AUTH_REQ"],
+    "usage": ["ALWAYS_ON_DEMAND", "AUTO_KEY_ROTATION", "USAGE_TELEMETRY"],
+    "glue": ["USER_SESSION_BIND", "SILENT_HONEY_SNARE", "AUDIT_FORENSIC_LOG"]
+  },
+  "register_map": {
+    "register_count": 16,
+    "word_width_bits": 32,
+    "slots": [
+      { "alias": "VM_OUTCOME", "register": "R0", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE" },
+      { "alias": "FAULT_ACCUM", "register": "R1", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "STATE", "comment": "Tracks bitmask of failed pipelines to detect compound all-fail" },
+      { "alias": "SCRATCH_USER_HASH", "register": "R2", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "SCRATCH_PARAM_HASH", "register": "R3", "datasize": "DOUBLE", "slice_index": 0, "source": "DERIVED_COMPUTE", "pillar": "META" },
+      { "alias": "WORD_A_USER_HASH", "register": "R4", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_ARE", "redacted_value": 0, "comment": "Word A: Expected SHA256_TRUNC32(username || Word B)" },
+      { "alias": "WORD_B_SALT_AND_ASN", "register": "R5", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_USE", "redacted_value": 0, "comment": "Word B: Dual-role 32-bit salt for Word A & expected BGP ASN" },
+      { "alias": "WORD_C_TTL_EXPIRES", "register": "R6", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "TEMPORAL", "redacted_value": 0, "comment": "Word C: Issued epoch + 300s TTL ceiling" },
+      { "alias": "WORD_D_PARAM_HASH", "register": "R7", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_PAYLOAD", "pillar": "WHAT_YOU_KNOW", "redacted_value": 0, "comment": "Word D: SHA256_TRUNC32 of authorized download parameters" },
+      { "alias": "REPLAY_COUNTER_UP", "register": "R8", "datasize": "WORD", "slice_index": 1, "bit_offset": 16, "bit_mask": "0xFFFF0000", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "65536-scale anti-replay up-counter (0..65535)" },
+      { "alias": "REPLAY_COUNTER_DOWN", "register": "R8", "datasize": "WORD", "slice_index": 0, "bit_offset": 0, "bit_mask": "0x0000FFFF", "source": "WIRE_TRAILER", "pillar": "COUNTER", "comment": "Mirror complement: REPLAY_COUNTER_UP + REPLAY_COUNTER_DOWN == 65535" },
+      { "alias": "LIVE_USERNAME_RAW", "register": "R9", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "username", "pillar": "WHAT_YOU_ARE" },
+      { "alias": "LIVE_ASN", "register": "R10", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "connecting_asn", "pillar": "WHAT_YOU_USE" },
+      { "alias": "LIVE_UNIX_EPOCH", "register": "R11", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "unix_epoch", "pillar": "TEMPORAL" },
+      { "alias": "LIVE_PREV_COUNTER", "register": "R12", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "last_seen_counter", "pillar": "COUNTER" },
+      { "alias": "LIVE_DOWNLOAD_PARAMS", "register": "R13", "datasize": "DOUBLE", "slice_index": 0, "source": "LIVE_CONTEXT", "context_key": "download_params_raw", "pillar": "WHAT_YOU_KNOW" },
+      { "alias": "ROLLING_SALT", "register": "R14", "datasize": "DOUBLE", "slice_index": 0, "source": "WIRE_TRAILER", "pillar": "WHAT_YOU_KNOW" }
+    ]
+  },
+  "endpoint_contract": {
+    "generates_dynamic_endpoint": false,
+    "motion_flags": ["EMIT_NEXT_LOCAL_TOKEN", "EMIT_REDACTED_PAYLOAD", "BIND_CLIENT_CONTEXT"],
+    "client_storage_directive": { "persist_next_token": true, "storage_key": "btlc_poc04_antireplay", "offline_capable": false }
+  },
+  "execution_pipelines": [
+    {
+      "pipeline_id": "pipe_anti_replay_counter",
+      "description": "Verify 65536-scale anti-replay up-counter strictly exceeds last seen counter.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x04_stateless_counter_equilibrium",
+      "steps": [
+        {
+          "step_id": "step_counter_strict_gt",
+          "lexicon": { "Operators": "BIGGER", "Evaluation": "HIGHER", "Arithmics": "UP", "Integrity": "EXACT" },
+          "transform": "NONE",
+          "target_alias": "REPLAY_COUNTER_UP",
+          "operand_alias": "LIVE_PREV_COUNTER",
+          "atom_encoding": { "b0_op_comp": 2, "b1_shift_arith": 16, "b2_eval_valid": 2, "b3_reg_slice": 128, "u32_imm_ref": "LIVE_PREV_COUNTER" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_REPLAY_ALERT_SYSADMIN"
+    },
+    {
+      "pipeline_id": "pipe_salted_username_word_a",
+      "description": "Compute SHA-256(username || Word B) and verify against Word A.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_hash_username_with_b",
+          "lexicon": { "Integrity": "HASHED", "Crypto": "IDENTITY" },
+          "transform": "SHA256_TRUNC32",
+          "target_alias": "SCRATCH_USER_HASH",
+          "operand_alias": "LIVE_USERNAME_RAW",
+          "salt_alias": "WORD_B_SALT_AND_ASN",
+          "atom_encoding": { "b0_op_comp": 0, "b1_shift_arith": 16, "b2_eval_valid": 1, "b3_reg_slice": 32, "u32_imm_ref": "WORD_B_SALT_AND_ASN" }
+        },
+        {
+          "step_id": "step_cmp_word_a",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Validate": "CMP" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_USER_HASH",
+          "operand_alias": "WORD_A_USER_HASH",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 32, "u32_imm_ref": "WORD_A_USER_HASH" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_BAD_USERNAME_DENY"
+    },
+    {
+      "pipeline_id": "pipe_asn_word_b",
+      "description": "Verify connecting BGP ASN equals Word B.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x02_bgp_asn_boundary",
+      "steps": [
+        {
+          "step_id": "step_asn_eq_word_b",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "SourceTargetNet": "ASN" },
+          "transform": "NONE",
+          "target_alias": "LIVE_ASN",
+          "operand_alias": "WORD_B_SALT_AND_ASN",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 160, "u32_imm_ref": "WORD_B_SALT_AND_ASN" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_BAD_ASN_REDACTED"
+    },
+    {
+      "pipeline_id": "pipe_ttl_300s_word_c",
+      "description": "Verify current epoch sits within the 300s TTL ceiling stored in Word C.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x03_epoch_time_window",
+      "steps": [
+        {
+          "step_id": "step_epoch_lt_word_c",
+          "lexicon": { "Operators": "LESSER", "Times": "YOUNGER", "Policy": "BOUNDS" },
+          "transform": "NONE",
+          "target_alias": "LIVE_UNIX_EPOCH",
+          "operand_alias": "WORD_C_TTL_EXPIRES",
+          "atom_encoding": { "b0_op_comp": 1, "b1_shift_arith": 0, "b2_eval_valid": 16, "b3_reg_slice": 176, "u32_imm_ref": "WORD_C_TTL_EXPIRES" }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_EXPIRED_DETAIL_SCREEN"
+    },
+    {
+      "pipeline_id": "pipe_download_params_word_d",
+      "description": "Verify SHA-256 of download parameters matches Word D before full payload emission.",
+      "group_mode": "CHAIN_ALL",
+      "steps": [
+        {
+          "step_id": "step_hash_params",
+          "lexicon": { "Integrity": "HASHED", "Crypto": "WITNESS" },
+          "transform": "SHA256_TRUNC32",
+          "target_alias": "SCRATCH_PARAM_HASH",
+          "operand_alias": "LIVE_DOWNLOAD_PARAMS",
+          "atom_encoding": { "b0_op_comp": 0, "b1_shift_arith": 0, "b2_eval_valid": 1, "b3_reg_slice": 48, "u32_imm_ref": "WORD_D_PARAM_HASH" }
+        },
+        {
+          "step_id": "step_cmp_word_d",
+          "lexicon": { "Operators": "IN", "Compares": "EQUAL", "Integrity": "EXACT" },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_PARAM_HASH",
+          "operand_alias": "WORD_D_PARAM_HASH",
+          "atom_encoding": { "b0_op_comp": 17, "b1_shift_arith": 0, "b2_eval_valid": 4, "b3_reg_slice": 48, "u32_imm_ref": "WORD_D_PARAM_HASH" }
+        }
+      ],
+      "on_pass_action": "Grants.GRANT",
+      "on_fail_branch": "BRANCH_BAD_USERNAME_DENY"
+    }
+  ],
+  "failure_branches": {
+    "BRANCH_BAD_USERNAME_DENY": {
+      "action_code": "DENY",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DENY",
+      "lexicon_response": "Response.ERROR",
+      "http_status_hint": 401
+    },
+    "BRANCH_BAD_ASN_REDACTED": {
+      "action_code": "ALLOW_DOWNLOAD_REDACTED",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.ACCEPT",
+      "lexicon_response": "Response.SIGNAL",
+      "emit_redacted": true,
+      "http_status_hint": 206
+    },
+    "BRANCH_EXPIRED_DETAIL_SCREEN": {
+      "action_code": "SHOW_DETAIL_SCREEN",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.NO",
+      "lexicon_response": "Response.SIGNAL",
+      "http_status_hint": 410
+    },
+    "BRANCH_ALL_FAIL_WARN_USER": {
+      "action_code": "WARN_USER",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.REJECT",
+      "lexicon_response": "Response.CRITICAL",
+      "notify_channel": "user_security_warning",
+      "http_status_hint": 403
+    },
+    "BRANCH_REPLAY_ALERT_SYSADMIN": {
+      "action_code": "ALERT_SYSADMIN",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "lockout_seconds": 15,
+      "notify_channel": "sysadmin_siem_alert",
+      "http_status_hint": 409
+    },
+    "DEFAULT_DEFLECT": {
+      "action_code": "HONEY_SNARE",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "HONEY_SNARE_DEFLECT",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    }
+  },
+  "ratchet_and_state": {
+    "perpetual_modes": ["RATCHET_FORWARD", "MIRROR_EQUILIBRIUM", "ROLLING_SALT_XOR"],
+    "counter_scale": 65536,
+    "counter_direction": "PAIRED_MIRROR",
+    "up_counter_alias": "REPLAY_COUNTER_UP",
+    "down_counter_alias": "REPLAY_COUNTER_DOWN",
+    "salt_alias": "ROLLING_SALT",
+    "epoch_alias": "WORD_C_TTL_EXPIRES",
+    "emit_next_token": true,
+    "compound_all_fail_branch": "BRANCH_ALL_FAIL_WARN_USER"
+  }
+}
