@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bitlifecrisis"
+version = "0.1.0"
+description = "Universal, Stateless, Sub-Milliwatt Bitstream Context Library & Multi-Register Token VM"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
+authors = [
+    { name = "Gunther Voet", email = "github.gowildchild@xsrv.net" }
+]
+keywords = [
+    "bitmask", "bitshift", "bytecode", "ebpf", "berry", "lua", "forth",
+    "subleq", "sub-milliwatt", "stateless", "security-tokens", "zero-trust"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security :: Cryptography",
+    "Topic :: System :: Networking"
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/gowildchild/BitlifeCrisis"
+Repository = "https://github.com/gowildchild/BitlifeCrisis"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["btlc*"]
+
+[tool.setuptools.package-data]
+btlc = ["*.json", "templates/*.json", "test_vectors/*.json"]
