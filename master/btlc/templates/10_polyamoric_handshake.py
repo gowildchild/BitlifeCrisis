@@ -3,8 +3,8 @@
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/btlc/templates/",
-    "filename": "10_polyamoric_handshake.py",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/10_polyamoric_handshake.py"
+    "filename": "10_polyamoric_handshake.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/10_polyamoric_handshake.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
