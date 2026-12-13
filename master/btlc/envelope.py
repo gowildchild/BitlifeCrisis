@@ -275,3 +275,28 @@ class PolyCrisisEnvelope:
         if len(plain_words) != word_count * 4:
             return DecodedEnvelope(
                 valid=False,
+                reason="WIRE_WORD_COUNT_MISMATCH",
+                polysize_flags=ps_flags,
+                zones=zones,
+                trailer_mask=tf_mask,
+                trailer_map=trailer_map,
+                encrypted=use_aead,
+                raw_bytes=raw,
+            )
+
+        words = [
+            struct.unpack(">I", plain_words[i * 4 : (i + 1) * 4])[0]
+            for i in range(word_count)
+        ]
+
+        return DecodedEnvelope(
+            valid=True,
+            reason="OK",
+            polysize_flags=ps_flags,
+            zones=zones,
+            trailer_mask=tf_mask,
+            wire_words=words,
+            trailer_map=trailer_map,
+            encrypted=use_aead,
+            raw_bytes=raw,
+        )
