@@ -1,13 +1,28 @@
 {
-  "$schema": "https://json-schema.org",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/",
     "filename": "btlc_profile.schema.json"
   },
-  "$id": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
-  "title": "BitlifeCrisis - Profile Schema",
-  "type": "object",
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",  
+    "name": "Profile Schema",
+    "title": "BitlifeCrisis - Profile Schema",
+    "version": "0.1.0",
+    "description": "Binds arbitrary register counts, aliases, instructions and pipelines",    
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol"
+  },
+  "protocol": {
+    "$id": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
+    "type": "object"
+  },
   "required": [
     "profile_meta",
     "envelope",
