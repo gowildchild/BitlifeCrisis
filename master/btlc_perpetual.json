@@ -1,9 +1,15 @@
 {
   "$schema": "https://github.com/gowildchild/BitlifeCrisis/",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/",
+    "filename": "btlc_perpetual.json"
+  },
+  "title": "BitlifeCrisis - Perpetual Motion",
   "protocol": {
     "name": "PolyPerpetual",
     "companion_protocol": "PolyAmoric",
-    "filename": "btlc_perpetual.json",
+    "sha256": "sha256-of-file",
     "version": 1,
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0",
