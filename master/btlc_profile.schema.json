@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org",
+  "$id": "https://github.com/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
+  "filename": "btlc_profile.schema.json",
+  "title": "BitlifeCrisis - Profile Schema",
+  "type": "object",
+  "required": [
+    "profile_meta",
+    "envelope",
+    "register_map",
+    "execution_pipelines",
+    "failure_branches",
+    "ratchet_and_state"
+  ],
+  "properties": {
+    "profile_meta": {
+      "type": "object",
+      "required": ["id", "name", "version", "plane", "description"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[0-9]{2}_[a-z0-9_]+$" },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "plane": { "type": "string", "enum": ["PLANE_INTERNAL", "PLANE_EXTERNAL", "PLANE_HYBRID", "PLANE_OFFLINE_LOCAL"] },
+        "domain": { "type": "string", "description": "e.g. network_security, oauth2_edge, bgp_polyamoric, automautist_assist, visualmix" },
+        "description": { "type": "string" },
+        "visual_semantics": {
+          "type": "object",
+          "description": "Color & human-readable badge mapping for VisualMIX Bitshift Love and AutoMAutist Assist Cards",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "color_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "label": { "type": "string" },
+              "icon": { "type": "string" },
+              "sensory_mode": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "required": ["prefix", "magic_hex", "polysize_flags", "zones", "crypto", "algorithms", "verify"],
+      "properties": {
+        "prefix": { "type": "string", "default": "PC1" },
+        "magic_hex": { "type": "string", "default": "4152" },
+        "polysize_flags": { "type": "array", "items": { "type": "string" } },
+        "zones": {
+          "type": "object",
+          "required": ["system_words", "prep_words", "step_count", "provision_words", "usage_words"],
+          "properties": {
+            "system_words": { "type": "integer", "minimum": 0 },
+            "prep_words": { "type": "integer", "minimum": 0 },
+            "step_count": { "type": "integer", "minimum": 0 },
+            "provision_words": { "type": "integer", "minimum": 0 },
+            "usage_words": { "type": "integer", "minimum": 0 },
+            "extension_words": { "type": "integer", "minimum": 0, "default": 0 }
+          }
+        },
+        "trailer_fields": { "type": "array", "items": { "type": "string" } },
+        "crypto": { "type": "array", "items": { "type": "string" } },
+        "algorithms": { "type": "array", "items": { "type": "string" } },
+        "verify": { "type": "array", "items": { "type": "string" } },
+        "handshake": { "type": "array", "items": { "type": "string" } },
+        "usage": { "type": "array", "items": { "type": "string" } },
+        "glue": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "register_map": {
+      "type": "object",
+      "required": ["register_count", "word_width_bits", "slots"],
+      "properties": {
+        "register_count": {
+          "type": "integer",
+          "minimum": 4,
+          "description": "Dynamic register count (R0..Rn-1). Unbounded; scales to any profile requirement."
+        },
+        "word_width_bits": { "type": "integer", "enum":, "default": 32 },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["alias", "register", "datasize", "slice_index", "source", "pillar"],
+            "properties": {
+              "alias": { "type": "string", "description": "Symbolic name used by pipelines & branches (never hardcoded in VM)" },
+              "register": { "type": "string", "pattern": "^R[0-9]+$" },
+              "register_span": { "type": "integer", "minimum": 1, "default": 1, "description": "Set to 2 for 64-bit merged words across consecutive registers" },
+              "datasize": { "type": "string", "enum": ["BOOL", "NIBBLE", "BYTE", "WORD", "DOUBLE", "QWORD_MERGED"] },
+              "slice_index": { "type": "integer", "minimum": 0 },
+              "bit_offset": { "type": "integer", "minimum": 0, "maximum": 31 },
+              "bit_mask": { "type": "string", "pattern": "^0x[0-9A-Fa-f]+$" },
+              "source": {
+                "type": "string",
+                "enum": ["WIRE_HEADER", "WIRE_PAYLOAD", "WIRE_TRAILER", "LIVE_CONTEXT", "DERIVED_COMPUTE", "CONSTANT"]
+              },
+              "context_key": { "type": "string", "description": "Key in live_context dict when source == LIVE_CONTEXT" },
+              "pillar": {
+                "type": "string",
+                "enum": ["WHAT_YOU_USE", "WHAT_YOU_HAVE", "WHAT_YOU_KNOW", "WHAT_YOU_ARE", "TEMPORAL", "COUNTER", "STATE", "META"]
+              },
+              "redacted_value": { "type": ["integer", "string", "null"], "description": "Fallback value emitted when ALLOW_DOWNLOAD_REDACTED triggers" },
+              "comment": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "endpoint_contract": {
+      "type": "object",
+      "description": "Dynamic API endpoint generator & runtime challenge negotiator rules.",
+      "properties": {
+        "generates_dynamic_endpoint": { "type": "boolean", "default": false },
+        "route_template": { "type": "string", "description": "e.g. /api/btlc/v1/{profile_id}/{epoch_window}/{next_salt_hex}/" },
+        "http_methods": { "type": "array", "items": { "type": "string" } },
+        "motion_flags": { "type": "array", "items": { "type": "string" } },
+        "advertised_factor_pool": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["factor_id", "slot_alias", "pipeline_ref"],
+            "properties": {
+              "factor_id": { "type": "string" },
+              "slot_alias": { "type": "string" },
+              "pipeline_ref": { "type": "string" },
+              "is_identity_anchor": { "type": "boolean", "default": false }
+            }
+          }
+        },
+        "compliance_rule": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["ALL_ADVERTISED_FACTORS", "THRESHOLD_K_OF_N", "ANY_SINGLE_FACTOR_WITH_IDENTITY_ANCHOR"] },
+            "min_matched": { "type": "integer", "minimum": 1, "default": 1 },
+            "require_identity_anchor": { "type": "boolean", "default": false },
+            "allow_arbitrary_order": { "type": "boolean", "default": true }
+          }
+        },
+        "client_storage_directive": {
+          "type": "object",
+          "properties": {
+            "persist_next_token": { "type": "boolean", "default": false },
+            "storage_key": { "type": "string" },
+            "offline_capable": { "type": "boolean", "default": false }
+          }
+        }
+      }
+    },
+    "execution_pipelines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pipeline_id", "group_mode", "steps", "on_fail_branch"],
+        "properties": {
+          "pipeline_id": { "type": "string" },
+          "description": { "type": "string" },
+          "group_mode": { "type": "string", "enum": ["CHAIN_ALL", "SELECT_ANY", "THRESHOLD_GROUP", "OPTIONAL_FALLBACK"] },
+          "min_pass_count": { "type": "integer", "minimum": 1 },
+          "addon_ref": { "type": "string", "description": "Optional reference to modular_addons in btlc_lexicon.json" },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["step_id", "lexicon", "target_alias"],
+              "properties": {
+                "step_id": { "type": "string" },
+                "lexicon": {
+                  "type": "object",
+                  "properties": {
+                    "Operators": { "type": "string" },
+                    "Compares": { "type": "string" },
+                    "Shifts": { "type": "string" },
+                    "Arithmics": { "type": "string" },
+                    "Evaluation": { "type": "string" },
+                    "Execution": { "type": "string" },
+                    "Memory": { "type": "string" },
+                    "Validate": { "type": "string" },
+                    "Times": { "type": "string" },
+                    "State": { "type": "string" },
+                    "Integrity": { "type": "string" },
+                    "Crypto": { "type": "string" }
+                  }
+                },
+                "transform": {
+                  "type": "string",
+                  "enum": ["NONE", "SHA256_TRUNC32", "SHA256_64", "HMAC_SHA256_128", "CRC32", "MODULO_256", "XOR_MASK", "HKDF_32", "TOTP_60S", "CIDR_AND", "ROTL32", "ROTR32"]
+                },
+                "target_alias": { "type": "string" },
+                "operand_alias": { "type": "string" },
+                "salt_alias": { "type": "string" },
+                "immediate": { "type": ["integer", "string"] },
+                "atom_encoding": {
+                  "type": "object",
+                  "description": "Explicit >BBBBI 64-bit bytecode mapping for C99/Berry/Forth/Lua/eBPF/Subleq portability",
+                  "properties": {
+                    "b0_op_comp": { "type": "integer", "minimum": 0, "maximum": 255 },
+                    "b1_shift_arith": { "type": "integer", "minimum": 0, "maximum": 255 },
+                    "b2_eval_valid": { "type": "integer", "minimum": 0, "maximum": 255 },
+                    "b3_reg_slice": { "type": "integer", "minimum": 0, "maximum": 255 },
+                    "u32_imm_ref": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "on_pass_action": { "type": "string" },
+          "on_fail_branch": { "type": "string" }
+        }
+      }
+    },
+    "failure_branches": {
+      "type": "object",
+      "required": ["DEFAULT_DEFLECT"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["action_code", "vm_state", "polyamoric_state", "lexicon_grants", "lexicon_response"],
+        "properties": {
+          "action_code": {
+            "type": "string",
+            "description": "e.g. DENY, ALLOW_DOWNLOAD_REDACTED, SHOW_DETAIL_SCREEN, WARN_USER, ALERT_SYSADMIN, SEND_EMAIL_TOKEN, WARN_USER_MISUSE, HONEY_SNARE"
+          },
+          "vm_state": {
+            "type": "string",
+            "enum": ["State.FREE", "State.DETAINED", "State.DEFLECT", "State.BUSY"]
+          },
+          "polyamoric_state": {
+            "type": "string",
+            "enum": ["GREEN_ALL_CLEAR", "ORANGE_DRIFT_WARN", "RED_LOCK_BREACH", "HONEY_SNARE_DEFLECT"]
+          },
+          "lexicon_grants": { "type": "string" },
+          "lexicon_response": { "type": "string" },
+          "http_status_hint": { "type": "integer" },
+          "fallback_pipeline": {
+            "type": "string",
+            "description": "Optional secondary pipeline to run before finalizing branch (e.g. check username hash on bad OTP)"
+          },
+          "emit_redacted": { "type": "boolean", "default": false },
+          "lockout_seconds": { "type": "integer", "minimum": 0, "default": 0 },
+          "notify_channel": { "type": "string" }
+        }
+      }
+    },
+    "ratchet_and_state": {
+      "type": "object",
+      "required": ["perpetual_modes", "counter_scale", "emit_next_token"],
+      "properties": {
+        "perpetual_modes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "counter_scale": {
+          "type": "integer",
+          "enum": [16, 256, 4096, 32768, 65536]
+        },
+        "counter_direction": {
+          "type": "string",
+          "enum": ["PAIRED_MIRROR", "UP_ONLY", "DOWN_COUNTDOWN", "NONE"]
+        },
+        "up_counter_alias": { "type": "string" },
+        "down_counter_alias": { "type": "string" },
+        "salt_alias": { "type": "string" },
+        "epoch_alias": { "type": "string" },
+        "emit_next_token": { "type": "boolean" },
+        "compound_all_fail_branch": {
+          "type": "string",
+          "description": "Branch triggered when every primary pipeline fails simultaneously"
+        }
+      }
+    }
+  }
+}
+
