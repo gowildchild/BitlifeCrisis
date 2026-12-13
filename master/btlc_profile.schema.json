@@ -94,7 +94,7 @@
           "minimum": 4,
           "description": "Dynamic register count (R0..Rn-1). Unbounded; scales to any profile requirement."
         },
-        "word_width_bits": { "type": "integer", "enum":, "default": 32 },
+        "word_width_bits": { "type": "integer", "enum": [32, 64], "default": 32 },
         "slots": {
           "type": "array",
           "minItems": 1,
