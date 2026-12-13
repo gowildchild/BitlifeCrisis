@@ -5,14 +5,22 @@
     "path": "/tree/main/master/",
     "filename": "btlc_lexicon.json"
   },
-  "title": "BitlifeCrisis - Lexicon",  
   "meta": {
     "project": "BitlifeCrisis",
-    "sha256": "sha256 of file",
-    "prefix": "btlc",
+    "prefix": "btlc",  
+    "name": "Lexicon",
+    "title": "BitlifeCrisis - Lexicon",
     "version": "0.1.0",
+    "description": "Bitlife Crisis Universal Lexicon!",    
     "author": "Gunther Voet",
-    "license": "PolyForm-Noncommercial-1.0.0",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol"
+  },
+  "protocol": {
     "endianness": "big",
     "atom_width_bytes": 8
   },
