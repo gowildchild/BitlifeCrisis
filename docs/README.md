@@ -22,7 +22,8 @@ format to require the wildest things, while caring about the environment!
      ███████ ████ ███████      ███████ ▄▄▄▄▄▄▄▄████ ███████ ▄▄▄▄▄▄▄▄████
      ▀▀▀▀▀▀▀▀▀░▀▀ ▀▀▀▀▀░▀      ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀ ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀
 ```
-[https://github.com/gowildchild/BitlifeCrisis](BitlifeCrisis) and [https://github.com/gowildchild.com/AutoMAutist](AutoMAutist)
+[BitlifeCrisis](https://github.com/gowildchild/BitlifeCrisis) | [Existenz](https://github.com/gowildchild/Existenz) ([demo](https://existenz.xsrv.net) | [AutoMAutist](https://github.com/gowildchild/AutoMAutist) | [AUTHOR](https://github.com/gowildchild)
+
 # BitlifeCrisis (`btlc`)
 
 **A Universal, Sub-Milliwatt, Stateless, Non-Discriminative Bitstream Context Language & Polyamoric Token Engine.**
