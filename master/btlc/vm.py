@@ -281,6 +281,7 @@ class BitlifeVM:
             return u32(u32(target_val) - u32(operand_val))
         raise ValueError(f"Unknown VM transform '{transform}'.")
 
+    # red balloon : replace _evaluate_step() with full Operators (MIN, MAX, LESSER, BIGGER, INCLUDES, EXCLUDES) and Shifts (AND) evaluation
     def _evaluate_step(self, step: Dict[str, Any], live_context: Dict[str, Any]) -> bool:
         target_alias = step["target_alias"]
         operand_alias = step.get("operand_alias", target_alias)
@@ -292,10 +293,12 @@ class BitlifeVM:
         operand_val = self.bank.read_alias(operand_alias)
         salt_val = self.bank.read_alias(salt_alias) if salt_alias else 0
 
+        has_comparator = any(
+            k in lex for k in ("Compares", "Operators", "Evaluation")
+        )
+
         # Transform-only ALU / crypto step (stores into target_alias and succeeds)
-        if transform.upper() != "NONE" and not any(
-            k in lex for k in ("Compares", "Operators")
-        ):
+        if transform.upper() != "NONE" and not has_comparator:
             computed = self._apply_transform(
                 transform, operand_val, salt_val, target_val, step, live_context
             )
@@ -311,30 +314,43 @@ class BitlifeVM:
 
         op = lex.get("Operators", "")
         cmp_op = lex.get("Compares", "")
+        eval_op = lex.get("Evaluation", "")
+        shift_op = lex.get("Shifts", "")
 
-        if cmp_op == "EQUAL" or op == "IN":
-            if cmp_op == "NOT_EQUAL":
-                return lhs != rhs
-            if cmp_op == "GREATER":
-                return lhs > rhs
-            if cmp_op == "LESS":
-                return lhs < rhs
-            if cmp_op == "GREATER_EQUAL":
-                return lhs >= rhs
-            if cmp_op == "LESS_EQUAL":
-                return lhs <= rhs
-            return lhs == rhs
+        # Bitmask AND evaluation (e.g., Evaluation: ZERO / NON)
+        if shift_op == "AND" and not op and not cmp_op:
+            masked = u32(lhs) & u32(rhs)
+            if eval_op == "ZERO":
+                return masked == 0
+            if eval_op == "NON":
+                return masked != 0
+            return masked == u32(rhs)
 
+        # Explicit Compares lexicon keys
         if cmp_op == "NOT_EQUAL" or op == "OUT":
             return lhs != rhs
-        if cmp_op == "GREATER" or op == "BIGGER":
+        if cmp_op == "GREATER":
             return lhs > rhs
-        if cmp_op == "LESS" or op == "SMALLER":
+        if cmp_op == "LESS":
             return lhs < rhs
         if cmp_op == "GREATER_EQUAL":
             return lhs >= rhs
         if cmp_op == "LESS_EQUAL":
             return lhs <= rhs
+
+        # Operators lexicon keys (MIN, MAX, LESSER, BIGGER, INCLUDES, EXCLUDES, BETWEEN, IN)
+        if op == "MIN":
+            return lhs > rhs if eval_op == "ABOVE" and step.get("strict") else lhs >= rhs
+        if op == "MAX":
+            return lhs < rhs if eval_op == "BELOW" and step.get("strict") else lhs <= rhs
+        if op == "BIGGER":
+            return lhs >= rhs if eval_op == "EQUAL" else lhs > rhs
+        if op == "LESSER":
+            return lhs <= rhs if eval_op == "EQUAL" else lhs < rhs
+        if op == "INCLUDES":
+            return (u32(lhs) & u32(rhs)) == u32(rhs)
+        if op == "EXCLUDES":
+            return (u32(lhs) & u32(rhs)) == 0
         if op == "BETWEEN":
             hi = salt_val if salt_alias else rhs
             return rhs <= lhs <= hi
