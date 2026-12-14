@@ -1,6 +1,12 @@
-"""
-BitlifeCrisis (btlc) — Cross-Language ABI Cryptographic & Bitwise Primitives
+""" (c)2009-2026 by Gunther Voet, All Rights Reserved
+  ___ _ _   _ _  __        ___ ___ ___ ___ ___ ___ 
+ | _ |_) |_| (_)/ _|___   / __| _ \_ _/ __|_ _/ __|
+ | _ \ |  _| | |  _/ -_) | (__|   /| |\__ \| |\__ \
+ |___/_|\__|_|_|_| \___|  \___|_|_\___|___/___|___/ (btlc)
 
+Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+
+BitlifeCrisis (btlc) — Cross-Language ABI Cryptographic & Bitwise Primitives
 Zero external dependencies (Python stdlib only: hashlib, hmac, struct, zlib).
 
 All integers are strictly big-endian unsigned 32-bit or 64-bit for 1:1 parity
