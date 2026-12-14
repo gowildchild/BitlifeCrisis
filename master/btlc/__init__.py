@@ -1,7 +1,10 @@
-"""
-BitlifeCrisis (btlc) — Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+""" (c)2009-2026 by Gunther Voet, All Rights Reserved
+ __    ___         ___  ___     __   __     __     __  
+|__) |  |  |    | |__  |__     /  ` |__) | /__` | /__` 
+|__) |  |  |___ | |    |___    \__, |  \ | .__/ | .__/  (btlc)
+Universal, Stateless, Sub-Milliwatt Bitstream Context Library
 
-Clean 3-line public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
+Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
   - btlc.issue(profile, wire_words, trailer_values=..., master_secret=...)
   - btlc.verify_and_step(token, profile, live_context=..., master_secret=...)
   - btlc.inspect(token, profile=..., master_secret=...)
