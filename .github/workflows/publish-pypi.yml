@@ -28,7 +28,7 @@ jobs:
       - name: Sync VERSION from btlc_config.json & create /dist
         working-directory: master
         run: |
-          python3 -c 'import json, pathlib; cfg = json.loads(pathlib.Path("btlc/btlc_config.json").read_text()); pathlib.Path("btlc/VERSION").write_text(cfg["meta"]["version"] + "\n")'
+          python3 -c 'import json, pathlib, shutil; cfg = json.loads(pathlib.Path("btlc_config.json").read_text()); pathlib.Path("btlc/VERSION").write_text(cfg["meta"]["version"] + "\n"); shutil.copy2("btlc_config.json", "btlc/btlc_config.json")'
           python3 -m pip install --upgrade build twine
           python3 -m build --outdir ../dist
           python3 -m twine check ../dist/*
