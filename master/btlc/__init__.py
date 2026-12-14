@@ -2,6 +2,7 @@
  __    ___         ___  ___     __   __     __     __  
 |__) |  |  |    | |__  |__     /  ` |__) | /__` | /__` 
 |__) |  |  |___ | |    |___    \__, |  \ | .__/ | .__/  (btlc)
+
 Universal, Stateless, Sub-Milliwatt Bitstream Context Library
 
 Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
