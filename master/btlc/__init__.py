@@ -14,11 +14,12 @@
 
 Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
   - btlc.issue(profile, wire_words, trailer_values=..., master_secret=...)
-  - btlc.verify_and_step(token, profile, live_context=..., master_secret=...)
+  - btlc.verify_and_step(token, profile, live_context=..., master_secret=..., state_dir=...)
   - btlc.inspect(token, profile=..., master_secret=...)
   - btlc.summary(profile, master_secret=...)
   - btlc.trace(token, profile, live_context=..., master_secret=...)
   - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...) 
+  - btlc.execute_chain(chain_def, tokens_by_role, live_context=..., master_secret=...)
   - btlc.generate_manifest(repo_root=..., signer_secret=..., ring_mask=...)
   - btlc.verify_manifest(manifest_path=..., repo_root=..., zone=..., supplied_ring_mask=..., signer_secret=...)
 """
@@ -27,26 +28,56 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
-
+from typing import Any, Dict, List, Optional, TextIO, Union
+from .addons import run_profile_addons
+from .chain import ChainExecutionResult, execute_chain, load_chain
 from .envelope import DecodedEnvelope, PolyCrisisEnvelope
 from .governance import GovernanceAuditResult, GovernanceValidator
 from .polykinetic import PolyAmoric, PolyAmoricVerdict, PolyPerpetual
+from .profiler import ProfileBenchmark, measure_execution
+from .qr import render_svg_qr, render_terminal_qr
 from .registers import RegisterBank, SlotSpec
+from .state_store import ProfileStateStore
 from .tracer import build_summary, run_debug, run_trace
 from .vm import AtomInstruction, BitlifeAssembler, BitlifeVM, VMExecutionResult
 
-__version__ = "0.1.07"
+_PKG_DIR = Path(__file__).resolve().parent
+
+
+def _resolve_version() -> str:
+    cfg_path = _PKG_DIR / "btlc_config.json"
+    if cfg_path.exists():
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            ver = cfg.get("meta", {}).get("version")
+            if ver:
+                return str(ver)
+        except (OSError, json.JSONDecodeError):
+            pass
+    return "0.1.08"
+
+
+__version__ = _resolve_version()
 __all__ = [
+    "__version__",
     "issue",
     "verify_and_step",
     "inspect",
     "summary",
     "trace",
     "debug",
+    "execute_chain",
+    "load_chain",  
     "generate_manifest",
     "verify_manifest", 
     "load_profile",
+    "render_terminal_qr",
+    "render_svg_qr",
+    "run_profile_addons",
+    "measure_execution",
+    "ProfileStateStore",
+    "ProfileBenchmark",
+    "ChainExecutionResult",  
     "RegisterBank",
     "SlotSpec",
     "PolyCrisisEnvelope",
@@ -100,15 +131,44 @@ def verify_and_step(
     profile: Union[str, Path, Dict[str, Any]],
     live_context: Optional[Dict[str, Any]] = None,
     master_secret: Optional[Union[str, bytes]] = None,
+    state_dir: Optional[Union[str, Path]] = None,
+    subject_key: str = "default",
 ) -> Dict[str, Any]:
-    """Verify all JSON pipelines, evaluate failure branches, and ratchet PolyPerpetual forward."""
+    """
+    Load any saved per-profile state, run declared sandboxed add-ons, verify all
+    JSON pipelines, evaluate failure branches, ratchet PolyPerpetual forward,
+    persist declared fields, and attach nanosecond/cycle benchmark telemetry.
+    """
     prof = load_profile(profile)
-    return PolyPerpetual.step(
-        token=token,
-        profile=prof,
-        live_context=live_context,
-        master_secret=master_secret,
+    prof_id = prof.get("meta", {}).get("profile_id", "unnamed_profile")
+    store = ProfileStateStore(Path(state_dir) if state_dir else None)
+
+    saved_ctx = store.load(prof_id, subject_key=subject_key)
+    merged_ctx = {**saved_ctx, **(live_context or {})}
+    enriched_ctx = run_profile_addons(prof, merged_ctx)
+
+    result, bench = measure_execution(
+        prof,
+        lambda: PolyPerpetual.step(
+            token=token,
+            profile=prof,
+            live_context=enriched_ctx,
+            master_secret=master_secret,
+        ),
     )
+
+    persisted_path = store.save(
+        profile=prof,
+        register_aliases=result.get("registers_after", {}),
+        live_context=enriched_ctx,
+        verdict=result.get("verdict", {}),
+        subject_key=subject_key,
+    )
+    result["benchmark"] = bench.to_dict()
+    if persisted_path is not None:
+        result["persisted_state_file"] = str(persisted_path)
+    return result
+
 
 
 def inspect(
@@ -135,6 +195,7 @@ def inspect(
         info["registers"] = vm.bank.dump()
         info["aliases"] = vm.bank.dump_aliases()
     return info
+
 
 
 def summary(
@@ -168,13 +229,21 @@ def debug(
     stream: Optional[TextIO] = None,
 ) -> Dict[str, Any]:
     """Stream real-time step-by-step execution traces to stdout (or a custom stream)."""
-    return run_debug(
-        token=token,
-        profile=load_profile(profile),
-        live_context=live_context,
-        master_secret=master_secret,
-        stream=stream,
+    prof = load_profile(profile)
+    enriched_ctx = run_profile_addons(prof, dict(live_context or {}))
+    res, bench = measure_execution(
+        prof,
+        lambda: run_debug(
+            token=token,
+            profile=prof,
+            live_context=enriched_ctx,
+            master_secret=master_secret,
+            stream=stream,
+        ),
+        include_pack=False,
     )
+    res["benchmark"] = bench.to_dict()
+    return res
 
 def generate_manifest(
     repo_root: Optional[Union[str, Path]] = None,
