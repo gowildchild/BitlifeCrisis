@@ -1,0 +1,33 @@
+name: Publish BitlifeCrisis to PyPI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync VERSION from btlc_config.json & build into root /dist
+        working-directory: master
+        run: |
+          python3 -c 'import json, pathlib; cfg = json.loads(pathlib.Path("btlc/btlc_config.json").read_text()); pathlib.Path("btlc/VERSION").write_text(cfg["meta"]["version"] + "\n")'
+          python3 -m pip install --upgrade build twine
+          python3 -m build --outdir ../dist
+          python3 -m twine check ../dist/*
+      - name: Publish to PyPI via Trusted Publisher
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
