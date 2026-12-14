@@ -1,7 +1,5 @@
+[PyPi](https://pypi.org/project/bitlifecrisis/) | [BitlifeCrisis](https://github.com/gowildchild/BitlifeCrisis) | ([Existenz](https://github.com/gowildchild/Existenz) [demo](https://existenz.xsrv.net)) | [AutoMAutist](https://github.com/gowildchild/AutoMAutist) | [AUTHOR](https://github.com/gowildchild)
 ```
-Welcome to Bitlife CRISIS! 8-bits at a time, using that computer brain how it
-was meant. Fast, optimized code based on bitshifting and its own stubborn
-format to require the wildest things, while caring about the environment!
 
 ▄░▄▄▄▄▄▄▄▄▄  ▄▄░▄▄▄▄ ▄▄▄░▄▄▄      ▄▄▄░▄▄▄      ▄▄░▄▄▄▄ ▄▄▄▄░▄▄▄▄▄▄▄ ▄▄░▄▄▄▄▄▄▄▄▄
 ███████ ████ ███████ ███████      ███████      ███████ ███████ ████ ███████ ████
@@ -20,20 +18,15 @@ format to require the wildest things, while caring about the environment!
      ███████ ▄▄▄▄ ███████      ███████ ████████████ ███████ ████████████
      ███████ ████ ███████      ███████         ████ ███████         ████
      ███████ ████ ███████      ███████ ▄▄▄▄▄▄▄▄████ ███████ ▄▄▄▄▄▄▄▄████
-     ▀▀▀▀▀▀▀▀▀░▀▀ ▀▀▀▀▀░▀      ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀ ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀
+     ▀▀▀▀▀▀▀▀▀░▀▀ ▀▀▀▀▀░▀      ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀ ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀   (btlc)
+ 
 ```
-[BitlifeCrisis](https://github.com/gowildchild/BitlifeCrisis) | ([Existenz](https://github.com/gowildchild/Existenz) [demo](https://existenz.xsrv.net)) | [AutoMAutist](https://github.com/gowildchild/AutoMAutist) | [AUTHOR](https://github.com/gowildchild)
+
 
 # BitlifeCrisis (`btlc`)
 
 **A Universal, Sub-Milliwatt, Stateless, Non-Discriminative Bitstream Context Language & Polyamoric Token Engine.**
 Universal Stateless Bitstream Context Library designed as a stand-alone core to create any project, portable across Python, Berry, Forth, Lua, eBPF and Subleq. Strived to do everything in one clockcycle, when possible!
-
-
-* **Author & Copyright:** Copyright (c) 2009–2026 Gunther Voet. All Rights Reserved.
-* **Community License:** PolyForm Noncommercial License 1.0.0
-* **Commercial Inquiries:** `github.gowildchild@xsrv.net` (or open an issue)
-
 
 ## Overview
 
@@ -169,3 +162,8 @@ is_valid, payload, counters = Capsule.unpack_raw(raw_capsule, scale=4096)
 * **Community & Non-Commercial Use (PolyForm Noncommercial License 1.0.0):** Free to use, study, port, self-host and modify for personal, educational, research and non-commercial projects. Any network or SaaS deployment of *modified* code must publicly share its source under Section 13 of the license.
 * **Commercial & Enterprise Use by Third Parties:** Any commercial deployment, SaaS offering, proprietary integration or commercial hardware/software product by third parties requires a separate paid **Commercial License** from the copyright holder (`github.gowildchild@xsrv.net`).
 * **First-Party Commercial Applications:** The copyright holder expressly reserves all rights to develop, distribute, and monetize commercial applications, services, and derivative works built upon this specification and codebase.
+
+---
+* **Author & Copyright:** Copyright (c) 2009–2026 Gunther Voet. All Rights Reserved.
+* **Community License:** PolyForm Noncommercial License 1.0.0
+* **Commercial Inquiries:** `github.gowildchild@xsrv.net` (or open an issue)
