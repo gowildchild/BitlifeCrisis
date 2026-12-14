@@ -218,6 +218,7 @@ def _cmd_sign(args: argparse.Namespace) -> int:
     )
     return audit.exit_code
 
+
 def _cmd_verify_manifest(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
     manifest_path = Path(args.manifest) if args.manifest else None
