@@ -176,27 +176,29 @@ class BitlifeVM:
         # Load trailer slots by matching trailer field keys or slot alias
         for slot in self.bank.slots.values():
             if slot.source == "WIRE_TRAILER":
+                matched_val: Optional[int] = None
                 if slot.alias in trailer_map:
-                    self.bank.write_alias(slot.alias, trailer_map[slot.alias])
+                    matched_val = trailer_map[slot.alias]
                 else:
-                    # Map common trailer names when present
-                    for key in (
-                        "MONOTONIC_COUNTER",
-                        "EXPIRES_AT_EPOCH",
-                        "ISSUED_AT_EPOCH",
-                        "ROLLING_SALT_32",
-                        "NONCE_32",
-                        "TARGET_OBJECT_ID",
-                        "MAX_USES_REMAINING",
-                    ):
-                        if key in trailer_map and self.bank.read_alias(slot.alias) == 0:
-                            if ("COUNTER" in slot.alias and "COUNTER" in key) or (
-                                "SALT" in slot.alias and "SALT" in key
-                            ) or (
-                                ("TTL" in slot.alias or "EXPIR" in slot.alias) and "EXPIRES" in key
-                            ):
-                                self.bank.write_alias(slot.alias, trailer_map[key])
-                                break
+                    for key, tval in trailer_map.items():
+                        if (
+                            ("COUNTER" in slot.alias and "COUNTER" in key)
+                            or ("COUNTDOWN" in slot.alias and "COUNTER" in key)
+                            or ("SALT" in slot.alias and "SALT" in key)
+                            or (("TTL" in slot.alias or "EXPIR" in slot.alias or "LOCK_RELEASE" in slot.alias) and "EXPIRES" in key)
+                            or ("WINDOW" in slot.alias and "WINDOW" in key)
+                            or ("CANARY" in slot.alias and "CANARY" in key)
+                            or ("METHOD" in slot.alias and "METHOD" in key)
+                            or (("TARGET" in slot.alias or "PROFILE_UUID" in slot.alias or "CARD_PROFILE" in slot.alias) and "TARGET_OBJECT" in key)
+                            or ("CRC16" in slot.alias and "CRC16" in key)
+                            or ("EXT_" in slot.alias and "EXTENSION" in key)
+                        ):
+                            matched_val = tval
+                            break
+                if matched_val is not None:
+                    if slot.bit_mask is not None and slot.bit_offset is not None:
+                        matched_val = (matched_val & slot.bit_mask) >> slot.bit_offset
+                    self.bank.write_alias(slot.alias, matched_val)
 
         # Load live runtime context values
         for slot in self.bank.slots.values():
@@ -281,7 +283,6 @@ class BitlifeVM:
             return u32(u32(target_val) - u32(operand_val))
         raise ValueError(f"Unknown VM transform '{transform}'.")
 
-    # red balloon : replace _evaluate_step() with full Operators (MIN, MAX, LESSER, BIGGER, INCLUDES, EXCLUDES) and Shifts (AND) evaluation
     def _evaluate_step(self, step: Dict[str, Any], live_context: Dict[str, Any]) -> bool:
         target_alias = step["target_alias"]
         operand_alias = step.get("operand_alias", target_alias)
@@ -293,9 +294,16 @@ class BitlifeVM:
         operand_val = self.bank.read_alias(operand_alias)
         salt_val = self.bank.read_alias(salt_alias) if salt_alias else 0
 
+        alu_transforms = {
+            "CIDR_AND", "XOR_MASK", "BIT_OR", "SHL", "SHR",
+            "ROTL", "ROTR", "ADD_MOD32", "SUB_MOD32", "ADD_ONE",
+        }
         has_comparator = any(
             k in lex for k in ("Compares", "Operators", "Evaluation")
-        )
+        ) and transform.upper() not in alu_transforms      
+        #has_comparator = any(
+        #    k in lex for k in ("Compares", "Operators", "Evaluation")
+        #)
 
         # Transform-only ALU / crypto step (stores into target_alias and succeeds)
         if transform.upper() != "NONE" and not has_comparator:
