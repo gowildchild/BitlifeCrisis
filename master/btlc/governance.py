@@ -24,6 +24,8 @@ verification from the Bitlife Governance Manifest specification.
 from __future__ import annotations
 
 import hashlib
+import subprocess
+import tempfile
 import json
 import os
 import time
@@ -33,12 +35,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .cryptographics import hmac_sha256_trunc32, sha256_trunc32, u32
-
-
-# ---------------------------------------------------------------------------
-# 1. Governance IntFlag Bitmasks (1:1 from Bitlife Governance Manifest)
-# ---------------------------------------------------------------------------
-
 
 class bitlifeGovernBuildMasks(IntFlag):
     BUILDER_NONE = 0
@@ -302,10 +298,6 @@ class visualmixErrorHandler:
             for line in details or []:
                 lines.append(f"{indent}{line}")
         return "\n".join(lines)
-# ---------------------------------------------------------------------------
-# 2. Ring Thresholds, Public Key Registry & Manifest Governance Validator
-# ---------------------------------------------------------------------------
-
 
 DEFAULT_PUBLIC_KEYS: Dict[str, Tuple[str, str]] = {
     "PVT_PERSONAL": (
