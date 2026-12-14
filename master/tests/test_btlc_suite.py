@@ -550,7 +550,97 @@ class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
         )
         self.assertFalse(tampered_res["valid"])
         self.assertEqual(tampered_res["action_code"], "HONEY_SNARE_AEAD_TAMPER")
+    def test_14_universal_assistive_cards_for_all(self) -> None:
+        p14 = btlc.load_profile("14_assistive_cards_for_all")
+        schema_crc = crc32_u32("universal_aac_neurodiversity.v1")
+        salt = 0x55443322
+        pin = "caregiver-9482"
+        pin_hash = sha256_trunc32(pin, salt)
+        r17_pair = (1 << 16) | (65535 - 1)
 
+        # 1. Urgency tier 0 (Calm/Ready) -> GREEN_ALL_CLEAR + next ratcheted local token
+        r5_green = (1 & 0xFFFF) | (0 << 16) | (1 << 24)
+        tok14_green = btlc.issue(
+            p14,
+            wire_words=[
+                schema_crc,
+                r5_green,
+                0x00000005,  # WIRE_SENSORY_NEED_MASK (noise + bright light)
+                0x00000003,  # WIRE_COGNITIVE_COMM_MASK (plain language + visual steps)
+                0x00000001,  # WIRE_MOBILITY_SOMATIC_MASK (seated pacing)
+                0x00000009,  # WIRE_SUPPORT_DIRECTIVE_MASK (quiet space + ICE)
+                0x00198754,  # WIRE_CARD_COLOR_RGB24 (#198754 green)
+                pin_hash,
+            ],
+            trailer_values={
+                "NONCE_32": 11,
+                "MONOTONIC_COUNTER": r17_pair,
+                "ROLLING_SALT_32": salt,
+                "TARGET_OBJECT_ID": 0x4001,
+                "PAYLOAD_LEN_CRC16": 32,
+            },
+        )
+        res_green = btlc.verify_and_step(
+            tok14_green,
+            p14,
+            live_context={"schema_id_crc32": schema_crc, "urgency_tier": 0, "holder_pin": pin},
+        )
+        self.assertTrue(res_green["valid"])
+        self.assertEqual(res_green["polyamoric_state"], "GREEN_ALL_CLEAR")
+        self.assertIsNotNone(res_green["next_token"])
+
+        # 2. Urgency tier 1 (Accommodation Active) -> ORANGE sensory support card
+        r5_orange = (1 & 0xFFFF) | (1 << 16) | (1 << 24)
+        tok14_orange = btlc.issue(
+            p14,
+            wire_words=[schema_crc, r5_orange, 0x00000005, 0x00000003, 0x00000001, 0x00000009, 0x00FD7E14, pin_hash],
+            trailer_values={
+                "NONCE_32": 12,
+                "MONOTONIC_COUNTER": r17_pair,
+                "ROLLING_SALT_32": salt,
+                "TARGET_OBJECT_ID": 0x4001,
+                "PAYLOAD_LEN_CRC16": 32,
+            },
+        )
+        res_orange = btlc.verify_and_step(
+            tok14_orange,
+            p14,
+            live_context={"schema_id_crc32": schema_crc, "urgency_tier": 1, "holder_pin": pin},
+        )
+        self.assertFalse(res_orange["valid"])
+        self.assertEqual(res_orange["action_code"], "RENDER_UNIVERSAL_ORANGE_ACCOMMODATION_CARD")
+        self.assertEqual(res_orange["polyamoric_state"], "ORANGE_DRIFT_WARN")
+
+        # 3. Urgency tier 2 (Immediate Support / Quiet Exit) -> RED universal crisis card
+        r5_red = (1 & 0xFFFF) | (2 << 16) | (1 << 24)
+        tok14_red = btlc.issue(
+            p14,
+            wire_words=[schema_crc, r5_red, 0x0000001F, 0x0000000F, 0x00000003, 0x0000001F, 0x00DC3545, pin_hash],
+            trailer_values={
+                "NONCE_32": 13,
+                "MONOTONIC_COUNTER": r17_pair,
+                "ROLLING_SALT_32": salt,
+                "TARGET_OBJECT_ID": 0x4001,
+                "PAYLOAD_LEN_CRC16": 32,
+            },
+        )
+        res_red = btlc.verify_and_step(
+            tok14_red,
+            p14,
+            live_context={"schema_id_crc32": schema_crc, "urgency_tier": 2, "holder_pin": pin},
+        )
+        self.assertFalse(res_red["valid"])
+        self.assertEqual(res_red["action_code"], "RENDER_UNIVERSAL_RED_CRISIS_ICE_CARD")
+        self.assertEqual(res_red["polyamoric_state"], "RED_LOCK_BREACH")
+
+        # 4. External schema dictionary mismatch -> WebFinger dictionary hydration branch
+        res_hydrate = btlc.verify_and_step(
+            tok14_green,
+            p14,
+            live_context={"schema_id_crc32": crc32_u32("unknown_schema.v9"), "urgency_tier": 0, "holder_pin": pin},
+        )
+        self.assertFalse(res_hydrate["valid"])
+        self.assertEqual(res_hydrate["action_code"], "FETCH_SCHEMA_DICTIONARY_AND_RENDER_RAW_BITS")
 
 def export_cross_port_hex_vectors(output_path: Optional[Path] = None) -> Dict[str, Any]:
     """
@@ -626,7 +716,37 @@ def export_cross_port_hex_vectors(output_path: Optional[Path] = None) -> Dict[st
     )
     vectors["profile_vectors"]["11_bitshift_love"] = {
         "token_hex": tok11,
-        "valid_context": {"existenz_bitmask_32": 0xA7F7FFFF},
+        "valid_context": {"existenz_bitmask_32": 0xA7FFFFFF},
+        "expected_valid": True,
+        "expected_polyamoric_state": "GREEN_ALL_CLEAR",
+    }
+
+    p14 = btlc.load_profile("14_assistive_cards_for_all")
+    schema14 = crc32_u32("universal_aac_neurodiversity.v1")
+    salt14 = 0x55443322
+    tok14 = btlc.issue(
+        p14,
+        wire_words=[
+            schema14,
+            (1 & 0xFFFF) | (1 << 24),
+            0x00000005,
+            0x00000003,
+            0x00000001,
+            0x00000009,
+            0x00198754,
+            sha256_trunc32("caregiver-9482", salt14),
+        ],
+        trailer_values={
+            "NONCE_32": 11,
+            "MONOTONIC_COUNTER": (1 << 16) | 65534,
+            "ROLLING_SALT_32": salt14,
+            "TARGET_OBJECT_ID": 0x4001,
+            "PAYLOAD_LEN_CRC16": 32,
+        },
+    )
+    vectors["profile_vectors"]["14_assistive_cards_for_all"] = {
+        "token_hex": tok14,
+        "valid_context": {"schema_id_crc32": schema14, "urgency_tier": 0, "holder_pin": "caregiver-9482"},
         "expected_valid": True,
         "expected_polyamoric_state": "GREEN_ALL_CLEAR",
     }
