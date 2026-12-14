@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org",
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "name": "GovernanceManifest",
+    "version": "0.1.0",
+    "generated_at": 1797286818
+  },
+  "master": {
+    "source:root:folder": "/master",
+    "source:root:bitmask": "0xf",
+    "source:root:files": [
+      "README.md",
+      "btlc_config.json",
+      "btlc_lexicon.json",
+      "btlc_lexicon.py",
+      "btlc_perpetual.json",
+      "btlc_polycrisis.json",
+      "btlc_profile.schema.json",
+      "pyproject.toml"
+    ],
+    "source:root:hash": [
+      "OK",
+      1797286818,
+      "25e56480ac9f2f55ca7d063829468a0b09c5e9e02829b2d80bb864cffbc143c8"
+    ],
+    "source:core:root": "/master/btlc",
+    "source:core:folders": [
+      "addons/",
+      "templates/"
+    ],
+    "source:core:files": [
+      "__init__.py",
+      "chain.py",
+      "cli.py",
+      "cryptographics.py",
+      "envelope.py",
+      "governance.py",
+      "polykinetic.py",
+      "profiler.py",
+      "qr.py",
+      "registers.py",
+      "state_store.py",
+      "tracer.py",
+      "vm.py"
+    ],
+    "source:core:templates": [
+      "01_network_restrictions.json",
+      "02_otp_restrictions.json",
+      "03_counter_review.json",
+      "04_anti_replay_granular.json",
+      "05_oauth2_pkce_edge.json",
+      "06_mdm_perpetual_download.json",
+      "07_webhook_honeysnare.json",
+      "08_submilliwatt_iot_beacon.json",
+      "09_polyamoric_bgp_life.json",
+      "10_polyamoric_handshake.json",
+      "11_bitshift_love.json",
+      "12_assistive_cards.json",
+      "13_assistive_cards_secure.json",
+      "14_assistive_cards_for_all.json"
+    ],
+    "source:core:bitmask": "0x1c22",
+    "source:core:hash": [
+      "OK",
+      1797286818,
+      "40b40fad6c7a020395ef8d2573a5ab8c8da842ee485991a48b3fd38efe3129e4"
+    ],
+    "source:core:signed": [
+      255,
+      1797286824,
+      "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL"
+    ]
+  },
+  "publicKeys": {
+    "PVT_PERSONAL": [
+      "Personal",
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKn1/r+k9+T5OJyoIjcrkj0DBmLq//x0/sffNMJNWofK existenz-dev-gv@xsrv.net"
+    ],
+    "PVT_DEVELOPER": [
+      "Developer",
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHTQAOnKU4zaM03kASAKmrsps4ROCx8xMQZ4m12Yo8U existenz-dev-gwc@xsrv.net"
+    ],
+    "PVT_PLATFORM": [
+      "Platform",
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4tfhIlXUXCKvFE/HOwkVFTEIjWknHayefpjqTVAwSs existenz@xsrv.net"
+    ]
+  },
+  "file_hashes": {
+    "master/README.md": "da1fe8b966042a85189b0f200bf5b73d25a7ccddae7ad3585931cd1fecdae817",
+    "master/btlc_config.json": "e08cf9183dca857b1d4d4b6576687b83256c58a34b28a53fcb048e5665cd39a3",
+    "master/btlc_lexicon.json": "209bcd4ebb251170fe84da5c3b6c1cd3e2fddd087225c9be4b27511c2c9a590c",
+    "master/btlc_lexicon.py": "f5c8aece10c7562f538bbcef87ed2a5845597ab467c0bf5c776018de423b4850",
+    "master/btlc_perpetual.json": "30dc3fa3cea82667827de755deb0c2ad475036ee0205168863806ff0e7fd4d78",
+    "master/btlc_polycrisis.json": "ed69f02a2a21c92fc2f2e3c3f2ea1decd97def6f9625fee0c908aae52aa1d057",
+    "master/btlc_profile.schema.json": "b79b96101ca24266c3392b76d1d0223409833f1ff5844f74a50110731cf10e4d",
+    "master/pyproject.toml": "4f84d6be407a22eaafdb84f561f89009f693bf66f6ccc1d76c3532d8bfe23d93",
+    "master/btlc/__init__.py": "a9ff4223a193cfa232ce5a11ba93c9550699dbf03eabc3d47966b8e243027faa",
+    "master/btlc/chain.py": "39462c1e25bef71d7b83216b8f22d379d55854129559f447d72a2660fd5a7502",
+    "master/btlc/cli.py": "f04a85f6675dc729b75948796d4a513e78fbf9318c8a973c4702784df70b58f0",
+    "master/btlc/cryptographics.py": "3430fa97b0de9727ec97a30f9e76a370129165103564e5a61330c41d9bc1d6d4",
+    "master/btlc/envelope.py": "11cec2ceec055b98e60533f143e5b32119d3a4aeb4780dc024d71afc4535d761",
+    "master/btlc/governance.py": "b84c730e1dfceae6ebdf915a1478a745dc8fd2ecdb61b15e3ef7ce03b18f20de",
+    "master/btlc/polykinetic.py": "a0b9225991c47337f15ab825a0902ec2bb911c73c5023cbe19fde390e7964dad",
+    "master/btlc/profiler.py": "0c19bb29054a72713bff7589225f5a1723f2664a7f3ee2cd0810cc67271a28bb",
+    "master/btlc/qr.py": "405eb73d9236aca405857768628ccd3b693e7722f68e984bc8974b8a511c1bbf",
+    "master/btlc/registers.py": "7014f825077fb8d80a7655bb2bb4f750dc487370c6805236a4fe651c6b72401d",
+    "master/btlc/state_store.py": "6e4e5c68b3e751b780b0b15a95251c3cec810236fc1ae34138e59b8cc3e44b1d",
+    "master/btlc/tracer.py": "6bc123632176b75abd8ae28c81f8d8be20cb34ba455e22ddce26896db24d79ca",
+    "master/btlc/vm.py": "d9c96ad539875b9f7bc7b373d075e6d07d14c9a28562180daa7e0839a3568e21",
+    "master/btlc/addons/__init__.py": "862f2712f808eb496efd27e377278da720f5d4aa4b4159282b14d641aed21f46",
+    "master/btlc/addons/ip_asn.py": "99354ee07f6c95e8980305910d7528a09bb9e6fff66afda887a18677b19b1c2a",
+    "master/btlc/templates/01_network_restrictions.json": "e5b8bb699123fdd16bdcd5f27793b0677d03531746a21ce70afeab0302d22754",
+    "master/btlc/templates/02_otp_restrictions.json": "4875b7b702474d1cea1b7117cf3556ff9b54fbfdeb0d3ed6ffbecb71a145f5b3",
+    "master/btlc/templates/03_counter_review.json": "74a9a8ab7ce803d3eb3c1bd7a2ab90e70e5876b47a55061ab75158f4d4d51177",
+    "master/btlc/templates/04_anti_replay_granular.json": "6d58cd77d8a4b0d5f7480dd173d9a16225736ad94a9dfea22af6322bcbf59453",
+    "master/btlc/templates/05_oauth2_pkce_edge.json": "6195d09d76f64a685d3b53357f96eff13cc0a48d369b8dc21a31528b41f66426",
+    "master/btlc/templates/06_mdm_perpetual_download.json": "118fa816710f2820aca86976ca2300f848390ee787af78dccd8825eae09a1ce2",
+    "master/btlc/templates/07_webhook_honeysnare.json": "c5b358e9da142009ee2ba68292d82b8a600a50dad08a8d0d594a6171bf60f45d",
+    "master/btlc/templates/08_submilliwatt_iot_beacon.json": "4738abf794569e6addbce340a090765fd5a37ef0a63abd464c4e1fdc4e4cb851",
+    "master/btlc/templates/09_polyamoric_bgp_life.json": "18eae42abe1a85fcfc073832c51e9dc7588f0783827b1d57eaf2e6475655e860",
+    "master/btlc/templates/10_polyamoric_handshake.json": "546e59cffcdc71ae535650572e4c5903f4fddf3ac842caa045e9e6a936ec2d46",
+    "master/btlc/templates/11_bitshift_love.json": "5993a1cdeb58feacc80001c30520ed47a06de69d237250e50b5da64eaabd5242",
+    "master/btlc/templates/12_assistive_cards.json": "92b300c5db67ae6be1cbac22690618616063fc24f835fb9ef54040fe82ba2992",
+    "master/btlc/templates/13_assistive_cards_secure.json": "d847aa79c68013ef3c10be2a62d0930e73be5dbcbcc0bf82800ab6b12b1def96",
+    "master/btlc/templates/14_assistive_cards_for_all.json": "62a912063f5d72763c5f9cf7a9339523bc24598fa0ca03eb4ee8b0167041c0bc"
+  },
+  "privateSigned": {
+    "PVT_PERSONAL": {
+      "signed_at": 1797286600,
+      "digest": "4c8289f5a657286ca89b3bee8df56dc9dc24a41d5daf4af4d8fef2c428832f8f",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGXO+2RNpa2kfTOQ6fta1pGVTN+SgycuFKu/iO\nqHQpoBk0ztzf1svpnX/q0eI3E3Hq4o20azn1ydtOdtu4SKcAU=\n-----END SSH SIGNATURE-----"
+    },
+    "PVT_DEVELOPER": {
+      "signed_at": 1797286728,
+      "digest": "4c8289f5a657286ca89b3bee8df56dc9dc24a41d5daf4af4d8fef2c428832f8f",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQF9rNLiO8VUloGp9fKkichtnNiF7Gx8bcKYbm/\ni0RM+IoZZeJjV3vUXTOwBCTuZ1J7mbdyLyW2wm4XQtLAYPmgU=\n-----END SSH SIGNATURE-----"
+    },
+    "PVT_PLATFORM": {
+      "signed_at": 1797286824,
+      "digest": "4c8289f5a657286ca89b3bee8df56dc9dc24a41d5daf4af4d8fef2c428832f8f",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgni1+EiVdRcIq8UT8c7CRUVMQiN\naScdrJ5+mOpNUDBKwAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPCqAr3/9WHLV2K2Hdpbytd0kSy4GuEMvVTKt2\n80ydT+jbxu8QGxQRYi8IsdOuRQQRfOoA4AlJ1wssrrukBRMwM=\n-----END SSH SIGNATURE-----"
+    }
+  },
+  "manifest": {
+    "master": [
+      "4c8289f5a657286ca89b3bee8df56dc9dc24a41d5daf4af4d8fef2c428832f8f",
+      "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL",
+      1797286824
+    ]
+  }
+}
