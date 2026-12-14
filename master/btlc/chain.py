@@ -1,11 +1,10 @@
-""" Look here the forbidden dark art of bitshifting 
-  ___  _  _    _  _   __     that framework-gluers
- | _ )(_)| |_ | |(_) / _| ___     forgot existed
- | _ \| ||  _|| || ||  _|/ -_)   
- |___/|_|_\__||_||_||_|__\___|_ _ BitlifeCrisis
- / ___// _ \ /  _// __//  _// __/    (btlc)
-/ /__ / , _/_/ / _\ \ _/ / _\ \(c)2009-2026 by
-\_ _//_/|_|/_ _//_ _//_ _//_ _/  Gunther Voet
+"""     "Code sharp to rock,
+       without renting a nuclear power plant!"
+ __    ___         ___  ___     __   __     __     __
+|__) |  |  |    | |__  |__     /  ` |__) | /__` | /__`
+|__) |  |  |___ | |    |___    \__, |  \ | .__/ | .__/
+
+  BitlifeCrisis (btlc) (c)2009-2026 by Gunther Voet
 
 btlc.chain - Zero-dependency, JSON-driven Profile
 Chaining Engine for BitlifeCrisis.
