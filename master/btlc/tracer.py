@@ -1,6 +1,16 @@
-"""
-BitlifeCrisis (btlc) — Profile Summary, Execution Tracer & Real-Time Debugger
-
+"""                  "Code sharp to rock, 
+  without renting a nuclear power plant!"
+,-----.  ,--.  ,--.  ,--.,--. ,---.        
+|  |) /_ `--',-'  '-.|  |`--'/  .-' ,---.  
+|  .-.  \,--.'-.  .-'|  |,--.|  `-,| .-. : BitlifeCrisis (btlc)
+|  '--' /|  |  |  |  |  ||  ||  .-'\   --. (c)2009-2026 by Gunther Voet,
+`------' `--'  `--'  `--'`--'`--'   `----' All Rights Reserved        
+ ,-----.,------. ,--. ,---.  ,--. ,---.    
+'  .--./|  .--. '|  |'   .-' |  |'   .-'   ---
+|  |    |  '--'.'|  |`.  `-. |  |`.  `-.   Execution Tracer & 
+'  '--'\|  |\  \ |  |.-'    ||  |.-'    |  Real-Time Debugger and Code Summary
+ `-----'`--' '--'`--'`-----' `--'`-----'   ---
+ 
 Produces deterministic step-by-step register snapshots and >BBBBI atom traces
 for cross-language porting (JavaScript, Berry, Lua, Forth, eBPF, Subleq, ...)
 """
