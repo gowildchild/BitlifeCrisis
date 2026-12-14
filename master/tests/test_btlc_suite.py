@@ -35,7 +35,8 @@ from btlc.registers import RegisterBank
 
 def ipv4_to_u32(ip: str) -> int:
     parts = [int(p) for p in ip.split(".")]
-    return ((parts << 24) | (parts << 16) | (parts << 8) | parts) & 0xFFFFFFFF
+    return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) & 0xFFFFFFFF
+
 
 
 class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
@@ -501,8 +502,6 @@ class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
         self.assertEqual(fine["polyamoric_state"], "GREEN_ALL_CLEAR")
 
         # PoC 12 with MOOD_MELTDOWN (1 << 4 = 16) -> RED crisis card
-        tok12_melt = btlc.issue(
-            p12,
         tok12_melt = btlc.issue(
             p12,
             wire_words=[0x00000010, 0x00000003, 0x00000001, 0x00000000, 0x00000000, 0x00000005],
