@@ -32,12 +32,9 @@ from btlc.envelope import PolyCrisisEnvelope
 from btlc.polykinetic import PolyAmoric
 from btlc.registers import RegisterBank
 
-
 def ipv4_to_u32(ip: str) -> int:
     parts = [int(p) for p in ip.split(".")]
     return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) & 0xFFFFFFFF
-
-
 
 class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
     """Comprehensive verification across registers, envelope, VM, ratchet, and PoCs."""
