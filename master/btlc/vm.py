@@ -252,7 +252,13 @@ class BitlifeVM:
                 raw_input64 = u64(operand_val)
             return sha256_trunc64(raw_input64, u32(salt_val))
         if tf == "HMAC_SHA256_128":
+            op_alias = step.get("operand_alias", "")
+            if op_alias in self.raw_context and isinstance(self.raw_context[op_alias], str):
+                return sha256_trunc64(self.raw_context[op_alias], u32(salt_val))
             return hmac_sha256_trunc32(u32(salt_val), struct.pack(">I", u32(operand_val)))
+
+        if tf == "ADD_ONE":
+            return u32(u32(operand_val) + 1)          
         if tf == "TOTP_60S":
             return totp_60s_u32(u32(salt_val), u32(operand_val))
         if tf == "CIDR_AND":
@@ -346,8 +352,8 @@ class BitlifeVM:
         primary_pipelines = [
             p for p in pipelines if p.get("group_mode", "CHAIN_ALL") != "OPTIONAL_FALLBACK"
         ]
-        pipeline_by_id = {p["pipeline_id"]: p for p in pipelines}      
-        # pipelines or primary_pipelines
+        pipeline_by_id = {p["pipeline_id"]: p for p in pipelines}
+
         for pipe in primary_pipelines:
             pipe_id = pipe["pipeline_id"]
             group_mode = pipe.get("group_mode", "CHAIN_ALL")
