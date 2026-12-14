@@ -134,6 +134,7 @@ class BitlifeVM:
     def __init__(self, profile: Dict[str, Any]) -> None:
         self.profile = profile
         self.bank = RegisterBank.from_profile(profile)
+        self.raw_context: Dict[str, Any] = {}
 
     def hydrate(
         self,
@@ -143,12 +144,14 @@ class BitlifeVM:
     ) -> None:
         trailer_map = trailer_map or {}
         live_context = live_context or {}
+        self.raw_context.clear()
 
         # Load wire payload words sequentially across WIRE_PAYLOAD slots
         payload_slots = [
             s for s in self.bank.slots.values() if s.source == "WIRE_PAYLOAD"
         ]
         word_cursor = 0
+        reg_to_word_idx: Dict[int, int] = {}
         for slot in payload_slots:
             if slot.datasize == "QWORD_MERGED" or slot.register_span == 2:
                 hi = wire_words[word_cursor] if word_cursor < len(wire_words) else 0
@@ -158,7 +161,11 @@ class BitlifeVM:
             else:
                 if slot.bit_mask is not None and slot.bit_offset is not None:
                     # Packed sub-slices sharing a single wire word
-                    raw_w = wire_words[word_cursor] if word_cursor < len(wire_words) else 0
+                    if slot.register_index not in reg_to_word_idx:
+                        reg_to_word_idx[slot.register_index] = word_cursor
+                        word_cursor += 1
+                    idx = reg_to_word_idx[slot.register_index]
+                    raw_w = wire_words[idx] if idx < len(wire_words) else 0
                     val = (raw_w & slot.bit_mask) >> slot.bit_offset
                     self.bank.write_alias(slot.alias, val)
                 else:
@@ -197,6 +204,7 @@ class BitlifeVM:
                 ctx_key = slot.context_key or slot.alias
                 if ctx_key in live_context and live_context[ctx_key] is not None:
                     raw_val = live_context[ctx_key]
+                    self.raw_context[slot.alias] = raw_val
                     if isinstance(raw_val, str):
                         # Accept hex strings or deterministic CRC32/SHA256 numeric conversion
                         if raw_val.startswith("0x"):
@@ -224,17 +232,24 @@ class BitlifeVM:
         if tf == "CRC32":
             return crc32_u32(struct.pack(">I", u32(operand_val)))
         if tf == "SHA256_TRUNC32":
-            # Support raw string secret/username from live_context if provided alongside numeric register
+            op_alias = step.get("operand_alias", "")
             raw_key = step.get("raw_context_key")
-            raw_input: Union[int, str] = (
-                live_context[raw_key] if (raw_key and raw_key in live_context) else u32(operand_val)
-            )
+            if raw_key and raw_key in live_context:
+                raw_input: Union[int, str] = live_context[raw_key]
+            elif op_alias in self.raw_context and isinstance(self.raw_context[op_alias], str):
+                raw_input = self.raw_context[op_alias]
+            else:
+                raw_input = u32(operand_val)
             return sha256_trunc32(raw_input, u32(salt_val))
-        if tf == "SHA256_TRUNC64":
+        if tf in ("SHA256_TRUNC64", "SHA256_64"):
+            op_alias = step.get("operand_alias", "")
             raw_key = step.get("raw_context_key")
-            raw_input64: Union[int, str] = (
-                live_context[raw_key] if (raw_key and raw_key in live_context) else u64(operand_val)
-            )
+            if raw_key and raw_key in live_context:
+                raw_input64: Union[int, str] = live_context[raw_key]
+            elif op_alias in self.raw_context and isinstance(self.raw_context[op_alias], str):
+                raw_input64 = self.raw_context[op_alias]
+            else:
+                raw_input64 = u64(operand_val)
             return sha256_trunc64(raw_input64, u32(salt_val))
         if tf == "HMAC_SHA256_128":
             return hmac_sha256_trunc32(u32(salt_val), struct.pack(">I", u32(operand_val)))
@@ -286,7 +301,7 @@ class BitlifeVM:
             if transform.upper() != "NONE"
             else target_val
         )
-        rhs = operand_val
+        rhs = int(step["immediate"]) if "immediate" in step else operand_val
 
         op = lex.get("Operators", "")
         cmp_op = lex.get("Compares", "")
@@ -328,8 +343,12 @@ class BitlifeVM:
 
         outcomes: List[PipelineOutcome] = []
         failed_branches: List[str] = []
-
-        for pipe in pipelines:
+        primary_pipelines = [
+            p for p in pipelines if p.get("group_mode", "CHAIN_ALL") != "OPTIONAL_FALLBACK"
+        ]
+        pipeline_by_id = {p["pipeline_id"]: p for p in pipelines}      
+        # pipelines or primary_pipelines
+        for pipe in primary_pipelines:
             pipe_id = pipe["pipeline_id"]
             group_mode = pipe.get("group_mode", "CHAIN_ALL")
             steps = pipe.get("steps", [])
@@ -387,25 +406,58 @@ class BitlifeVM:
         # Compound all-fail override (e.g., PoC 04 WARN_USER when every pipeline fails)
         ratchet_cfg = self.profile.get("ratchet_and_state", {})
         compound_branch = ratchet_cfg.get("compound_all_fail_branch")
-        if compound_branch and len(failed_branches) == len(pipelines) and len(pipelines) > 1:
+        if compound_branch and len(failed_branches) == len(primary_pipelines) and len(primary_pipelines) > 1:
             chosen_branch_id = compound_branch
         else:
             chosen_branch_id = failed_branches[0]
 
+        default_deflect_spec = {
+            "action_code": "HONEY_SNARE",
+            "vm_state": "State.DEFLECT",
+            "polyamoric_state": "HONEY_SNARE_DEFLECT",
+            "lexicon_grants": "Grants.DROP",
+            "lexicon_response": "Response.CRITICAL",
+            "http_status_hint": 403,
+        }
         branch_spec = branches.get(
             chosen_branch_id,
-            branches.get(
-                "DEFAULT_DEFLECT",
-                {
-                    "action_code": "HONEY_SNARE",
-                    "vm_state": "State.DEFLECT",
-                    "polyamoric_state": "HONEY_SNARE_DEFLECT",
-                    "lexicon_grants": "Grants.DROP",
-                    "lexicon_response": "Response.CRITICAL",
-                    "http_status_hint": 403,
-                },
-            ),
+            branches.get("DEFAULT_DEFLECT", default_deflect_spec),
         )
+
+        # Run OPTIONAL_FALLBACK pipeline if declared by the triggered failure branch
+        fb_pipe_id = branch_spec.get("fallback_pipeline")
+        if fb_pipe_id and fb_pipe_id in pipeline_by_id:
+            fb_pipe = pipeline_by_id[fb_pipe_id]
+            fb_steps = fb_pipe.get("steps", [])
+            fb_passed = sum(1 for st in fb_steps if self._evaluate_step(st, live_context))
+            fb_ok = fb_passed == len(fb_steps)
+            chosen_branch_id = (
+                fb_pipe.get("on_pass_action", "Grants.GRANT")
+                if fb_ok
+                else fb_pipe.get("on_fail_branch", chosen_branch_id)
+            )
+            if chosen_branch_id in branches:
+                branch_spec = branches.get(
+                    chosen_branch_id,
+                    branches.get("DEFAULT_DEFLECT", default_deflect_spec),
+                )
+            elif fb_ok:
+                self.bank.write_reg(0, 1)
+                return VMExecutionResult(
+                    valid=True,
+                    vm_state="State.FREE",
+                    polyamoric_state="GREEN_ALL_CLEAR",
+                    action_code="ALLOW_FALLBACK",
+                    lexicon_grants=chosen_branch_id,
+                    lexicon_response="Response.SIGNAL",
+                    http_status_hint=200,
+                    triggered_branch=None,
+                    pipeline_outcomes=outcomes,
+                    registers=self.bank.dump(),
+                    aliases=self.bank.dump_aliases(),
+                    bytecode_atoms=atoms,
+                )
+
         self.bank.write_reg(0, 0)
         return VMExecutionResult(
             valid=False,
