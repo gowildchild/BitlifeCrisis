@@ -8,11 +8,12 @@ on:
 
 permissions:
   id-token: write
-  contents: read
+  contents: write
 
 jobs:
-  build-and-publish:
+  verify-and-publish:
     runs-on: ubuntu-latest
+    environment: pypi
     steps:
       - uses: actions/checkout@v4
 
@@ -20,14 +21,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Sync VERSION from btlc_config.json & build into root /dist
+      - name: Verify Governance Manifest & Ed25519 Signatures
+        run: |
+          PYTHONPATH=master python3 -m btlc.cli verify-manifest --manifest master/btlc_manifest.json --zone master
+
+      - name: Sync VERSION from btlc_config.json & create /dist
         working-directory: master
         run: |
           python3 -c 'import json, pathlib; cfg = json.loads(pathlib.Path("btlc/btlc_config.json").read_text()); pathlib.Path("btlc/VERSION").write_text(cfg["meta"]["version"] + "\n")'
           python3 -m pip install --upgrade build twine
           python3 -m build --outdir ../dist
           python3 -m twine check ../dist/*
-      - name: Publish to PyPI via Trusted Publisher
+
+      - name: Publish /dist to PyPI via Trusted Publisher
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
