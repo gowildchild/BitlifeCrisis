@@ -5,7 +5,9 @@ Clean 3-line public API for drop-in integration into Django, FastAPI, CLI and ed
   - btlc.issue(profile, wire_words, trailer_values=..., master_secret=...)
   - btlc.verify_and_step(token, profile, live_context=..., master_secret=...)
   - btlc.inspect(token, profile=..., master_secret=...)
-  
+  - btlc.summary(profile, master_secret=...)
+  - btlc.trace(token, profile, live_context=..., master_secret=...)
+  - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...)  
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from typing import Any, Dict, List, Optional, Union
 from .envelope import DecodedEnvelope, PolyCrisisEnvelope
 from .polykinetic import PolyAmoric, PolyAmoricVerdict, PolyPerpetual
 from .registers import RegisterBank, SlotSpec
+from .tracer import build_summary, run_debug, run_trace
 from .vm import AtomInstruction, BitlifeAssembler, BitlifeVM, VMExecutionResult
 
 __version__ = "0.1.0"
@@ -24,6 +27,9 @@ __all__ = [
     "issue",
     "verify_and_step",
     "inspect",
+    "summary",
+    "trace",
+    "debug",
     "load_profile",
     "RegisterBank",
     "SlotSpec",
@@ -92,7 +98,7 @@ def inspect(
     profile: Optional[Union[str, Path, Dict[str, Any]]] = None,
     master_secret: Optional[Union[str, bytes]] = None,
 ) -> Dict[str, Any]:
-    """Decode and inspect a PC1 token's header, PolySize flags, trailer fields, and hydrated registers."""
+    """Decode and inspect a PC1 token's header, PolySize flags, trailer fields, and registers."""
     decoded = PolyCrisisEnvelope.unpack(token, master_secret=master_secret)
     info: Dict[str, Any] = {
         "valid_envelope": decoded.valid,
@@ -111,3 +117,43 @@ def inspect(
         info["registers"] = vm.bank.dump()
         info["aliases"] = vm.bank.dump_aliases()
     return info
+
+
+def summary(
+    profile: Union[str, Path, Dict[str, Any]],
+    master_secret: Optional[Union[str, bytes]] = None,
+) -> Dict[str, Any]:
+    """Return a complete structural, register, and bytecode summary of a template profile."""
+    return build_summary(load_profile(profile), master_secret=master_secret)
+
+
+def trace(
+    token: str,
+    profile: Union[str, Path, Dict[str, Any]],
+    live_context: Optional[Dict[str, Any]] = None,
+    master_secret: Optional[Union[str, bytes]] = None,
+) -> Dict[str, Any]:
+    """Execute a token and return the full step-by-step trace from start to end."""
+    return run_trace(
+        token=token,
+        profile=load_profile(profile),
+        live_context=live_context,
+        master_secret=master_secret,
+    )
+
+
+def debug(
+    token: str,
+    profile: Union[str, Path, Dict[str, Any]],
+    live_context: Optional[Dict[str, Any]] = None,
+    master_secret: Optional[Union[str, bytes]] = None,
+    stream: Optional[TextIO] = None,
+) -> Dict[str, Any]:
+    """Stream real-time step-by-step execution traces to stdout (or a custom stream)."""
+    return run_debug(
+        token=token,
+        profile=load_profile(profile),
+        live_context=live_context,
+        master_secret=master_secret,
+        stream=stream,
+    )
