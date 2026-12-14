@@ -1,8 +1,16 @@
-"""
-BitlifeCrisis (btlc) — PolyKinetic (PolyPerpetual Kinetic & PolyAmoric Handshake Engines)
+""" One clock-cycle is plenty, when you stop importing half 
+    the internet . . .           █▀█   ▀ ▄█▄  █   ▀  █▀ █▀█
+                                 █▀▀█  █  █ ▄ █   █ ▀█▀ █▀▀       
+    █▀▀ █▀█  ▀█▀ █▀▀ ▀█▀ █▀▀     ▀▀▀▀  ▀   ▀  ▀▀  ▀  ▀  ▀▀▀
+    █   █▀▀█  █  ▀▀█  █  ▀▀█          Bitlife  Crisis (btlc)         
+    ▀▀▀ ▀  ▀ ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀          bitlifecrisis.xsrv.net
+    (c)2009-2026 by Gunther Voet,        All Rights Reserved 
+
+PolyKinetic:
+PolyAmoric Handshake Engine and PolyPerpetual Kinetic motion.
 
 Deterministic, stateless wire mutation and GREEN / ORANGE / RED anti-spoofing state engine.
-The colors will later be made into a dynamic response with customizable colors and codes.
+The colors will later dynamic customizable with colors and codes.
 """
 
 from __future__ import annotations
