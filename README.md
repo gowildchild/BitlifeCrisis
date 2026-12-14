@@ -1,7 +1,32 @@
+```
+Welcome to Bitlife CRISIS! 8-bits at a time, using that computer brain how it
+was meant. Fast, optimized code based on bitshifting and its own stubborn
+format to require the wildest things, while caring about the environment!
+
+▄░▄▄▄▄▄▄▄▄▄  ▄▄░▄▄▄▄ ▄▄▄░▄▄▄      ▄▄▄░▄▄▄      ▄▄░▄▄▄▄ ▄▄▄▄░▄▄▄▄▄▄▄ ▄▄░▄▄▄▄▄▄▄▄▄
+███████ ████ ███████ ███████      ███████      ███████ ███████ ████ ███████ ████
+███████ ████ ███████ ███████████  ███████      ███████ ███████ ████ ███████ ████
+███████ ████ ███████ ███████████  ███████      ███████ ███████ ▀▀▀▀ ███████     
+████████████ ███████ ███████      ███████      ███████ ███████▄▄▄   ██████████  
+███████ ████ ███████ ███████ ▄▄▄▄ ███████ ▄▄▄▄ ███████ ██████████   ███████     
+███████ ████ ███████ ███████ ████ ███████ ████ ███████ ███████      ███████ ████
+███████ ████ ███████ ███████ ████ ███████ ████ ███████ ███████      ███████ ████
+▀▀▀░▀▀▀▀▀▀▀  ▀░▀▀▀░▀ ▀▀░▀▀▀▀▀▀░▀▀ ▀▀░▀▀▀▀▀▀▀░▀ ▀░▀▀▀░▀ ▀▀░▀▀▀▀      ▀▀░▀▀▀▀▀▀░▀▀
+     ▄▄░▄▄▄▄▄▄▄▄▄ ▄▄░▄▄▄▄▄▄▄▄▄ ▄▄░▄▄▄▄ ▄░▄▄▄▄▄▄▄▄▄▄ ▄▄░▄▄▄▄ ▄░▄▄▄▄▄▄▄▄▄▄
+     ███████ ████ ███████ ████ ███████ ██████▀▀░▀▀▀ ███████ ██████▀▀░▀▀▀
+     ███████ ████ ███████ ████ ███████ ██████       ███████ ██████      
+     ███████ ▀░▀▀ ███████ ▀▀░▀ ███████ ████████████ ███████ ████████████
+     ███████      ███████      ███████ ████████████ ███████ ████████████
+     ███████ ▄▄▄▄ ███████      ███████ ████████████ ███████ ████████████
+     ███████ ████ ███████      ███████         ████ ███████         ████
+     ███████ ████ ███████      ███████ ▄▄▄▄▄▄▄▄████ ███████ ▄▄▄▄▄▄▄▄████
+     ▀▀▀▀▀▀▀▀▀░▀▀ ▀▀▀▀▀░▀      ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀ ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀
+```
+
 # BitlifeCrisis (`btlc`)
 
-**A Universal, Sub-Milliwatt, Stateless, Non-Discriminative Bitstream Context Language & Multi-Register Token Engine.**
-Universal Stateless Bitstream Context Library designed as a stand-alone core to create any project, portable across Python, Berry, Forth, Lua, eBPF and Subleq.
+**A Universal, Sub-Milliwatt, Stateless, Non-Discriminative Bitstream Context Language & Polyamoric Token Engine.**
+Universal Stateless Bitstream Context Library designed as a stand-alone core to create any project, portable across Python, Berry, Forth, Lua, eBPF and Subleq. Strived to do everything in one clockcycle, when possible!
 
 
 * **Author & Copyright:** Copyright (c) 2009–2026 Gunther Voet. All Rights Reserved.
@@ -20,15 +45,16 @@ Instead of relying on heavy stateful sessions or static bearer tokens, a `btlc` 
 Following the ultra-low-power design philosophy of **Existenz**, `btlc` replaces heavy string parsing, dynamic memory allocation and multi-round cryptographic overhead with deterministic, single-cycle bitwise ALU operations (`AND`, `OR`, `XOR`, `SHL`, `SHR`):
 
 * **Microsecond Execution & Sub-Milliwatt Duty Cycle:** In native compiled ports (`C99`, `Berry`, `Forth`, `eBPF`, `Subleq`), evaluating a multi-register token capsule takes tens of CPU cycles (~0.3–2 µs on 32-bit microcontrollers), allowing edge nodes and ESP32/ARM devices to return immediately to deep sleep with an average continuous draw well below **1 mW (sub-milliwatt)**.
-* **Constant 64-Byte Register Footprint:** The entire virtual register bank (`R0`–`R15`) fits inside 64 bytes of stack/cache memory with zero heap allocations.
+* **Dynamic Register:** The entire virtual register bank can be 8 (64 bytes), 16, 32 (256 bytes)and more bits. The complexity of
+* your program will decide how big it gets. (`R0`–`R15`) fits inside 128 bytes of stack/cache memory with zero heap allocations.
 * **Reference vs. Native Tiers:** `master/btlc_spec.py` serves as the readable Python reference engine and PoC testbed, while `ports/` delivers bare-metal and sub-milliwatt execution across constrained hardware and kernel packet paths.
 
 ### Key Architectural Pillars
 
 * **31-Class Orthogonal `IntFlag` Lexicon:** Flattens relational operators, bitwise shifts, arithmetic, spatio-temporal bounds, permissions, and network telemetry into exact power-of-2 bitmasks (`btlc_lexicon.py` / `btlc_lexicon.json`).
-* **16 Agnostic 32-Bit Registers (`R0`–`R15`):** Any register can be addressed as a full **32-bit `DOUBLE`**, two **16-bit `WORD`s**, four **8-bit `BYTE`s**, or eight **4-bit `NIBBLE`s** without overwriting adjacent bits.
-* **64-Bit (8-Byte) Instruction Atoms:** Fixed-width `>BBBBI` atoms align natively across Python, C99, eBPF, Lua, Forth, Berry, and Subleq.
-* **Stateless Counter Equilibrium:** Paired ascending and descending counters (`counter_up + counter_down == Scale - 1`) bounded by configurable power-of-2 scales (`16` to `65536`).
+* ** Agnostic (32-Bit) Registers (`R0`–`R15`):** Any register can be addressed as a full **32-bit `DOUBLE`**, two **16-bit `WORD`s**, four **8-bit `BYTE`s**, or eight **4-bit `NIBBLE`s** without overwriting adjacent bits.
+* **64-Bit (8-Byte) Instruction Atoms:** Fixed-width `>BBBBI` atoms align natively across Python, C99, eBPF, Lua, Forth, Berry and Subleq.
+* **Stateless Counter Equilibrium:** Paired ascending and descending counters (`counter_up + counter_down == Scale - 1`) bounded by configurable power-of-2 scales (`16` to `65536`). This can be used for the verification of incoming rogue data packets, since the stack is created to do instructions in the most optimal possible way. Does not require a database, only the knowledge of how tokens work. 
 
 ---
 
@@ -39,24 +65,80 @@ BitlifeCrisis/
 ├── LICENSE                         # PolyForm Noncommercial License 1.0.0
 ├── README.md                       # Project documentation & licensing terms
 │
-├── master/                         # Canonical Core Specification & Lexicon
-│   ├── btlc_spec.py                # Reference Python VM, RegisterBank & Capsule engine
+├── master/                         # Master Structures, references, lexicons, ....
+│   ├── btlc_spec.py
 │   ├── btlc_lexicon.py             # Complete 31-class IntFlag lexicon
-│   ├── btlc_lexicon.json           # Language-agnostic JSON lexicon for cross-port codegen
-│   └── test_vectors/               # Shared hex capsules & expected register states
+│   ├── btlc_lexicon.json           # Language-agnostic JSON files for cross-port codegen!
+│   ├── btlc_polycrisis.json        # Poly Crisis Stateless Handshake Protocol
+│   ├── btlc_perpetual.json         # Stateless data with perpetual motion!
+|   |
+│   ├── btlc_profile.schema.json    # Unified JSON Profile Schema.
+|   |
+|   ├── btlc/                       # Bitshift Crisis engines and core code
+|   |   ├── templates/              # 14 Example Templates, ready to rock your world in a few clockcycles!
+|   |   |   |
+|   |   |   ├── 01_network_restrictions.json     # Token restriction with ASN, IPv4 Range & Salted Identifier
+|   |   |   ├── 02_otp_restrictions.json         # Masked IP, 60s TOTP and Conditional Recovery Fallback
+|   |   |   ├── 03_counter_review.json           # ASN Gate with Review Counter and Counters
+|   |   |   ├── 04_anti_replay_granular.json     # Anti-Replay, short-lived package with 6-factor granular policies
+|   |   |   ├── 05_oauth2_pkce_edge.json         # Dynamic +16 bit Register with OAUTH2/OIDC PKCE Edge Gate
+|   |   |   ├── 06_mdm_perpetual_download.json   # Perpetual MDM Provisioning and Stateless Secure Asset Links
+|   |   |   ├── 07_webhook_honeysnare.json       # Webhook HMAC Challenge-Response with Silent Honey-Snare
+|   |   |   ├── 08_submilliwatt_iot_beacon.json  # Sub-Milliwatt IoT & eBPF Telemetry Beacon, small code, big solution!
+|   |   |   ├── 09_polyamoric_bgp_life.json      # PolyAmoric BGP-Path & Flow Chain Control against ASN/BGP Spoofing! 
+|   |   |   ├── 10_polyamoric_handshake.py       # PolyAmoric Dynamic Handshake, Multi-Factor Negotiation, Kinetic Endpoint!
+|   |   |   ├── 11_bitshift_love.json            # Port of Bitshift Love which was created with Existenz and VisualMIX
+|   |   |   ├── 12_assistive_cards.json          # Unencrypted educational version of AutoMAutist Assistive Cards
+|   |   |   ├── 13_assistive_cards_secure.json   # Encrypted educational version of AutoMAutist Assistive Cards with Tokens
+|   |   |   └── 14_assistive_cards_for_all.json  # Encrypted fully hybrid version of Assistive Cards for all to use, offline!
+|   |   |
+|   |   ├── __init__.py             # Public API for drop-in integration into Django, FastAPI, CLI and Edge Nodes
+|   |   ├── cryptographics.py       # Cross-Language ABI Cryptographic & Bitwise Primitives
+|   |   ├── envelope.py             # Binary Wire Envelope Codec
+|   |   ├── polykinetic.py          # PolyAmoric Handshake Engine with Perpetual Kinetic Engine
+|   |   ├── registers.py            # Dynamic Multi-Register Bank without hard-coding!
+|   |   ├── tracer.py               # Execution Tracer & Real-Time Debugger and Code Summary
+|   |   ├── vm.py                   # Zero-Hardcoded Bitlife-Assembler & Token Virtual Machine
+|   |   |
+│   │   ├── add-ons/                # Extra add-ons, source code optimized for easy porting
+|   |   |   |
+|   |   |   ├── action.py
+|   |   |   ├── authenticate.py
+|   |   |   ├── api.py
+|   |   |   ├── call.py
+|   |   |   ├── command.py
+|   |   |   ├── cli.py
+|   |   |   ├── integrity.py
+|   |   |   ├── logger.py
+|   |   |   ├── middleware.py
+|   |   |   ├── networking.py
+|   |   |   ├── notify.py
+|   |   |   ├── provider.py
+|   |   |   ├── rest_client.py
+|   |   |   ├── rest_server.py
+|   |   |   ├── token.py
+|   |   |   ├── webhook.py
+|   |   |   └── verify.py
+│   │   ├── structures/             # BitMask Structures, ready to be imported for use
+│   │   ├── tests/                  # Testing Routines
+│   └── build-tools/                # Building Tools, automatic building, integrity checking, error management     
 │
-├── ports/                          # Cross-Language ABI Ports (Planned & Active)
-│   ├── berry/                      # btlc-berry: Lightweight policy compiler & C99 VM
-│   ├── lua/                        # btlc-lua: High-speed register VM for edge/API gateways
-│   ├── forth/                      # btlc-forth: Minimal stack/tape dictionary interpreter
-│   ├── ebpf/                       # btlc-ebpf: Kernel-level BGP-TACO packet attestation
-│   ├── subleq/                     # btlc-subleq: Zero-engine One-Instruction Set runner
-│   └── js/                         # btlc.js: Client-side browser decoder for stateless web apps
+├── dist/                           # When build-tools is succesfully, destination files are written here for distribution
+│   ├── add-ons/                    # Add-Ons to support extra functions
+│   ├── btlc/                       # Bitlife Crisis Core Code: Lexicon, Handshake, Kinetic and Polymorphic Engines
+│   ├── structures/                 # BitMask Structures for all kinds of purposes, converted for easy import in any language
+|   ├── tests/                      # Test Routines for universal code. When tests are OK, ports are created.
+│   └── tools/                      # Various tools for the distribution process.
 │
-└── pocs/                           # Proofs of Concept & Integrations
-    ├── 01_webhook_local_policy/    # Self-validating webhook tokens with embedded subnet locks
-    ├── 02_visualmix_bitspace/      # Unified Bit-Space Register compatibility layer
-    └── 03_automautist_cards/       # Stateless URL bit-compression for AutoMAutist Assist Cards
+└── ports/                          # Cross-Language ABI Ports (Planned & Active)
+    ├── berry/                      # btlc-berry: Lightweight policy compiler & C99 VM
+    ├── ebpf/                       # btlc-ebpf: Kernel-level BGP-TACO packet attestation
+    ├── forth/                      # btlc-forth: Minimal stack/tape dictionary interpreter
+    ├── lua/                        # btlc-lua: High-speed register VM for edge/API gateways
+    ├── subleq/                     # btlc-subleq: Zero-engine One-Instruction Set runner
+    └── js/                         # btlc.js: Client-side browser decoder for stateless web apps
+
+
 ```
 
 ---
