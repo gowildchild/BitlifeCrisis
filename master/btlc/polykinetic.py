@@ -267,9 +267,13 @@ class PolyPerpetual:
 
             next_trailer = dict(decoded.trailer_map)
             if "MONOTONIC_COUNTER" in next_trailer:
-                next_trailer["MONOTONIC_COUNTER"] = next_up
+                if ratchet_cfg.get("counter_direction") == "PAIRED_MIRROR" and scale in (4096, 65536):
+                    next_trailer["MONOTONIC_COUNTER"] = ((next_up & 0xFFFF) << 16) | (next_down & 0xFFFF)
+                else:
+                    next_trailer["MONOTONIC_COUNTER"] = next_up
             if "ROLLING_SALT_32" in next_trailer:
                 next_trailer["ROLLING_SALT_32"] = next_salt
+
 
             next_wire_words = cls._extract_wire_words(vm.bank, len(decoded.wire_words))
             next_token = PolyCrisisEnvelope.pack(
