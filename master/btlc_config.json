@@ -4,8 +4,8 @@
     "project": "BitlifeCrisis",
     "package_name": "bitlifecrisis",
     "alias": "btlc",
-    "version": "0.1.0",
-    "license": "MIT",
+    "version": "0.1.12",
+    "license": "PolyForm-Noncommercial-1.0.0",
     "author": "Gunther Voet",
     "repository": "https://github.com/gowildchild/BitlifeCrisis"
   },
