@@ -1,13 +1,13 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "bitlifecrisis"
-version = "0.1.0"
-description = "Universal, Stateless, Sub-Milliwatt Bitstream Context Library & Multi-Register Token VM"
+version = "0.1.08"
+description = "Sub-Milliwatt, Zero-dependency, JSON-driven BitLife Assembler, Stateless, Kinetic Token VM & Chained Policy Library"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "PolyForm-Noncommercial-1.0.0" }
 authors = [
     { name = "Gunther Voet", email = "github.gowildchild@xsrv.net" }
@@ -20,14 +20,81 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Security :: Cryptography",
     "Topic :: System :: Networking"
 ]
 dependencies = []
+
+[project.optional-dependencies]
+# Core web dashboard + AllAuth OIDC/social auth (lightweight SQLite-ready install)
+django = [
+    "Django>=5.0,<6.0",
+    "whitenoise>=6.6.0",
+    "django-allauth>=0.61.0",
+    "django-bootstrap5>=26.4",
+]
+
+# Encrypted vault & X.509/AEAD storage adapters
+store = [
+    "cryptography>=42.0.0",
+]
+
+# Production PostgreSQL + Redis drivers
+database = [
+    "psycopg[binary]>=3.1.0",
+    "redis>=5.0.0",
+]
+
+# Edge/IoT MQTT telemetry & mDNS/Zeroconf local discovery
+iot = [
+    "paho-mqtt>=2.0.0",
+    "zeroconf>=0.132.0",
+    "requests>=2.31.0",
+]
+
+# AutoMAutist Assistive Cards + MQTT/Zeroconf local hub + Django UI
+automautist = [
+    "bitlifecrisis[django,store,iot]",
+]
+
+# Standalone Linux/POSIX production WSGI server (Django + Gunicorn + DB + Store)
+server = [
+    "bitlifecrisis[django,store,database]",
+    "gunicorn>=23.0.0",
+]
+
+deploy = [
+    "Django>=5.0,<6.0",
+    "whitenoise>=6.6.0",
+    "django-allauth>=0.61.0",
+    "django-bootstrap5>=26.4",
+    "cryptography>=42.0.0",
+    "psycopg[binary]>=3.1.0",
+    "redis>=5.0.0",
+    "gunicorn>=23.0.0",
+    "requests>=2.31.0",
+    "paho-mqtt>=2.0.0",
+    "mozilla-django-oidc>=4.0.0",
+    "zeroconf>=0.132.0",
+]
+
+# Full enterprise deployment stack (adds standalone mozilla-django-oidc + IoT)
+deploy = [
+    "bitlifecrisis[server,iot]",
+    "mozilla-django-oidc>=4.0.0",
+]
+
+# Everything except OS-locked gunicorn / conflicting mozilla-django-oidc
+all = [
+    "bitlifecrisis[django,store,database,iot]",
+]
+
+[project.scripts]
+btlc = "btlc.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/gowildchild/BitlifeCrisis"
@@ -38,4 +105,11 @@ where = ["."]
 include = ["btlc*"]
 
 [tool.setuptools.package-data]
-btlc = ["*.json", "templates/*.json", "test_vectors/*.json"]
+btlc = [
+    "*.json", 
+    "templates/*.json", 
+    "dictionaries/*.json",
+    "chains/*.json",
+    "test_vectors/*.json",
+    "django_app/templates/btlc/*.html",
+]
