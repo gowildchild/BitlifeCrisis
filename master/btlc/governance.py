@@ -491,6 +491,7 @@ class GovernanceValidator:
         for rel_base, names in (
             ("master", root_files),
             ("master/btlc", core_files),
+            ("master/btlc/addons", addon_files),                    
             ("master/btlc/templates", template_files),
         ):
             for fname in names:
@@ -518,7 +519,7 @@ class GovernanceValidator:
                     "-f",
                     str(key_path),
                     "-n",
-                    SSH_SIGN_NAMESPACE,
+                    self.ssh_namespace,
                     str(payload_file),
                 ],
                 capture_output=True,
@@ -565,7 +566,7 @@ class GovernanceValidator:
                     "-I",
                     principal,
                     "-n",
-                    SSH_SIGN_NAMESPACE,
+                    self.ssh_namespace,
                     "-s",
                     str(sig_file),
                 ],
@@ -619,7 +620,7 @@ class GovernanceValidator:
                 "source:root:files": root_files,
                 "source:root:hash": ["OK", now_ts, master_root_digest],
                 "source:core:root": "/master/btlc",
-                "source:core:folders": ["templates/"],
+                "source:core:folders": ["addons/", "templates/"],
                 "source:core:files": core_files,
                 "source:core:templates": template_files,
                 "source:core:bitmask": hex(
@@ -634,7 +635,7 @@ class GovernanceValidator:
                 "source:core:hash": ["OK", now_ts, master_core_digest],
                 "source:core:signed": [0, now_ts, "UNSIGNED"],
             },
-            "publicKeys": {k: list(v) for k, v in DEFAULT_PUBLIC_KEYS.items()},
+            "publicKeys": {k: list(v) for k, v in self.public_keys.items()},
             "file_hashes": file_hashes,
             "privateSigned": {},
             "manifest": {
@@ -653,9 +654,9 @@ class GovernanceValidator:
         (`PVT_PERSONAL`, `PVT_DEVELOPER`, or `PVT_PLATFORM`) and update the verified ring mask.
         """
         role = signer_role.upper()
-        if role not in DEFAULT_PUBLIC_KEYS:
+        if role not in self.public_keys:
             raise ValueError(
-                f"Unknown signer role '{role}'. Expected one of {list(DEFAULT_PUBLIC_KEYS)}."
+                f"Unknown signer role '{role}'. Expected one of {list(self.public_keys)}."
             )
 
         mpath = Path(manifest_path)
@@ -670,9 +671,8 @@ class GovernanceValidator:
             "ssh_signature": armored_sig,
         }
 
-        pub_keys = manifest.get(
-            "publicKeys", {k: list(v) for k, v in DEFAULT_PUBLIC_KEYS.items()}
-        )
+        pub_keys = manifest.get("publicKeys", self.public_keys)
+                
         achieved_mask = int(
             bitlifeGovernSigning.SIGN_MAGIC_STRING
             | bitlifeGovernSigning.SIGN_SHA256_HASH
@@ -720,13 +720,7 @@ class GovernanceValidator:
             if manifest_path
             else (self.repo_root / "master" / "btlc_manifest.json")
         )
-        req_ring, req_roles = ZONE_REQUIRED_SIGNERS.get(
-            zone.lower(),
-            (
-                int(bitlifeGovernRing.RING_MASTER),
-                ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"],
-            ),
-        )
+        req_ring, req_roles = self._zone_requirements(zone)
 
         if not mpath.exists():
             return GovernanceAuditResult(
@@ -785,9 +779,7 @@ class GovernanceValidator:
             )
 
         # 3. Verify cryptographic Ed25519 signatures against authorized publicKeys
-        pub_keys = manifest.get(
-            "publicKeys", {k: list(v) for k, v in DEFAULT_PUBLIC_KEYS.items()}
-        )
+        pub_keys = manifest.get("publicKeys", self.public_keys)
         priv_signed = manifest.get("privateSigned", {})
         role_bit = {
             "PVT_PLATFORM": int(bitlifeGovernSigning.SIGN_PVT_PLATFORM),
