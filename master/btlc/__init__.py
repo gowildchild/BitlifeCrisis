@@ -11,7 +11,9 @@ Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
   - btlc.inspect(token, profile=..., master_secret=...)
   - btlc.summary(profile, master_secret=...)
   - btlc.trace(token, profile, live_context=..., master_secret=...)
-  - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...)  
+  - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...) 
+  - btlc.generate_manifest(repo_root=..., signer_secret=..., ring_mask=...)
+  - btlc.verify_manifest(manifest_path=..., repo_root=..., zone=..., supplied_ring_mask=..., signer_secret=...)  
 """
 
 from __future__ import annotations
@@ -21,12 +23,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
 from .envelope import DecodedEnvelope, PolyCrisisEnvelope
+from .governance import GovernanceAuditResult, GovernanceValidator
 from .polykinetic import PolyAmoric, PolyAmoricVerdict, PolyPerpetual
 from .registers import RegisterBank, SlotSpec
 from .tracer import build_summary, run_debug, run_trace
 from .vm import AtomInstruction, BitlifeAssembler, BitlifeVM, VMExecutionResult
 
-__version__ = "0.1.0"
+__version__ = "0.1.07"
 __all__ = [
     "issue",
     "verify_and_step",
@@ -34,6 +37,8 @@ __all__ = [
     "summary",
     "trace",
     "debug",
+    "generate_manifest",
+    "verify_manifest", 
     "load_profile",
     "RegisterBank",
     "SlotSpec",
@@ -46,6 +51,8 @@ __all__ = [
     "PolyPerpetual",
     "PolyAmoric",
     "PolyAmoricVerdict",
+    "GovernanceValidator",
+    "GovernanceAuditResult", 
 ]
 
 _PKG_DIR = Path(__file__).resolve().parent
@@ -160,4 +167,30 @@ def debug(
         live_context=live_context,
         master_secret=master_secret,
         stream=stream,
+    )
+
+def generate_manifest(
+    repo_root: Optional[Union[str, Path]] = None,
+    signer_secret: Optional[str] = None,
+    ring_mask: int = 246,
+) -> Dict[str, Any]:
+    """Scan /master files & templates and return a deterministic btlc_manifest.json dictionary."""
+    validator = GovernanceValidator(Path(repo_root) if repo_root else None)
+    return validator.generate_manifest(signer_secret=signer_secret, ring_mask=ring_mask)
+
+
+def verify_manifest(
+    manifest_path: Optional[Union[str, Path]] = None,
+    repo_root: Optional[Union[str, Path]] = None,
+    zone: str = "master",
+    supplied_ring_mask: Optional[int] = None,
+    signer_secret: Optional[str] = None,
+) -> GovernanceAuditResult:
+    """Verify repository file SHA-256 hashes and ring bitmask against btlc_manifest.json."""
+    validator = GovernanceValidator(Path(repo_root) if repo_root else None)
+    return validator.verify_manifest(
+        manifest_path=Path(manifest_path) if manifest_path else None,
+        zone=zone,
+        supplied_ring_mask=supplied_ring_mask,
+        signer_secret=signer_secret,
     )
