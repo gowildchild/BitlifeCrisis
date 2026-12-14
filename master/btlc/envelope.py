@@ -1,13 +1,12 @@
-"""___   _  __   __ _  ___       
-  / _ ) (_)/ /_ / /(_)/ _/___           BitlifeCrisis (btlc) 
- / _  |/ // __// // // _// -_)  (c)2009-2026 by Gunther Voet,
-/____//_/_\__//_//_//_/ _\__/____        All Rights Reserved
- / ___// _ \ /  _// __//  _// __/
-/ /__ / , _/_/ / _\ \ _/ / _\ \  Have the best Bitlife Crisis
-\___//_/|_|/___//___//___//___/  in 8-bits, before  your  AWS
-                                 bill triggers the real  one!
-PolyCrisis PC1
-Binary Wire Envelope Codec
+"""   Look here the forbidden dark art of bitshifting
+              that framework-gluers forget existed...
+ __    ___         ___  ___     __   __     __     __
+|__) |  |  |    | |__  |__     /  ` |__) | /__` | /__`
+|__) |  |  |___ | |    |___    \__, |  \ | .__/ | .__/
+
+  BitlifeCrisis (btlc) (c)2009-2026 by Gunther Voet
+
+PolyCrisis PC1 - Binary Wire Envelope Codec
 
 Implements the deterministic big-endian PC1 capsule header (magic 0x4152 + 48-bit PolySize),
 wire payload words, dynamic PolyFieldFlag trailer words, CRC32 & MODULO_256 integrity
