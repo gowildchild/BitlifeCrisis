@@ -483,6 +483,9 @@ class GovernanceValidator:
         )
         core_files = sorted(f.name for f in btlc_dir.glob("*.py") if f.is_file())
         template_files = sorted(f.name for f in templates_dir.glob("*.json") if f.is_file())
+        addons_dir = btlc_dir / "addons"
+        addon_files = sorted(f.name for f in addons_dir.glob("*.py") if f.is_file()) if addons_dir.is_dir() else []
+        # Include ("master/btlc/addons", addon_files) in the file_hashes loop
 
         file_hashes: Dict[str, str] = {}
         for rel_base, names in (
