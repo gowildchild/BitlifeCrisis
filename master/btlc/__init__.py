@@ -1,9 +1,16 @@
-""" (c)2009-2026 by Gunther Voet, All Rights Reserved
- __    ___         ___  ___     __   __     __     __  
-|__) |  |  |    | |__  |__     /  ` |__) | /__` | /__` 
-|__) |  |  |___ | |    |___    \__, |  \ | .__/ | .__/  (btlc)
-
-Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+"""
+"Because hallucinating a poem shouldn't cost three towns
+                                       their drinking water"
+       ▀▀                 ▀▀
+▒░▀▀██ ██ ▒░▀▒░▀░▒ █░     ██ ▒░▀▀░▒ ▒░▀▀██
+░█  █▀ ░█    ░█    ░▒  ██ ░█ ░█▄▄   ░█▄▄  
+██▀▀██ ▒░    ██    █░▄▄██ ▒░ ██     ██▄▄▄▄
+▀▀▀▀▀▀       ▀▀              ▀▀        BitlifeCrisis (btlc)
+                   ▀▀        ▀▀        (c)2009-2026 by Gunther Voet
+     ▒░▀▀██ ▒░▀▀██ ██ ▒░▀▀██ ██ ▒░▀▀██ All Rights Reserved
+     ░█  ▀▀ ░█▄▄█▀ ░█ ░█▄▄▄▄ ░█ ░█▄▄▄▄
+     ██▄▄█░ ██  ██ ▒░ ▄▄  ██ ▒░ ▄▄  ██ github.com/gowildchild/BitlifeCrisis/
+         ▀▀ ██  ▀▀    ▀▀▀▀▀▀    ▀▀▀▀▀▀
 
 Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
   - btlc.issue(profile, wire_words, trailer_values=..., master_secret=...)
@@ -13,7 +20,7 @@ Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
   - btlc.trace(token, profile, live_context=..., master_secret=...)
   - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...) 
   - btlc.generate_manifest(repo_root=..., signer_secret=..., ring_mask=...)
-  - btlc.verify_manifest(manifest_path=..., repo_root=..., zone=..., supplied_ring_mask=..., signer_secret=...)  
+  - btlc.verify_manifest(manifest_path=..., repo_root=..., zone=..., supplied_ring_mask=..., signer_secret=...)
 """
 
 from __future__ import annotations
