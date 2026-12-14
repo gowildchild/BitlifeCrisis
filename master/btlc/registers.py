@@ -1,6 +1,18 @@
-"""
-BitlifeCrisis (btlc) — Dynamic Multi-Register Bank
-Zero hardcoded field roles. Supports >= 4 dynamic 32-bit registers (R0..Rn),
+"""   "Saving the planet at 100%, 
+       mostly by refusing to install node_modules!"
+▄▄▄▄▄▄  ▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄     ▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄  
+█ ▄▄ █▄ █▄ ▄█ █▄▄ ▄▄█ █ █     █▄ ▄█ █ ▄▄▄▄█ █ ▄▄▄▄█  
+█ ▄▄▄ █ ▄█ █▄   █ █   █ █▄▄▄▄ ▄█ █▄ █ ▄▄█   █ ▄▄▄█▄  
+█▄▄▄▄▄█ █▄▄▄█   █▄█   █▄▄▄▄▄█ █▄▄▄█ █▄█     █▄▄▄▄▄█ 
+     ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄ ▄▄▄▄▄▄▄
+     █ ▄▄▄▄█ █ ▄▄▄ █ █▄ ▄█ █ ▄▄▄▄█ █▄ ▄█ █ ▄▄▄▄█  BitlifeCrisis (btlc)
+     █ █▄▄▄▄ █ ▄ ▄▄█ ▄█ █▄ █▄▄▄▄ █ ▄█ █▄ █▄▄▄▄ █  (c)2009-2026 by Gunther Voet
+     █▄▄▄▄▄█ █▄█▄▄▄█ █▄▄▄█ █▄▄▄▄▄█ █▄▄▄█ █▄▄▄▄▄█  All Rights Reserved
+     github.com/gowildchild/BitlifeCrisis/
+
+Dynamic Multi-Register Bank
+
+Zero hardcoded field roles. Currently supports >= 4 dynamic 32-bit registers (R0..Rn),
 sub-slice bit widths (BOOL, NIBBLE, BYTE, WORD, DOUBLE), and 64-bit QWORD_MERGED pairs.
 """
 
