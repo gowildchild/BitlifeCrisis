@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org",
+  "meta": {
+    "project": "BitlifeCrisis",
+    "package_name": "bitlifecrisis",
+    "alias": "btlc",
+    "version": "0.1.0",
+    "license": "MIT",
+    "author": "Gunther Voet",
+    "repository": "https://github.com/gowildchild/BitlifeCrisis"
+  },
+  "governance": {
+    "ssh_sign_namespace": "btlc-governance-manifest",
+    "publicKeys": {
+      "PVT_PERSONAL": [
+        "Personal",
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKn1/r+k9+T5OJyoIjcrkj0DBmLq//x0/sffNMJNWofK existenz-dev-gv@xsrv.net"
+      ],
+      "PVT_DEVELOPER": [
+        "Developer",
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHTQAOnKU4zaM03kASAKmrsps4ROCx8xMQZ4m12Yo8U existenz-dev-gwc@xsrv.net"
+      ],
+      "PVT_PLATFORM": [
+        "Platform",
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4tfhIlXUXCKvFE/HOwkVFTEIjWknHayefpjqTVAwSs existenz@xsrv.net"
+      ]
+    },
+    "zones": {
+      "master": {
+        "ring_required": 246,
+        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"]
+      },
+      "core": {
+        "ring_required": 55,
+        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER"]
+      },
+      "ports": {
+        "ring_required": 55,
+        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER"]
+      },
+      "dist": {
+        "ring_required": 7,
+        "required_signers": ["PVT_PLATFORM"]
+      }
+    }
+  },
+  "protection_modes": {
+    "PUBLIC_SANDBOX": {
+      "ring_level": 7,
+      "allow_addons": false,
+      "allow_state_persist": false,
+      "description": "Community & guest profile execution with pure bitwise/hash operations only."
+    },
+    "VERIFIED_BUILDER": {
+      "ring_level": 55,
+      "allow_addons": true,
+      "allow_state_persist": true,
+      "description": "Approved app builders permitted to bind allowlisted read-only context add-ons."
+    },
+    "ADMIN_GOVERNED": {
+      "ring_level": 246,
+      "allow_addons": true,
+      "allow_state_persist": true,
+      "description": "Full administrative clearance for custom add-ons, chain promotion, and governance."
+    }
+  },
+  "addons_registry": {
+    "ip_asn_resolver": {
+      "entrypoint": "btlc.addons.ip_asn:resolve_ip_asn",
+      "min_ring": 55,
+      "allowed_writes": ["connecting_asn"],
+      "description": "Resolves connecting_ip to connecting_asn via local CIDR prefix_map or Team Cymru DNS."
+    }
+  },
+  "cycle_weights": {
+    "envelope_unpack": 12,
+    "envelope_pack": 14,
+    "register_hydrate": 4,
+    "step_base": 3,
+    "transform_NONE": 1,
+    "transform_CRC32": 8,
+    "transform_SHA256": 32,
+    "transform_XOR_MASK": 2,
+    "transform_HKDF": 48,
+    "transform_AES_256_GCM": 64,
+    "ratchet_step": 10
+  },
+  "middleware_defaults": {
+    "token_header": "X-BTLC-Token",
+    "query_param": "btlc_token",
+    "guest_fallback_profile": "18_mood_checkin_beacon",
+    "state_dir": ".btlc_state"
+  }
+}
