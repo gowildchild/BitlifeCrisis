@@ -422,19 +422,17 @@ class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
         prof = btlc.load_profile("10_polyamoric_handshake")
         salt = 0x99AABBCC
         user_hash = sha256_trunc32("gunther", salt)
-        asn = 286
-        dev_fp = 0xDEADC0DE
-        otp_key = 0x11223344
+        cap_mask = 0b0111
+        commit_root = 0x11223344 ^ 0x55667788
         epoch = 1790000020
-        otp_code = totp_60s_u32(otp_key, epoch)
-        r12_pair = (5 << 16) | (65535 - 5)
+        r13_pair = (5 << 16) | (65535 - 5)
 
         tok = btlc.issue(
             prof,
-            wire_words=[user_hash, asn, dev_fp, otp_key],
+            wire_words=[user_hash, cap_mask, commit_root],
             trailer_values={
                 "NONCE_32": 3,
-                "MONOTONIC_COUNTER": r12_pair,
+                "MONOTONIC_COUNTER": r13_pair,
                 "EXPIRES_AT_EPOCH": epoch + 300,
                 "ROLLING_SALT_32": salt,
                 "METHOD_UUID_32": 0xABCDEF12,
@@ -445,10 +443,10 @@ class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
             tok,
             prof,
             live_context={
-                "advertised_factors": ["FACTOR_TOTP_60S", "FACTOR_BGP_ASN", "FACTOR_USERNAME_HASH"],
                 "username": "gunther",
-                "connecting_asn": 9999,  # mismatched ASN, but TOTP + username anchor pass!
-                "otp_code": otp_code,
+                "advertised_factor_mask": 0b0101,
+                "supplied_factor_mask": 0b0111,
+                "factor_proof_root": commit_root,
                 "unix_epoch": epoch,
             },
         )
@@ -457,7 +455,7 @@ class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
 
     def test_11_bitshift_love_existenz_matrix(self) -> None:
         prof = btlc.load_profile("11_bitshift_love")
-        default_existenz = 0xA7F7FFFF
+        default_existenz = 0xA7FFFFFF
         r13_pair = (1 << 16) | (65535 - 1)
         tok = btlc.issue(
             prof,
