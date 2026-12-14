@@ -131,7 +131,6 @@ class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
             live_context={"connecting_ipv4": ipv4_to_u32("10.20.44.9"), "otp_code": 999999, "unix_epoch": totp_time, "username": "operator1"},
         )
         self.assertFalse(res_bad_otp["valid"])
-        # red balloon : when OTP fails and username matches Word E, fallback triggers BRANCH_SEND_EMAIL_TOKEN; when username fails too, it triggers BRANCH_WARN_USER_MISUSE
         self.assertEqual(res_bad_otp["triggered_branch"], "BRANCH_SEND_EMAIL_TOKEN")
 
         res_unknown_user = btlc.verify_and_step(
