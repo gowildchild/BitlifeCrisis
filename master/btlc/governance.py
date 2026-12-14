@@ -299,29 +299,29 @@ class visualmixErrorHandler:
                 lines.append(f"{indent}{line}")
         return "\n".join(lines)
 
-DEFAULT_PUBLIC_KEYS: Dict[str, Tuple[str, str]] = {
-    "PVT_PERSONAL": (
-        "Personal",
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKn1/r+k9+T5OJyoIjcrkj0DBmLq//x0/sffNMJNWofK existenz-dev-gv@xsrv.net",
-    ),
-    "PVT_DEVELOPER": (
-        "Developer",
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHTQAOnKU4zaM03kASAKmrsps4ROCx8xMQZ4m12Yo8U existenz-dev-gwc@xsrv.net",
-    ),
-    "PVT_PLATFORM": (
-        "Platform",
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4tfhIlXUXCKvFE/HOwkVFTEIjWknHayefpjqTVAwSs existenz@xsrv.net",
-    ),
-}
+def _load_governance_policy(repo_root: Optional[Path] = None) -> Dict[str, Any]:
+    """Load governance publicKeys, zones, and namespace from btlc_config.json."""
+    here = Path(__file__).resolve().parent
+    root = Path(repo_root).resolve() if repo_root else (
+        here.parent.parent if here.parent.name == "master" else here.parent
+    )
+    candidates = [
+        here / "btlc_config.json",
+        root / "master" / "btlc_config.json",
+        root / "btlc_config.json",
+    ]
+    for cfg_path in candidates:
+        if cfg_path.exists():
+            try:
+                data = json.loads(cfg_path.read_text(encoding="utf-8"))
+                if "governance" in data:
+                    return data["governance"]
+            except (OSError, json.JSONDecodeError):
+                continue
+    raise FileNotFoundError(
+        "btlc_config.json with 'governance' policy not found in master/ or master/btlc/."
+    )
 
-ZONE_REQUIRED_SIGNERS: Dict[str, Tuple[int, List[str]]] = {
-    "master": (int(bitlifeGovernRing.RING_MASTER), ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"]),
-    "core": (int(bitlifeGovernRing.RING_PORT), ["PVT_PERSONAL", "PVT_DEVELOPER"]),
-    "ports": (int(bitlifeGovernRing.RING_PORT), ["PVT_PERSONAL", "PVT_DEVELOPER"]),
-    "dist": (int(bitlifeGovernRing.RING_RELEASE), ["PVT_PLATFORM"]),
-}
-
-SSH_SIGN_NAMESPACE = "btlc-governance-manifest"
 
 @dataclass
 class GovernanceAuditResult:
@@ -368,6 +368,109 @@ class GovernanceValidator:
             self.repo_root = here.parent.parent if here.parent.name == "master" else here.parent
         else:
             self.repo_root = Path(repo_root).resolve()
+        self.gov_cfg = _load_governance_policy(self.repo_root)
+        self.ssh_namespace: str = str(
+            self.gov_cfg.get("ssh_sign_namespace", "btlc-governance-manifest")
+        )
+        self.public_keys: Dict[str, List[str]] = {
+            k: list(v) for k, v in self.gov_cfg.get("publicKeys", {}).items()
+        }
+        self.zones_cfg: Dict[str, Dict[str, Any]] = dict(self.gov_cfg.get("zones", {}))
+
+    def _zone_requirements(self, zone: str) -> Tuple[int, List[str]]:
+        zspec = self.zones_cfg.get(zone.lower()) or self.zones_cfg.get("master", {})
+        return int(zspec.get("ring_required", 246)), list(zspec.get("required_signers", []))
+
+    def find_matching_local_key(
+        self, pubkey_line: str, search_dir: Optional[Path] = None
+    ) -> Optional[Path]:
+        """Scan ~/.ssh/*.pub (or custom key dir) to auto-detect the private key matching `pubkey_line`."""
+        parts = pubkey_line.strip().split()
+        if len(parts) < 2:
+            return None
+        target_blob = f"{parts[0]} {parts[1]}"
+        ssh_dir = Path(search_dir).expanduser() if search_dir else Path.home() / ".ssh"
+        if not ssh_dir.is_dir():
+            return None
+
+        for pub_file in sorted(ssh_dir.glob("*.pub")):
+            try:
+                content = pub_file.read_text(encoding="utf-8").strip().split()
+                if len(content) >= 2 and f"{content[0]} {content[1]}" == target_blob:
+                    priv_candidate = pub_file.with_suffix("")
+                    if priv_candidate.is_file():
+                        return priv_candidate
+            except OSError:
+                continue
+        return None
+
+    def interactive_sign_manifest(
+        self,
+        manifest_path: Optional[Path] = None,
+        zone: str = "master",
+        key_dir: Optional[Path] = None,
+        auto_refresh: bool = True,
+    ) -> GovernanceAuditResult:
+        """
+        1. Refreshes manifest file hashes automatically if missing or stale.
+        2. Auto-discovers matching private keys in ~/.ssh (or `key_dir`) and signs immediately.
+        3. Prompts one-by-one only for any still-missing required signer keys until satisfied.
+        """
+        mpath = (
+            Path(manifest_path)
+            if manifest_path
+            else (self.repo_root / "master" / "btlc_manifest.json")
+        )
+        mpath.parent.mkdir(parents=True, exist_ok=True)
+
+        if auto_refresh or not mpath.exists():
+            existing_sigs: Dict[str, Any] = {}
+            if mpath.exists():
+                try:
+                    existing_sigs = json.loads(
+                        mpath.read_text(encoding="utf-8")
+                    ).get("privateSigned", {})
+                except (OSError, json.JSONDecodeError):
+                    existing_sigs = {}
+            fresh = self.generate_manifest()
+            fresh["privateSigned"] = existing_sigs
+            mpath.write_text(json.dumps(fresh, indent=2) + "\n", encoding="utf-8")
+
+        audit = self.verify_manifest(manifest_path=mpath, zone=zone)
+        if audit.valid:
+            return audit
+
+        manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        pub_keys = manifest.get("publicKeys", self.public_keys)
+
+        for role in list(audit.missing_signers):
+            label, pubkey_line = pub_keys.get(role, [role, ""])
+            principal = pubkey_line.split()[2] if len(pubkey_line.split()) >= 3 else role
+
+            discovered = self.find_matching_local_key(pubkey_line, search_dir=key_dir)
+            if discovered is not None:
+                print(f"[+] Auto-discovered key for {label} ({principal}) -> {discovered}")
+                self.sign_manifest(mpath, signer_role=role, private_key_path=discovered)
+                continue
+
+            while True:
+                raw_in = input(
+                    f"[?] Key required for {label} ({principal}) [{role}] — enter private key path (or 'skip'): "
+                ).strip()
+                if not raw_in or raw_in.lower() == "skip":
+                    break
+                key_candidate = Path(raw_in).expanduser()
+                try:
+                    self.sign_manifest(mpath, signer_role=role, private_key_path=key_candidate)
+                    check = self.verify_manifest(manifest_path=mpath, zone=zone)
+                    if role in check.verified_signers:
+                        print(f"[+] Verified & recorded signature for {label} ({principal}).")
+                        break
+                    print(f"[!] Key {key_candidate} did not match {label} ({principal}). Try again.")
+                except Exception as exc:
+                    print(f"[!] Signing error: {exc}. Try again.")
+
+        return self.verify_manifest(manifest_path=mpath, zone=zone)
 
     def _scan_master_files(self) -> Tuple[List[str], List[str], List[str], Dict[str, str]]:
         master_dir = self.repo_root / "master"
