@@ -1,10 +1,10 @@
-""" (c)2009-2026 by Gunther Voet, All Rights Reserved
+""" Raw power, without boiling a lake for a "Hello World".
   ___ _ _   _ _  __        ___ ___ ___ ___ ___ ___ 
  | _ |_) |_| (_)/ _|___   / __| _ \_ _/ __|_ _/ __|
  | _ \ |  _| | |  _/ -_) | (__|   /| |\__ \| |\__ \
  |___/_|\__|_|_|_| \___|  \___|_|_\___|___/___|___/ (btlc)
 
-Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+          (c)2009-2026 by Gunther Voet, All Rights Reserved
 
 BitlifeCrisis (btlc) — Cross-Language ABI Cryptographic & Bitwise Primitives
 Zero external dependencies (Python stdlib only: hashlib, hmac, struct, zlib).
