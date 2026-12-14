@@ -120,23 +120,23 @@ BitlifeCrisis/
 |   |   |   ├── webhook.py
 |   |   |   └── verify.py
 │   │   ├── structures/             # BitMask Structures, ready to be imported for use
-│   │   ├── tests/                  # Testing Routines
-│   └── build-tools/                # Building Tools, automatic building, integrity checking, error management     
+│   │   ├── tests/                  # Testing Routines, Before Building Tools can be initiated
+│   └── build-tools/                # (Auto) Building Tools, integrity checking, error management     
 │
-├── dist/                           # When build-tools is succesfully, destination files are written here for distribution
-│   ├── add-ons/                    # Add-Ons to support extra functions
-│   ├── btlc/                       # Bitlife Crisis Core Code: Lexicon, Handshake, Kinetic and Polymorphic Engines
-│   ├── structures/                 # BitMask Structures for all kinds of purposes, converted for easy import in any language
-|   ├── tests/                      # Test Routines for universal code. When tests are OK, ports are created.
-│   └── tools/                      # Various tools for the distribution process.
+├── dist/                 # When build-tools is succesfully, files are written here to distribute
+│   ├── add-ons/          # Add-Ons to support extra functions
+│   ├── btlc/             # btlc Core Code: Lexicon, Handshake, Kinetic and Polymorphic Engines
+│   ├── structures/       # BitMask/Bitshift Structures, converted for easy import in any language
+|   ├── tests/            # Test Routines for universal code. When tests are OK, ports are created.
+│   └── tools/            # Various tools for the distribution process.
 │
-└── ports/                          # Cross-Language ABI Ports (Planned & Active)
-    ├── berry/                      # btlc-berry: Lightweight policy compiler & C99 VM
-    ├── ebpf/                       # btlc-ebpf: Kernel-level BGP-TACO packet attestation
-    ├── forth/                      # btlc-forth: Minimal stack/tape dictionary interpreter
-    ├── lua/                        # btlc-lua: High-speed register VM for edge/API gateways
-    ├── subleq/                     # btlc-subleq: Zero-engine One-Instruction Set runner
-    └── js/                         # btlc.js: Client-side browser decoder for stateless web apps
+└── ports/                # Cross-Language ABI Ports (Planned & Active)
+    ├── berry/            # btlc-berry: Lightweight policy compiler & C99 VM
+    ├── ebpf/             # btlc-ebpf: Kernel-level BGP-TACO packet attestation
+    ├── forth/            # btlc-forth: Minimal stack/tape dictionary interpreter
+    ├── lua/              # btlc-lua: High-speed register VM for edge/API gateways
+    ├── subleq/           # btlc-subleq: Zero-engine One-Instruction Set runner
+    └── js/               # btlc.js: Client-side browser decoder for stateless web apps
 
 
 ```
