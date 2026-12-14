@@ -4,12 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bitlifecrisis"
-# version = "0.1.08"
-dynamic = ["version"]
+version = "0.1.08"
 description = "Sub-Milliwatt, Zero-dependency, JSON-driven BitLife Assembler, Stateless, Kinetic Token VM & Chained Policy Library"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "PolyForm-Noncommercial-1.0.0" }
+license = "PolyForm-Noncommercial-1.0.0"
 authors = [
     { name = "Gunther Voet", email = "github.gowildchild@xsrv.net" }
 ]
@@ -36,7 +35,7 @@ django = [
     "Django>=5.0,<6.0",
     "whitenoise>=6.6.0",
     "django-allauth>=0.61.0",
-    "django-bootstrap5>=26.4",
+    "django-bootstrap5>=24.2",
 ]
 
 # Encrypted vault & X.509/AEAD storage adapters
@@ -68,25 +67,18 @@ server = [
     "gunicorn>=23.0.0",
 ]
 
-dev = [
-    "Django>=5.0,<6.0",
-    "whitenoise>=6.6.0",
-    "django-allauth>=0.61.0",
-    "django-bootstrap5>=26.4",
-    "cryptography>=42.0.0",
-    "psycopg[binary]>=3.1.0",
-    "redis>=5.0.0",
-    "gunicorn>=23.0.0",
-    "requests>=2.31.0",
-    "paho-mqtt>=2.0.0",
-    "mozilla-django-oidc>=4.0.0",
-    "zeroconf>=0.132.0",
-]
-
 # Full enterprise deployment stack (adds standalone mozilla-django-oidc + IoT)
 deploy = [
     "bitlifecrisis[server,iot]",
     "mozilla-django-oidc>=4.0.0",
+]
+
+# Development, testing & packaging tools
+dev = [
+    "bitlifecrisis[deploy]",
+    "pytest>=8.0.0",
+    "build>=1.0.0",
+    "twine>=5.0.0",
 ]
 
 # Everything except OS-locked gunicorn / conflicting mozilla-django-oidc
@@ -105,13 +97,10 @@ Repository = "https://github.com/gowildchild/BitlifeCrisis"
 where = ["."]
 include = ["btlc*"]
 
-[tool.setuptools.dynamic]
-version = { file = ["btlc/VERSION"] }
-
 [tool.setuptools.package-data]
 btlc = [
-    "*.json", 
-    "templates/*.json", 
+    "*.json",
+    "templates/*.json",
     "dictionaries/*.json",
     "chains/*.json",
     "test_vectors/*.json",
