@@ -22,7 +22,7 @@ format to require the wildest things, while caring about the environment!
      ███████ ████ ███████      ███████ ▄▄▄▄▄▄▄▄████ ███████ ▄▄▄▄▄▄▄▄████
      ▀▀▀▀▀▀▀▀▀░▀▀ ▀▀▀▀▀░▀      ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀ ▀░▀▀▀░▀ ▀▀▀▀▀▀▀▀▀▀░▀
 ```
-[BitlifeCrisis](https://github.com/gowildchild/BitlifeCrisis) | [Existenz](https://github.com/gowildchild/Existenz) ([demo](https://existenz.xsrv.net) | [AutoMAutist](https://github.com/gowildchild/AutoMAutist) | [AUTHOR](https://github.com/gowildchild)
+[BitlifeCrisis](https://github.com/gowildchild/BitlifeCrisis) | ([Existenz](https://github.com/gowildchild/Existenz) [demo](https://existenz.xsrv.net)) | [AutoMAutist](https://github.com/gowildchild/AutoMAutist) | [AUTHOR](https://github.com/gowildchild)
 
 # BitlifeCrisis (`btlc`)
 
