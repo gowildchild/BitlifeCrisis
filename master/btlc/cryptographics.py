@@ -1,9 +1,18 @@
-""" Raw power, without boiling a lake for a "Hello World".
-  ___ _ _   _ _  __        ___ ___ ___ ___ ___ ___ 
- | _ |_) |_| (_)/ _|___   / __| _ \_ _/ __|_ _/ __|
- | _ \ |  _| | |  _/ -_) | (__|   /| |\__ \| |\__ \
- |___/_|\__|_|_|_| \___|  \___|_|_\___|___/___|___/ (btlc)
+""" 
+Raw power, without boiling a lake for a "Hello World".
 
+  .---.  _  .-. .-.   _  .--.
+  : .; ::_;.' `.: :  :_;: .-'
+  :   .'.-.`. .': :  .-.: `;.--
+  : .; :: : : : : :_ : :: :' '_.'
+  :___.':_; :_; `.__;:_;:_;`.__.'
+
+     .--. .---. .-. .--. .-. .--.
+    : .--': .; :: :: .--': :: .--'
+    : :   :   .': :`. `. : :`. `.
+    : :__ : :.`.: : _`, :: : _`, :
+    `.__.':_;:_;:_;`.__.':_;`.__.'
+    
           (c)2009-2026 by Gunther Voet, All Rights Reserved
 
 BitlifeCrisis (btlc) — Cross-Language ABI Cryptographic & Bitwise Primitives
@@ -53,8 +62,8 @@ def to_bytes_u32(val: Union[int, str, bytes]) -> bytes:
     return struct.pack(">I", u32(val))
 
 
-def crc32_u32(data: bytes) -> int:
-    return u32(zlib.crc32(data))
+def crc32_u32(data: Union[int, str, bytes]) -> int:
+    return u32(zlib.crc32(to_bytes_u32(data)))
 
 
 def mod256_checksum(data: bytes) -> int:
