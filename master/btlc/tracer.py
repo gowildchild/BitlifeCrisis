@@ -1,15 +1,11 @@
-"""                  "Code sharp to rock, 
+"""                     "Code sharp to rock,
   without renting a nuclear power plant!"
-,-----.  ,--.  ,--.  ,--.,--. ,---.        
-|  |) /_ `--',-'  '-.|  |`--'/  .-' ,---.  
-|  .-.  \,--.'-.  .-'|  |,--.|  `-,| .-. : BitlifeCrisis (btlc)
-|  '--' /|  |  |  |  |  ||  ||  .-'\   --. (c)2009-2026 by Gunther Voet,
-`------' `--'  `--'  `--'`--'`--'   `----' All Rights Reserved        
- ,-----.,------. ,--. ,---.  ,--. ,---.    
-'  .--./|  .--. '|  |'   .-' |  |'   .-'   ---
-|  |    |  '--'.'|  |`.  `-. |  |`.  `-.   Execution Tracer & 
-'  '--'\|  |\  \ |  |.-'    ||  |.-'    |  Real-Time Debugger and Code Summary
- `-----'`--' '--'`--'`-----' `--'`-----'   ---
+
+ __    ___         ___  ___     __   __     __     __
+|__) |  |  |    | |__  |__     /  ` |__) | /__` | /__`
+|__) |  |  |___ | |    |___    \__, |  \ | .__/ | .__/
+
+  BitlifeCrisis (btlc) (c)2009-2026 by Gunther Voet
  
 Produces deterministic step-by-step register snapshots and >BBBBI atom traces
 for cross-language porting (JavaScript, Berry, Lua, Forth, eBPF, Subleq, ...)
