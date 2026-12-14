@@ -26,7 +26,7 @@
     "type": "object"
   },
   "required": [
-    "profile_meta",
+    "meta",
     "envelope",
     "register_map",
     "execution_pipelines",
@@ -34,7 +34,7 @@
     "ratchet_and_state"
   ],
   "properties": {
-    "profile_meta": {
+    "meta": {
       "type": "object",
       "required": ["id", "name", "version", "plane", "description"],
       "properties": {
@@ -176,7 +176,8 @@
         "properties": {
           "pipeline_id": { "type": "string" },
           "description": { "type": "string" },
-          "group_mode": { "type": "string", "enum": ["CHAIN_ALL", "SELECT_ANY", "THRESHOLD_GROUP", "OPTIONAL_FALLBACK"] },
+          "group_mode": { "type": "string", "enum": ["CHAIN_ALL", "CHAIN_ANY", "CHAIN_QUORUM", "SELECT_ANY", "THRESHOLD_GROUP", "OPTIONAL_FALLBACK"] },
+          "quorum_min": { "type": "integer", "minimum": 1 },
           "min_pass_count": { "type": "integer", "minimum": 1 },
           "addon_ref": { "type": "string", "description": "Optional reference to modular_addons in btlc_lexicon.json" },
           "steps": {
@@ -206,7 +207,7 @@
                 },
                 "transform": {
                   "type": "string",
-                  "enum": ["NONE", "SHA256_TRUNC32", "SHA256_64", "HMAC_SHA256_128", "CRC32", "MODULO_256", "XOR_MASK", "HKDF_32", "TOTP_60S", "CIDR_AND", "ROTL32", "ROTR32"]
+                  "enum": ["NONE", "SHA256_TRUNC32", "SHA256_64", "SHA256_TRUNC64", "HMAC_SHA256_128", "CRC32", "MODULO_256", "XOR_MASK", "HKDF_32", "TOTP_60S", "CIDR_AND", "ROTL32", "ROTR32", "BIT_OR", "SHL", "SHR", "ADD_MOD32", "SUB_MOD32"]
                 },
                 "target_alias": { "type": "string" },
                 "operand_alias": { "type": "string" },
