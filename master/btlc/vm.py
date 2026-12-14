@@ -1,5 +1,16 @@
-"""
-BitlifeCrisis (btlc) — Zero-Hardcode Bitlife-Assembler & Token VM
+""" "Because hallucinating a poem shouldn't cost three towns 
+                                       their drinking water"
+       ▀▀                 ▀▀              
+▒░▀▀██ ██ ▒░▀▒░▀░▒ █░     ██ ▒░▀▀░▒ ▒░▀▀██
+░█  █▀ ░█    ░█    ░▒  ██ ░█ ░█▄▄   ░█▄▄  
+██▀▀██ ▒░    ██    █░▄▄██ ▒░ ██     ██▄▄▄▄
+▀▀▀▀▀▀       ▀▀              ▀▀        BitlifeCrisis (btlc)       
+                   ▀▀        ▀▀        (c)2009-2026 by Gunther Voet  
+     ▒░▀▀██ ▒░▀▀██ ██ ▒░▀▀██ ██ ▒░▀▀██ All Rights Reserved
+     ░█  ▀▀ ░█▄▄█▀ ░█ ░█▄▄▄▄ ░█ ░█▄▄▄▄
+     ██▄▄█░ ██  ██ ▒░ ▄▄  ██ ▒░ ▄▄  ██ github.com/gowildchild/BitlifeCrisis/
+         ▀▀ ██  ▀▀    ▀▀▀▀▀▀    ▀▀▀▀▀▀	 
+Zero-Hardcoded Bitlife-Assembler & Token Virtual Machine
 
 Dynamically loads register maps, execution pipelines, chains (CHAIN_ALL, CHAIN_ANY,
 CHAIN_QUORUM) and granular failure branches directly from JSON profiles.
