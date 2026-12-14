@@ -173,7 +173,7 @@ def _cmd_gen_manifest(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_sign_manifest(args: argparse.Namespace) -> int:
+def oldcmd_sign_manifest(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
     validator = GovernanceValidator(repo_root)
     mpath = Path(args.manifest) if args.manifest else (validator.repo_root / "master" / "btlc_manifest.json")
@@ -191,6 +191,32 @@ def _cmd_sign_manifest(args: argparse.Namespace) -> int:
     )
     return 0
 
+def _cmd_sign(args: argparse.Namespace) -> int:
+    repo_root = Path(args.repo_root).resolve() if args.repo_root else None
+    validator = GovernanceValidator(repo_root)
+    mpath = Path(args.manifest) if args.manifest else (validator.repo_root / "master" / "btlc_manifest.json")
+    key_dir = Path(args.key_dir) if args.key_dir else None
+    audit = validator.interactive_sign_manifest(
+        manifest_path=mpath,
+        zone=args.zone,
+        key_dir=key_dir,
+        auto_refresh=not args.no_refresh,
+    )
+    level = "notice" if audit.valid else "warning"
+    details: List[str] = []
+    if audit.verified_signers:
+        details.append(f"Verified signers : {', '.join(audit.verified_signers)} (ring={audit.ring_supplied})")
+    if audit.missing_signers:
+        details.append(f"Still missing    : {', '.join(audit.missing_signers)} (requires ring={audit.ring_required})")
+    print(
+        visualmixErrorHandler.format_notice(
+            level,
+            audit.messages[0] if audit.messages else "Manifest signing pass complete.",
+            exit_code=audit.exit_code or None,
+            details=details,
+        )
+    )
+    return audit.exit_code
 
 def _cmd_verify_manifest(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
@@ -288,12 +314,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_gen.add_argument("--secret", default=None, help="Optional HMAC signer secret")
     p_gen.set_defaults(func=_cmd_gen_manifest)
 
-    p_sign = sub.add_parser("sign-manifest", help="Sign btlc_manifest.json with an Ed25519 SSH private key")
+    p_sign = sub.add_parser("sign", help="Refresh manifest, auto-detect ~/.ssh keys, and prompt only for missing keys")
+    p_sign.add_argument("--zone", default="master", help="Governance zone (master, core, ports, dist)")
     p_sign.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
+    p_sign.add_argument("--key-dir", default=None, help="Directory to scan for SSH keys (default: ~/.ssh)")
     p_sign.add_argument("--repo-root", default=None, help="Repository root directory")
-    p_sign.add_argument("--role", required=True, help="Signer role key from manifest publicKeys (e.g. PVT_PERSONAL)")
-    p_sign.add_argument("--key", required=True, help="Path to OpenSSH Ed25519 private key")
-    p_sign.set_defaults(func=_cmd_sign_manifest)
+    p_sign.add_argument("--no-refresh", action="store_true", help="Do not re-hash files before signing")
+    p_sign.set_defaults(func=_cmd_sign)
   
     p_ver = sub.add_parser("verify-manifest", help="Verify files & ring clearance against manifest")
     p_ver.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
