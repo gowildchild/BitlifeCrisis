@@ -4,7 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bitlifecrisis"
-version = "0.1.08"
+# version = "0.1.08"
+dynamic = ["version"]
 description = "Sub-Milliwatt, Zero-dependency, JSON-driven BitLife Assembler, Stateless, Kinetic Token VM & Chained Policy Library"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -67,7 +68,7 @@ server = [
     "gunicorn>=23.0.0",
 ]
 
-deploy = [
+dev = [
     "Django>=5.0,<6.0",
     "whitenoise>=6.6.0",
     "django-allauth>=0.61.0",
@@ -103,6 +104,9 @@ Repository = "https://github.com/gowildchild/BitlifeCrisis"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["btlc*"]
+
+[tool.setuptools.dynamic]
+version = { file = ["btlc/VERSION"] }
 
 [tool.setuptools.package-data]
 btlc = [
