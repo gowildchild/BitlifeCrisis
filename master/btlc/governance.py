@@ -1,7 +1,20 @@
-"""
-btlc.governance
-~~~~~~~~~~~~~~~
-Zero-dependency Governance & Manifest Integrity Engine for BitlifeCrisis.
+"""  One tidy minicomputer serving a million humans 
+            . . . without breaking a sweat
+▄▄▄▄▄▄▄  ▄▄▄ ▄▄▄▄▄▄▄▄▄ ▄▄▄    ▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄
+█▄▄▄▄▄█  ███ █▄▄▄▄▄▄▄█ ███    ███ █▄▄▄▄▄█ █▄▄▄▄▄█
+▄▄▄▄▄▄▄▄ ███    ▄▄▄    ███    ███ ▄▄▄▄▄▄  ▄▄▄▄▄▄ 
+██▄▄▄▄██ ███    ███    ███    ███ ██▄▄▄█  ██▄▄▄█ 
+███  ███ ███    ███    ███    ███ ███     ███    
+██▀▀▀▀██ ███    ███    ██▀▀▀█ ███ ███     ██▀▀▀▀█
+▀▀▀▀▀▀▀▀ ▀▀▀    ▀▀▀    ▀▀▀▀▀▀ ▀▀▀ ▀▀▀     ▀▀▀▀▀▀▀
+     ▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄ ▄▄▄ ▄▄▄▄▄▄▄ ▄▄▄ ▄▄▄▄▄▄▄
+     █▄▄▄▄▄▄█ █▄▄▄▄▄▄█ ███ █▄▄▄▄▄█ ███ █▄▄▄▄▄█  Bitlife Crisis (btlc)
+     ▄▄▄      ▄▄▄▄▄▄▄▄ ███ ▄▄▄▄▄▄▄ ███ ▄▄▄▄▄▄▄  (c)2009-2026 by Gunther Voet
+     ███      ██▄▄▄█▄█ ███ █▄▄▄▄██ ███ █▄▄▄▄██  All Rights Reserved
+     ███      ███ ███  ███     ███ ███     ███
+     ██▀▀▀▀▀█ ███ ██▀█ ███ █▀▀▀▀██ ███ █▀▀▀▀██  github.com/gowildchild/BitlifeCrisis/
+
+governance - Zero-dependency Governance & Manifest Integrity Engine for BitlifeCrisis.
 
 Implements the exact IntFlag bitmasks, ring thresholds (7 / 55 / 246),
 directory zone rules (/master, /ports, /dist), and SHA-256 manifest
@@ -309,12 +322,14 @@ DEFAULT_PUBLIC_KEYS: Dict[str, Tuple[str, str]] = {
     ),
 }
 
-ZONE_RING_REQUIREMENTS: Dict[str, int] = {
-    "master": int(bitlifeGovernRing.RING_MASTER),        # 246 -> requires Personal + Developer + Platform
-    "ports": int(bitlifeGovernRing.RING_PORT),           # 55  -> requires Personal + Developer
-    "dist": int(bitlifeGovernRing.RING_RELEASE),         # 7   -> automated / platform release ring
+ZONE_REQUIRED_SIGNERS: Dict[str, Tuple[int, List[str]]] = {
+    "master": (int(bitlifeGovernRing.RING_MASTER), ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"]),
+    "core": (int(bitlifeGovernRing.RING_PORT), ["PVT_PERSONAL", "PVT_DEVELOPER"]),
+    "ports": (int(bitlifeGovernRing.RING_PORT), ["PVT_PERSONAL", "PVT_DEVELOPER"]),
+    "dist": (int(bitlifeGovernRing.RING_RELEASE), ["PVT_PLATFORM"]),
 }
 
+SSH_SIGN_NAMESPACE = "btlc-governance-manifest"
 
 @dataclass
 class GovernanceAuditResult:
@@ -324,9 +339,12 @@ class GovernanceAuditResult:
     ring_required: int
     ring_supplied: int
     zone: str
+    verified_signers: List[str] = field(default_factory=list)
+    missing_signers: List[str] = field(default_factory=list)
     section_hashes: Dict[str, str] = field(default_factory=dict)
     mismatched_files: List[str] = field(default_factory=list)
     missing_files: List[str] = field(default_factory=list)
+    untracked_files: List[str] = field(default_factory=list)
     messages: List[str] = field(default_factory=list)
 
 
@@ -345,78 +363,28 @@ def sha256_canonical_json(obj: Any) -> str:
 
 class GovernanceValidator:
     """
-    Validates directory zone permissions, ring bitmasks (7 / 55 / 246),
-    and file SHA-256 hashes against btlc_manifest.json.
+    Enforces Bitlife Governance Manifest rules:
+      1. Zero-tolerance detection of modified, missing, OR newly added unsigned files.
+      2. Real OpenSSH Ed25519 signature verification (`ssh-keygen -Y verify`) against
+         PVT_PERSONAL, PVT_DEVELOPER, and PVT_PLATFORM public keys.
+      3. Zone ring clearance enforcement (master=246, core/ports=55, dist=7).
     """
 
     def __init__(self, repo_root: Optional[Path] = None) -> None:
         if repo_root is None:
-            # Resolve /master parent or repo root dynamically
             here = Path(__file__).resolve().parent
             self.repo_root = here.parent.parent if here.parent.name == "master" else here.parent
         else:
             self.repo_root = Path(repo_root).resolve()
 
-    def compute_ring_mask(
-        self,
-        signed_personal: bool = False,
-        signed_developer: bool = False,
-        signed_platform: bool = False,
-        has_magic: bool = True,
-        has_sha256: bool = True,
-        has_verified: bool = True,
-        has_timestamp: bool = True,
-    ) -> int:
-        mask = 0
-        if has_magic:
-            mask |= int(bitlifeGovernSigning.SIGN_MAGIC_STRING)
-        if has_sha256:
-            mask |= int(bitlifeGovernSigning.SIGN_SHA256_HASH)
-        if has_verified:
-            mask |= int(bitlifeGovernSigning.SIGN_WITH_VERIFIED)
-        if has_timestamp:
-            mask |= int(bitlifeGovernSigning.SIGN_TIME)
-        if signed_platform:
-            mask |= int(bitlifeGovernSigning.SIGN_PVT_PLATFORM)
-        if signed_developer:
-            mask |= int(bitlifeGovernSigning.SIGN_PVT_DEVELOPER)
-        if signed_personal:
-            mask |= int(bitlifeGovernSigning.SIGN_PVT_PERSONAL)
-        if signed_personal and signed_developer and signed_platform:
-            mask |= int(bitlifeGovernSigning.SIGN_CHAIN)
-        return mask
-
-    def verify_ring_clearance(self, zone: str, supplied_ring_mask: int) -> Tuple[bool, int]:
-        required = ZONE_RING_REQUIREMENTS.get(zone.lower(), int(bitlifeGovernRing.RING_MASTER))
-        # Check key signer bits (Platform=16, Developer=32, Personal=64)
-        req_key_bits = required & (
-            int(bitlifeGovernSigning.SIGN_PVT_PLATFORM)
-            | int(bitlifeGovernSigning.SIGN_PVT_DEVELOPER)
-            | int(bitlifeGovernSigning.SIGN_PVT_PERSONAL)
-        )
-        ok = (supplied_ring_mask & req_key_bits) == req_key_bits
-        return ok, required
-
-    def sign_section_digest(self, section_digest_hex: str, signer_secret: str) -> str:
-        sig_u32 = hmac_sha256_trunc32(signer_secret, section_digest_hex)
-        full_hmac = hashlib.sha256(
-            f"{signer_secret}:{section_digest_hex}:{sig_u32:08x}".encode("utf-8")
-        ).hexdigest()
-        return full_hmac
-
-    def generate_manifest(
-        self,
-        signer_secret: Optional[str] = None,
-        ring_mask: int = int(bitlifeGovernRing.RING_MASTER),
-    ) -> Dict[str, Any]:
-        """Scan /master files & templates and generate a deterministic btlc_manifest.json structure."""
-        now_ts = int(time.time())
+    def _scan_master_files(self) -> Tuple[List[str], List[str], List[str], Dict[str, str]]:
         master_dir = self.repo_root / "master"
         btlc_dir = master_dir / "btlc"
         templates_dir = btlc_dir / "templates"
 
         root_files = sorted(
-            f.name for f in master_dir.glob("*") if f.is_file() and f.name != "btlc_manifest.json"
+            f.name for f in master_dir.glob("*")
+            if f.is_file() and f.name != "btlc_manifest.json"
         )
         core_files = sorted(f.name for f in btlc_dir.glob("*.py") if f.is_file())
         template_files = sorted(f.name for f in templates_dir.glob("*.json") if f.is_file())
@@ -432,18 +400,104 @@ class GovernanceValidator:
                 if fpath.exists():
                     file_hashes[f"{rel_base}/{fname}"] = sha256_file(fpath)
 
+        return root_files, core_files, template_files, file_hashes
+
+    def sign_digest_with_ssh_key(self, digest_hex: str, private_key_path: Path) -> str:
+        """Sign a canonical SHA-256 digest using `ssh-keygen -Y sign` and return armored signature."""
+        key_path = Path(private_key_path).expanduser().resolve()
+        if not key_path.exists():
+            raise FileNotFoundError(f"Private key not found: {key_path}")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            payload_file = Path(tmpdir) / "digest.txt"
+            sig_file = Path(tmpdir) / "digest.txt.sig"
+            payload_file.write_text(digest_hex + "\n", encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    "ssh-keygen",
+                    "-Y",
+                    "sign",
+                    "-f",
+                    str(key_path),
+                    "-n",
+                    SSH_SIGN_NAMESPACE,
+                    str(payload_file),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0 or not sig_file.exists():
+                raise RuntimeError(f"ssh-keygen signing failed: {proc.stderr.strip()}")
+            return sig_file.read_text(encoding="utf-8").strip()
+
+    def verify_digest_with_ssh_key(
+        self,
+        digest_hex: str,
+        armored_sig: str,
+        signer_role: str,
+        public_keys: Dict[str, List[str]],
+    ) -> bool:
+        """Verify an OpenSSH Ed25519 signature against the authorized public key for `signer_role`."""
+        if not armored_sig or "BEGIN SSH SIGNATURE" not in armored_sig:
+            return False
+        key_entry = public_keys.get(signer_role)
+        if not key_entry or len(key_entry) < 2:
+            return False
+        pubkey_line = key_entry[1].strip()
+        parts = pubkey_line.split()
+        principal = parts[2] if len(parts) >= 3 else signer_role
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            allowed_signers = Path(tmpdir) / "allowed_signers"
+            payload_file = Path(tmpdir) / "digest.txt"
+            sig_file = Path(tmpdir) / "digest.txt.sig"
+
+            allowed_signers.write_text(f"{principal} {pubkey_line}\n", encoding="utf-8")
+            payload_file.write_text(digest_hex + "\n", encoding="utf-8")
+            sig_file.write_text(armored_sig.strip() + "\n", encoding="utf-8")
+
+            proc = subprocess.run(
+                [
+                    "ssh-keygen",
+                    "-Y",
+                    "verify",
+                    "-f",
+                    str(allowed_signers),
+                    "-I",
+                    principal,
+                    "-n",
+                    SSH_SIGN_NAMESPACE,
+                    "-s",
+                    str(sig_file),
+                ],
+                input=digest_hex + "\n",
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            return proc.returncode == 0
+
+    def generate_manifest(
+        self,
+        signer_secret: Optional[str] = None,
+        ring_mask: int = 0,
+    ) -> Dict[str, Any]:
+        """
+        Scan /master files & templates and generate an UNSIGNED draft btlc_manifest.json.
+        Must be signed via `sign_manifest()` with the required Ed25519 private keys before
+        `verify_manifest()` will pass!
+        """
+        now_ts = int(time.time())
+        root_files, core_files, template_files, file_hashes = self._scan_master_files()
+
         master_root_digest = sha256_canonical_json(
             {k: v for k, v in file_hashes.items() if k.startswith("master/") and k.count("/") == 1}
         )
         master_core_digest = sha256_canonical_json(
             {k: v for k, v in file_hashes.items() if k.startswith("master/btlc/")}
         )
-
-        master_sig = (
-            self.sign_section_digest(master_core_digest, signer_secret)
-            if signer_secret
-            else sha256_canonical_json({"ring": ring_mask, "digest": master_core_digest})
-        )
+        overall_master_digest = sha256_canonical_json(file_hashes)
 
         master_bitmask = int(
             bitlifeGovernBuildMasks.LOCATION_MASTER_ROOT
@@ -480,66 +534,82 @@ class GovernanceValidator:
                     )
                 ),
                 "source:core:hash": ["OK", now_ts, master_core_digest],
-                "source:core:signed": [ring_mask, now_ts, master_sig],
-            },
-            "ports": {
-                "target:root:folders": ["/ports"],
-                "target:root:bitmask": hex(int(bitlifeGovernBuildMasks.LOCATION_PORTS_ROOT)),
-                "target:build:folders": [
-                    "/ports/build/tools",
-                    "/ports/build/dist",
-                    "/ports/build/apps",
-                    "/ports/build/api",
-                ],
-                "target:build:bitmask": hex(
-                    int(
-                        bitlifeGovernBuildMasks.LOCATION_PORTS_BUILD_TOOLS
-                        | bitlifeGovernBuildMasks.LOCATION_PORTS_BUILD_DIST
-                        | bitlifeGovernBuildMasks.LOCATION_PORTS_BUILD_APPS
-                        | bitlifeGovernBuildMasks.LOCATION_PORTS_BUILD_PUBLIC
-                    )
-                ),
-                "target:lang:folders": [
-                    "/ports/lang/berry",
-                    "/ports/lang/ebpf",
-                    "/ports/lang/forth",
-                    "/ports/lang/lua",
-                    "/ports/lang/rust",
-                    "/ports/lang/subleq",
-                    "/ports/lang/perl",
-                    "/ports/lang/js",
-                    "/ports/lang/python",
-                    "/ports/lang/shell",
-                ],
-                "target:lang:bitmask": hex(int(bitlifeGovernBuildMasks.LOCATION_PORTS_LANGUAGES)),
-            },
-            "dist": {
-                "target:root:folders": ["/dist"],
-                "target:root:bitmask": hex(int(bitlifeGovernBuildMasks.LOCATION_DIST_ROOT)),
-                "target:core:folders": [
-                    "/dist/btlc",
-                    "/dist/templates",
-                    "/dist/add-ons",
-                    "/dist/structures",
-                    "/dist/tests",
-                ],
-                "target:core:bitmask": hex(
-                    int(
-                        bitlifeGovernBuildMasks.LOCATION_DIST_CORE
-                        | bitlifeGovernBuildMasks.LOCATION_DIST_TEMPLATES
-                        | bitlifeGovernBuildMasks.LOCATION_DIST_ADDONS
-                        | bitlifeGovernBuildMasks.LOCATION_DIST_STRUCTS
-                        | bitlifeGovernBuildMasks.LOCATION_DIST_TESTS
-                    )
-                ),
+                "source:core:signed": [0, now_ts, "UNSIGNED"],
             },
             "publicKeys": {k: list(v) for k, v in DEFAULT_PUBLIC_KEYS.items()},
             "file_hashes": file_hashes,
+            "privateSigned": {},
             "manifest": {
-                "master": [master_core_digest, master_sig, now_ts],
+                "master": [overall_master_digest, "UNSIGNED", now_ts],
             },
         }
 
+    def sign_manifest(
+        self,
+        manifest_path: Path,
+        signer_role: str,
+        private_key_path: Path,
+    ) -> Dict[str, Any]:
+        """
+        Cryptographically sign the current manifest digest with an Ed25519 private key
+        (`PVT_PERSONAL`, `PVT_DEVELOPER`, or `PVT_PLATFORM`) and update the verified ring mask.
+        """
+        role = signer_role.upper()
+        if role not in DEFAULT_PUBLIC_KEYS:
+            raise ValueError(
+                f"Unknown signer role '{role}'. Expected one of {list(DEFAULT_PUBLIC_KEYS)}."
+            )
+
+        mpath = Path(manifest_path)
+        manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        digest_hex = manifest["manifest"]["master"][0]
+        armored_sig = self.sign_digest_with_ssh_key(digest_hex, private_key_path)
+
+        now_ts = int(time.time())
+        manifest.setdefault("privateSigned", {})[role] = {
+            "signed_at": now_ts,
+            "digest": digest_hex,
+            "ssh_signature": armored_sig,
+        }
+
+        pub_keys = manifest.get(
+            "publicKeys", {k: list(v) for k, v in DEFAULT_PUBLIC_KEYS.items()}
+        )
+        achieved_mask = int(
+            bitlifeGovernSigning.SIGN_MAGIC_STRING
+            | bitlifeGovernSigning.SIGN_SHA256_HASH
+            | bitlifeGovernSigning.SIGN_WITH_VERIFIED
+            | bitlifeGovernSigning.SIGN_TIME
+        )
+        role_bit = {
+            "PVT_PLATFORM": int(bitlifeGovernSigning.SIGN_PVT_PLATFORM),
+            "PVT_DEVELOPER": int(bitlifeGovernSigning.SIGN_PVT_DEVELOPER),
+            "PVT_PERSONAL": int(bitlifeGovernSigning.SIGN_PVT_PERSONAL),
+        }
+        verified_roles: List[str] = []
+        for r_name, r_bit in role_bit.items():
+            entry = manifest["privateSigned"].get(r_name, {})
+            if self.verify_digest_with_ssh_key(
+                digest_hex, entry.get("ssh_signature", ""), r_name, pub_keys
+            ):
+                achieved_mask |= r_bit
+                verified_roles.append(r_name)
+
+        if len(verified_roles) == 3:
+            achieved_mask |= int(bitlifeGovernSigning.SIGN_CHAIN)
+
+        manifest["master"]["source:core:signed"] = [
+            achieved_mask,
+            now_ts,
+            ",".join(verified_roles),
+        ]
+        manifest["manifest"]["master"] = [
+            digest_hex,
+            ",".join(verified_roles),
+            now_ts,
+        ]
+        mpath.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        return manifest
     def verify_manifest(
         self,
         manifest_path: Optional[Path] = None,
@@ -552,76 +622,119 @@ class GovernanceValidator:
             if manifest_path
             else (self.repo_root / "master" / "btlc_manifest.json")
         )
+        req_ring, req_roles = ZONE_REQUIRED_SIGNERS.get(
+            zone.lower(),
+            (
+                int(bitlifeGovernRing.RING_MASTER),
+                ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"],
+            ),
+        )
+
         if not mpath.exists():
             return GovernanceAuditResult(
                 valid=False,
                 state_mask=int(bitlifeGovernStates.STATE_NOK_FAILURE),
                 exit_code=visualmixErrorHandler.ERR_MISSING_MANIFEST,
-                ring_required=ZONE_RING_REQUIREMENTS.get(zone, 246),
+                ring_required=req_ring,
                 ring_supplied=0,
                 zone=zone,
+                missing_signers=req_roles,
                 messages=[f"Manifest not found at {mpath}"],
             )
 
-        with open(mpath, "r", encoding="utf-8") as f:
-            manifest = json.load(f)
+        manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        recorded_hashes: Dict[str, str] = manifest.get("file_hashes", {})
 
-        signed_entry = manifest.get("master", {}).get("source:core:signed", [0, 0, ""])
-        effective_ring = (
-            supplied_ring_mask
-            if supplied_ring_mask is not None
-            else int(signed_entry[0])
+        # 1. Scan live disk to catch modified, missing, AND newly added unsigned files
+        _, _, _, live_hashes = self._scan_master_files()
+        mismatched = sorted(
+            p
+            for p, exp in recorded_hashes.items()
+            if p in live_hashes and live_hashes[p] != exp
         )
-        ring_ok, req_ring = self.verify_ring_clearance(zone, effective_ring)
+        missing = sorted(p for p in recorded_hashes if p not in live_hashes)
+        untracked = sorted(p for p in live_hashes if p not in recorded_hashes)
 
-        mismatched: List[str] = []
-        missing: List[str] = []
-        for rel_path, expected_sha in manifest.get("file_hashes", {}).items():
-            fpath = self.repo_root / rel_path
-            if not fpath.exists():
-                missing.append(rel_path)
-            else:
-                actual_sha = sha256_file(fpath)
-                if actual_sha != expected_sha:
-                    mismatched.append(rel_path)
+        if mismatched or missing or untracked:
+            return GovernanceAuditResult(
+                valid=False,
+                state_mask=int(bitlifeGovernStates.STATE_NOK_FAILURE),
+                exit_code=visualmixErrorHandler.ERR_KEY_DRIFTING,
+                ring_required=req_ring,
+                ring_supplied=0,
+                zone=zone,
+                mismatched_files=mismatched,
+                missing_files=missing,
+                untracked_files=untracked,
+                messages=[
+                    f"File integrity violation: {len(mismatched)} modified, "
+                    f"{len(missing)} missing, {len(untracked)} untracked unsigned files."
+                ],
+            )
 
-        sig_ok = True
-        manifest_tuple = manifest.get("manifest", {}).get("master", ["", "", 0])
-        if signer_secret and len(manifest_tuple) >= 2:
-            expected_sig = self.sign_section_digest(manifest_tuple[0], signer_secret)
-            sig_ok = expected_sig == manifest_tuple[1]
+        # 2. Verify root digest matches live file hashes
+        overall_digest = sha256_canonical_json(live_hashes)
+        manifest_digest = manifest.get("manifest", {}).get("master", [""])[0]
+        if overall_digest != manifest_digest:
+            return GovernanceAuditResult(
+                valid=False,
+                state_mask=int(bitlifeGovernStates.STATE_NOK_FAILURE),
+                exit_code=visualmixErrorHandler.ERR_KEY_DRIFTING,
+                ring_required=req_ring,
+                ring_supplied=0,
+                zone=zone,
+                messages=["Manifest root digest does not match live file hashes."],
+            )
 
-        if not ring_ok:
+        # 3. Verify cryptographic Ed25519 signatures against authorized publicKeys
+        pub_keys = manifest.get(
+            "publicKeys", {k: list(v) for k, v in DEFAULT_PUBLIC_KEYS.items()}
+        )
+        priv_signed = manifest.get("privateSigned", {})
+        role_bit = {
+            "PVT_PLATFORM": int(bitlifeGovernSigning.SIGN_PVT_PLATFORM),
+            "PVT_DEVELOPER": int(bitlifeGovernSigning.SIGN_PVT_DEVELOPER),
+            "PVT_PERSONAL": int(bitlifeGovernSigning.SIGN_PVT_PERSONAL),
+        }
+
+        verified_signers: List[str] = []
+        achieved_mask = int(
+            bitlifeGovernSigning.SIGN_MAGIC_STRING
+            | bitlifeGovernSigning.SIGN_SHA256_HASH
+            | bitlifeGovernSigning.SIGN_WITH_VERIFIED
+            | bitlifeGovernSigning.SIGN_TIME
+        )
+        for role_name, bit_val in role_bit.items():
+            sig_obj = priv_signed.get(role_name, {})
+            if (
+                sig_obj.get("digest") == overall_digest
+                and self.verify_digest_with_ssh_key(
+                    overall_digest,
+                    sig_obj.get("ssh_signature", ""),
+                    role_name,
+                    pub_keys,
+                )
+            ):
+                verified_signers.append(role_name)
+                achieved_mask |= bit_val
+
+        if len(verified_signers) == 3:
+            achieved_mask |= int(bitlifeGovernSigning.SIGN_CHAIN)
+
+        missing_signers = [r for r in req_roles if r not in verified_signers]
+        if missing_signers:
             return GovernanceAuditResult(
                 valid=False,
                 state_mask=int(bitlifeGovernStates.STATE_NOK_AUTHORIZED),
                 exit_code=visualmixErrorHandler.ERR_MISSING_SIGN,
                 ring_required=req_ring,
-                ring_supplied=effective_ring,
+                ring_supplied=achieved_mask,
                 zone=zone,
-                mismatched_files=mismatched,
-                missing_files=missing,
+                verified_signers=verified_signers,
+                missing_signers=missing_signers,
                 messages=[
-                    f"Insufficient ring bitmask ({effective_ring}) for zone '{zone}' (requires {req_ring})."
-                ],
-            )
-
-        if missing or mismatched or not sig_ok:
-            return GovernanceAuditResult(
-                valid=False,
-                state_mask=int(bitlifeGovernStates.STATE_NOK_FAILURE),
-                exit_code=(
-                    visualmixErrorHandler.ERR_KEY_DRIFTING
-                    if mismatched
-                    else visualmixErrorHandler.ERR_MISSING_FILE
-                ),
-                ring_required=req_ring,
-                ring_supplied=effective_ring,
-                zone=zone,
-                mismatched_files=mismatched,
-                missing_files=missing,
-                messages=[
-                    f"Integrity drift detected: {len(mismatched)} modified, {len(missing)} missing, sig_ok={sig_ok}."
+                    f"Missing required Ed25519 signature(s) for zone '{zone}': "
+                    f"{', '.join(missing_signers)} (verified={verified_signers or 'NONE'})."
                 ],
             )
 
@@ -637,8 +750,11 @@ class GovernanceValidator:
             state_mask=ok_state,
             exit_code=0,
             ring_required=req_ring,
-            ring_supplied=effective_ring,
+            ring_supplied=achieved_mask,
             zone=zone,
-            section_hashes={"master": manifest_tuple[0]},
-            messages=["Manifest & SHA-256 integrity verified."],
+            verified_signers=verified_signers,
+            section_hashes={"master": overall_digest},
+            messages=[
+                f"Manifest & Ed25519 signatures verified ({', '.join(verified_signers)}, ring={achieved_mask})."
+            ],
         )
