@@ -1,4 +1,4 @@
-[PyPi](https://pypi.org/project/bitlifecrisis/) | [BitlifeCrisis](https://github.com/gowildchild/BitlifeCrisis) | ([Existenz](https://github.com/gowildchild/Existenz) [demo](https://existenz.xsrv.net)) | [AutoMAutist](https://github.com/gowildchild/AutoMAutist) | [AUTHOR](https://github.com/gowildchild)
+[PyPi](https://pypi.org/project/bitlifecrisis/) | [BitlifeCrisis](https://github.com/gowildchild/BitlifeCrisis) | ([Existenz](https://github.com/gowildchild/Existenz) [simulations](https://git.gowildchild.com)) | [AutoMAutist](https://github.com/gowildchild/AutoMAutist) | [AUTHOR](https://github.com/gowildchild)
 ```
 
 ▄░▄▄▄▄▄▄▄▄▄  ▄▄░▄▄▄▄ ▄▄▄░▄▄▄      ▄▄▄░▄▄▄      ▄▄░▄▄▄▄ ▄▄▄▄░▄▄▄▄▄▄▄ ▄▄░▄▄▄▄▄▄▄▄▄
