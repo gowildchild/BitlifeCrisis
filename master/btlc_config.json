@@ -1,11 +1,19 @@
 {
   "$schema": "https://json-schema.org",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master",
+    "filename": "btlc_config.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_config.json"
+  },    
   "meta": {
     "project": "BitlifeCrisis",
     "package_name": "bitlifecrisis",
     "alias": "btlc",
     "version": "0.1.20",
     "license": "PolyForm-Noncommercial-1.0.0",
+    "title": "BitlifeCrisis - CONFIG",
+    "description": "Bitlife Crisis global configuration file",
     "author": "Gunther Voet",
     "repository": "https://github.com/gowildchild/BitlifeCrisis"
   },
