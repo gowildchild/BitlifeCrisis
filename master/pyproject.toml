@@ -106,6 +106,7 @@ btlc = [
     "*.json",
     "addons/*.json",
     "templates/*.json",
+    "templates_security/*.json",    
     "dictionaries/*.json",
     "chains/*.json",
     "vectors/*.json",
