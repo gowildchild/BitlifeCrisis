@@ -821,12 +821,15 @@ def build_all(out_dir: pathlib.Path) -> None:
 </html>
 """
     (docs_dir / "index.html").write_text(docs_html, encoding="utf-8")
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 
     # 4. sitemap.xml & robots.txt for Google & Bing
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
   <url>
     <loc>{SITE_URL}/</loc>
     <lastmod>{today}</lastmod>
@@ -860,7 +863,7 @@ def build_all(out_dir: pathlib.Path) -> None:
 </urlset>
 """
     (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
-    (out_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    (out_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: /sitemap.xml\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
