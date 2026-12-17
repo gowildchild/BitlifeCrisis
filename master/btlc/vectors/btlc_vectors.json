@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org",
   "meta": {
     "project": "BitlifeCrisis",
-    "version": "0.1.19",
+    "version": "0.1.20",
     "purpose": "Deterministic cross-port hex test vectors for JS, Berry, Lua, Forth, eBPF, Subleq"
   },
   "primitives": {
@@ -45,7 +45,7 @@
     "11_bitshift_love": {
       "token_hex": "PC1.4152770101030001000040430001003da7f7ffff000000010001fffe002772ff26262208b2710b43",
       "valid_context": {
-        "existenz_bitmask_32": 2818572287
+        "existenz_bitmask_32": 2818047999
       },
       "expected_valid": true,
       "expected_polyamoric_state": "GREEN_ALL_CLEAR"
