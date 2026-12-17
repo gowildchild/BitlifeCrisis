@@ -12,7 +12,7 @@
     "alias": "btlc",
     "version": "0.1.27",
     "license": "PolyForm-Noncommercial-1.0.0",
-    "title": "BitlifeCrisis - CONFIG",
+    "title": "BitlifeCrisis - Configuration",
     "description": "Bitlife Crisis global runtime configuration file",
     "author": "Gunther Voet",
     "repository": "https://github.com/gowildchild/BitlifeCrisis"
