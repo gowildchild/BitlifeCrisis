@@ -13,7 +13,7 @@
     "purpose": "BitlifeCrisis file manifest",
     "description": "Contains all hashes for the core BitlifeCrisis files",
     "version": "0.1.20",
-    "generated_at": 1797508016
+    "generated_at": 1797509114
   },
   "master": {
     "source:root:folder": "/master",
@@ -29,7 +29,7 @@
     ],
     "source:root:hash": [
       "OK",
-      1797508016,
+      1797509114,
       "da4f6769eccc9b7fc5cd4005de7d880214a7036b4fd596a5987d2529a5d90bf3"
     ],
     "source:core:root": "/master/btlc",
@@ -71,12 +71,12 @@
     "source:core:bitmask": "0x1c22",
     "source:core:hash": [
       "OK",
-      1797508016,
-      "f28a308ceebc12acabde3167b3dab51dc39a5e0445bb690311a735cf8ecbed55"
+      1797509114,
+      "06a7bc997df79db55e18fbc7fad26afc0058011b0c37b5c06246cd074ad5b811"
     ],
     "source:core:signed": [
       255,
-      1797508016,
+      1797509114,
       "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL"
     ]
   },
@@ -102,7 +102,7 @@
     "master/btlc_polycrisis.json": "c0e965a5fc09dc2d2cb6c37a1b291feaa5fa844f6b0d09017c20db00036b6ba9",
     "master/btlc_profile.schema.json": "0ff259176df3b44cb5f904dfba7d9cf23ca8c7fa33dd5d190a631eecf7194425",
     "master/pyproject.toml": "0989872b4e15a2f2b1a3b0537442ec9e7253077adb9479d308c55e8c149a802a",
-    "master/btlc/__init__.py": "d3286b61cef4587bd6b8568aa6014c06016a9bd53796e44a1833808e5dfc4574",
+    "master/btlc/__init__.py": "ddbf04c2586fbe81451205baae295835645f1d8628846dd0af3b564e5c453b84",
     "master/btlc/chain.py": "39462c1e25bef71d7b83216b8f22d379d55854129559f447d72a2660fd5a7502",
     "master/btlc/cli.py": "f04a85f6675dc729b75948796d4a513e78fbf9318c8a973c4702784df70b58f0",
     "master/btlc/cryptographics.py": "3430fa97b0de9727ec97a30f9e76a370129165103564e5a61330c41d9bc1d6d4",
@@ -134,26 +134,26 @@
   },
   "privateSigned": {
     "PVT_PERSONAL": {
-      "signed_at": 1797508016,
-      "digest": "82de0d74fe76d1c4bba9b2cee893ade3b8ff2bdca67e1f69613895d6d34022b9",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJi29zzxgW6vsGqKfBwlOXZECHa7UQTH+Zw6e1\nNBwGPI6YgKwvN+V5QmQSut2y6ii1r6jjE57WQXEpuPmn2bbAk=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797509114,
+      "digest": "8444972e8f1d3ae58806fa3f2ff51b110ca9692b78b179cf54049605ad626a6e",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQLQAKN4OOsPJkcH8+rMicamQHoG6W2E3PtzpBZ\nE08fupnRIrfU1b5kb3IbSoqxUlKADaAtmT8sgpl57o0Wkecgs=\n-----END SSH SIGNATURE-----"
     },
     "PVT_DEVELOPER": {
-      "signed_at": 1797508016,
-      "digest": "82de0d74fe76d1c4bba9b2cee893ade3b8ff2bdca67e1f69613895d6d34022b9",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQHnQwCgiZCxutcj7PZSD0ZwStlzwqbDHT+jyxj\nofIE9HyAmZ3IkEy9+/k+9wpf7UMgG7Qbdtv/CDyN6w3ZEIPgY=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797509114,
+      "digest": "8444972e8f1d3ae58806fa3f2ff51b110ca9692b78b179cf54049605ad626a6e",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQOR9IVm/dMm11XKllIgsz6QfJpkV1zCmhikWAB\ntuF9L3VAF8ZSMQRCYwLLgEKx5SIEljTjQlRwuRYdHoU8smSgE=\n-----END SSH SIGNATURE-----"
     },
     "PVT_PLATFORM": {
-      "signed_at": 1797508016,
-      "digest": "82de0d74fe76d1c4bba9b2cee893ade3b8ff2bdca67e1f69613895d6d34022b9",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgni1+EiVdRcIq8UT8c7CRUVMQiN\naScdrJ5+mOpNUDBKwAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPXG/SWqQ4xkbVT0/UxQcqf+JAzzQvn52GwHzV\nFnQBwpSigqYw2o9NCUg9vdFHzcrzsyjw2pfy9Szlb0meP22gc=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797509114,
+      "digest": "8444972e8f1d3ae58806fa3f2ff51b110ca9692b78b179cf54049605ad626a6e",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgni1+EiVdRcIq8UT8c7CRUVMQiN\naScdrJ5+mOpNUDBKwAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQFLTFQYBv+9DOJSqhpWNCEPTnnaYPVqF4OOFIA\nHID8z3rHhtV5oSFIQoA0Ej/XPN6YGv4EfzYhlrzogNaA1UmQw=\n-----END SSH SIGNATURE-----"
     }
   },
   "manifest": {
     "master": [
-      "82de0d74fe76d1c4bba9b2cee893ade3b8ff2bdca67e1f69613895d6d34022b9",
+      "8444972e8f1d3ae58806fa3f2ff51b110ca9692b78b179cf54049605ad626a6e",
       "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL",
-      1797508016
+      1797509114
     ]
   }
 }
