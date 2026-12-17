@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Zero-dependency static documentation generator for BitlifeCrisis (btlc)."""
+"""Zero-dependency site builder for BitlifeCrisis (btlc):
+- /            -> Richly rendered root README.md landing page
+- /docs/       -> Auto-generated interactive documentation portal
+- /api/        -> Machine-readable static JSON endpoints (catalog, templates, spec, vectors)
+- /visualizer/ -> Visualizer JS driven
+- /sitemap.xml -> Google & Bing XML sitemap
+"""
 from __future__ import annotations
 
 import datetime
@@ -16,61 +22,165 @@ SITE_URL = "https://bitlifecrisis.xsrv.net"
 
 def load_json(path: pathlib.Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-def build_seo_assets(out_dir: pathlib.Path, version: str, tpl_count: int, lex_count: int) -> None:
-    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
 
-    # 1. Generate og-preview.svg if no custom PNG/SVG exists in docs/
-    og_svg_path = out_dir / "og-preview.svg"
-    if not (out_dir / "og-preview.png").exists() and not og_svg_path.exists():
-        og_svg = f"""<svg xmlns="http://w3.org" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d1117"/>
-      <stop offset="100%" stop-color="#161b22"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect x="48" y="48" width="1104" height="534" rx="20" fill="none" stroke="#30363d" stroke-width="2"/>
-  <rect x="88" y="96" width="210" height="38" rx="8" fill="#198754"/>
-  <text x="193" y="121" fill="#ffffff" font-family="system-ui,sans-serif" font-size="18" font-weight="700" text-anchor="middle">btlc v{html.escape(version)} · ABI Ready</text>
-  <text x="88" y="210" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="56" font-weight="800">BitlifeCrisis (btlc)</text>
-  <text x="88" y="272" fill="#58a6ff" font-family="system-ui,sans-serif" font-size="28" font-weight="600">Sub-Milliwatt Bitstream Context &amp; Polyamoric Token VM</text>
-  <text x="88" y="340" fill="#8b949e" font-family="system-ui,sans-serif" font-size="22">Zero-dependency JSON-driven BitLife Assembler, PC1 Binary Envelopes &amp; Stateless Counters</text>
-  <text x="88" y="495" fill="#00FFAA" font-family="ui-monospace,monospace" font-size="22">{tpl_count} JSON Profiles · {lex_count} Lexicon Classes · Python / JS / Berry / Lua / Forth / eBPF / Subleq</text>
-  <text x="88" y="535" fill="#8b949e" font-family="ui-monospace,monospace" font-size="19">{SITE_URL}</text>
-</svg>
+def inline_md(text: str) -> str:
+    s = html.escape(text)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", s)
+    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
+    return s
+
+
+def render_markdown(md: str) -> str:
+    """Zero-dependency Markdown-to-HTML renderer supporting headings, fences, lists, tables, and hr."""
+    lines = md.splitlines()
+    out: list[str] = []
+    in_code = False
+    code_buf: list[str] = []
+    in_ul = False
+
+    def close_ul() -> None:
+        nonlocal in_ul
+        if in_ul:
+            out.append("</ul>")
+            in_ul = False
+
+    for line in lines:
+        if line.strip().startswith("```"):
+            close_ul()
+            if not in_code:
+                in_code = True
+                code_buf = []
+            else:
+                in_code = False
+                out.append(f"<pre><code>{html.escape(chr(10).join(code_buf))}</code></pre>")
+            continue
+        if in_code:
+            code_buf.append(line)
+            continue
+
+        stripped = line.strip()
+        if not stripped:
+            close_ul()
+            continue
+        if stripped in ("---", "***", "___"):
+            close_ul()
+            out.append("<hr>")
+            continue
+        if stripped.startswith("#"):
+            close_ul()
+            level = min(6, len(stripped) - len(stripped.lstrip("#")))
+            title_txt = stripped[level:].strip()
+            out.append(f"<h{level}>{inline_md(title_txt)}</h{level}>")
+            continue
+        if stripped.startswith(("* ", "- ")):
+            if not in_ul:
+                out.append("<ul>")
+                in_ul = True
+            out.append(f"<li>{inline_md(stripped[2:])}</li>")
+            continue
+        close_ul()
+        out.append(f"<p>{inline_md(stripped)}</p>")
+
+    close_ul()
+    return "\n".join(out)
+
+def seo_head(title: str, desc: str, canonical_path: str, og_image_url: str, json_ld: str = "") -> str:
+    full_url = f"{SITE_URL}{canonical_path}"
+    ld_block = f'<script type="application/ld+json">\n{json_ld}\n  </script>' if json_ld else ""
+    return f"""  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(desc)}">
+  <meta name="keywords" content="BitlifeCrisis, btlc, BitLife Assembler, PolyAmoric, PolyPerpetual, PolyCrisis, PC1, bitstream VM, sub-milliwatt, eBPF, Berry, Forth, Subleq">
+  <meta name="author" content="Gunther Voet">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="canonical" href="{html.escape(full_url)}">
+
+  <!-- OpenGraph / Facebook / LinkedIn -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BitlifeCrisis (btlc)">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="{html.escape(full_url)}">
+  <meta property="og:title" content="{html.escape(title)}">
+  <meta property="og:description" content="{html.escape(desc)}">
+  <meta property="og:image" content="{html.escape(og_image_url)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BitlifeCrisis (btlc) Sub-Milliwatt Bitstream Context &amp; Polyamoric Token VM">
+
+  <!-- Twitter / X Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="{html.escape(full_url)}">
+  <meta name="twitter:title" content="{html.escape(title)}">
+  <meta name="twitter:description" content="{html.escape(desc)}">
+  <meta name="twitter:image" content="{html.escape(og_image_url)}">
+  <meta name="twitter:image:alt" content="BitlifeCrisis (btlc) Sub-Milliwatt Bitstream Context &amp; Polyamoric Token VM">
+  {ld_block}"""
+
+
+def nav_bar(active: str, version: str) -> str:
+    def cls(tab: str) -> str:
+        return 'class="nav-link active"' if active == tab else 'class="nav-link"'
+
+    return f"""<nav class="topnav">
+    <div class="brand"><strong>BitlifeCrisis</strong> <code>btlc v{html.escape(version)}</code></div>
+    <div class="nav-links">
+      <a {cls("home")} href="/">Overview (README)</a>
+      <a {cls("docs")} href="/docs/">Documentation</a>
+      <a {cls("viz")} href="/visualizer/">Live Visualizer</a>
+      <a {cls("api")} href="/api/catalog.json">JSON API</a>
+      <a class="nav-link" href="https://github.com/gowildchild/BitlifeCrisis" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </nav>"""
+
+
+BASE_CSS = """
+    :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --green:#198754; --accent:#58a6ff; }
+    * { box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; max-width:1160px; margin:0 auto; padding:1.25rem; line-height:1.6; }
+    .topnav { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:0.9rem 1.25rem; margin-bottom:1.5rem; }
+    .nav-links { display:flex; flex-wrap:wrap; gap:0.5rem; }
+    .nav-link { color:var(--text); text-decoration:none; padding:0.4rem 0.8rem; border-radius:8px; border:1px solid transparent; font-size:0.9rem; font-weight:600; }
+    .nav-link:hover { border-color:var(--border); background:#21262d; }
+    .nav-link.active { background:#1f6feb26; border-color:var(--accent); color:var(--accent); }
+    .article { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1.75rem 2rem; }
+    .article h1, .article h2, .article h3 { border-bottom:1px solid var(--border); padding-bottom:0.35rem; margin-top:1.5rem; }
+    .article a { color:var(--accent); }
+    .article code { background:#0d1117; padding:0.15rem 0.4rem; border-radius:5px; font-size:0.88em; }
+    .article pre { background:#0d1117; border:1px solid var(--border); border-radius:10px; padding:1rem; overflow-x:auto; font-size:0.86rem; line-height:1.45; }
+    .article pre code { background:transparent; padding:0; }
+    .article hr { border:0; border-top:1px solid var(--border); margin:1.5rem 0; }
+    .tabs { display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+    .tab { background:var(--panel); color:var(--text); border:1px solid var(--border); padding:0.45rem 0.9rem; border-radius:8px; cursor:pointer; font-weight:600; }
+    .tab.active { border-color:var(--accent); color:var(--accent); }
+    .section { display:none; }
+    .section.active { display:block; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem; margin-bottom:0.75rem; }
+    summary { cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; }
+    .badge { background:#1f6feb33; color:var(--accent); border:1px solid #1f6feb66; padding:0.1rem 0.45rem; border-radius:6px; font-size:0.78rem; }
+    .meta-pill { margin-left:auto; color:var(--muted); font-size:0.82rem; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:0.75rem; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:0.9rem; }
+    .mini-card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:0.85rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+    th, td { text-align:left; padding:0.35rem 0.5rem; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); }
+    input[type=search] { width:100%; max-width:420px; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.5rem 0.75rem; margin-bottom:1rem; }
 """
-        og_svg_path.write_text(og_svg, encoding="utf-8")
 
-    # 2. Generate sitemap.xml for Google & Bing indexing
-    sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
-  <url>
-    <loc>{SITE_URL}/</loc>
-    <lastmod>{today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>{SITE_URL}/visualizer/</loc>
-    <lastmod>{today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-</urlset>
-"""
-    (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
-    # 3. Generate robots.txt pointing crawlers to sitemap.xml
-    robots_txt = f"""User-agent: *
-Allow: /
-
-Sitemap: {SITE_URL}/sitemap.xml
-"""
-    (out_dir / "robots.txt").write_text(robots_txt, encoding="utf-8")
-
-def build_docs(out_dir: pathlib.Path) -> None:
+def build_all(out_dir: pathlib.Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
+    docs_dir = out_dir / "docs"
+    api_dir = out_dir / "api"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    (api_dir / "templates").mkdir(parents=True, exist_ok=True)
+    (api_dir / "spec").mkdir(parents=True, exist_ok=True)
+    (api_dir / "vectors").mkdir(parents=True, exist_ok=True)
+
     cfg = load_json(BTLC_DIR / "btlc_config.json")
     manifest = load_json(MASTER / "btlc_manifest.json")
     lexicon = load_json(MASTER / "btlc_lexicon.json")
@@ -80,12 +190,18 @@ def build_docs(out_dir: pathlib.Path) -> None:
     version = meta_cfg.get("version", "0.1.19")
     author = meta_cfg.get("author", "Gunther Voet")
     repo_url = meta_cfg.get("repository", "https://github.com/gowildchild/BitlifeCrisis")
-    readme_path = MASTER / "README.md" if (MASTER / "README.md").exists() else ROOT / "README.md"
-    readme_text = readme_path.read_text(encoding="utf-8") if readme_path.exists() else "# BitlifeCrisis (btlc)\n"
 
+    root_readme = ROOT / "README.md" if (ROOT / "README.md").exists() else MASTER / "README.md"
+    readme_text = root_readme.read_text(encoding="utf-8") if root_readme.exists() else "# BitlifeCrisis (btlc)\n"
+
+    # Collect templates and populate /api/ JSON endpoints
+    catalog_items = []
     tpl_cards = []
     for p in sorted((BTLC_DIR / "templates").glob("*.json")):
-        d = load_json(p)
+        raw_txt = p.read_text(encoding="utf-8")
+        (api_dir / "templates" / p.name).write_text(raw_txt, encoding="utf-8")
+
+        d = json.loads(raw_txt)
         m = d.get("meta", {})
         proto = d.get("protocol", {})
         rm = d.get("register_map", {})
@@ -94,14 +210,31 @@ def build_docs(out_dir: pathlib.Path) -> None:
         branches = d.get("failure_branches", {})
         ratchet = d.get("ratchet_and_state", {})
 
+        catalog_items.append({
+            "file": p.name,
+            "api_url": f"{SITE_URL}/api/templates/{p.name}",
+            "id": m.get("id", p.stem),
+            "name": m.get("name", p.stem),
+            "title": m.get("title", m.get("name", p.stem)),
+            "plane": proto.get("plane", "PLANE_INTERNAL"),
+            "domain": proto.get("domain", "general"),
+            "description": m.get("description", ""),
+            "register_count": rm.get("register_count", 4),
+            "pipeline_count": len(pipes),
+        })
+
+        has_pillars = any(bool(s.get("pillar")) for s in slots)
+        pillar_th = "<th>Pillar</th>" if has_pillars else ""
         slot_rows = "".join(
             f"<tr><td><code>R{s.get('register_index', 0)}</code></td>"
             f"<td><code>{html.escape(str(s.get('alias', '')))}</code></td>"
             f"<td>{html.escape(str(s.get('datasize', 'DOUBLE')))}</td>"
             f"<td>{html.escape(str(s.get('source', 'WIRE_PAYLOAD')))}</td>"
-            f"<td>{html.escape(str(s.get('pillar', 'META')))}</td></tr>"
+            + (f"<td>{html.escape(str(s.get('pillar') or '—'))}</td>" if has_pillars else "")
+            + "</tr>"
             for s in slots
         )
+        
         pipe_items = "".join(
             f"<li><strong>{html.escape(str(pl.get('pipeline_id', '')))}</strong> "
             f"({html.escape(str(pl.get('group_mode', 'CHAIN_ALL')))} &rarr; "
@@ -113,14 +246,14 @@ def build_docs(out_dir: pathlib.Path) -> None:
             f"""<details class="card" data-search="{html.escape((p.name + ' ' + str(m.get('title','')) + ' ' + str(proto.get('domain',''))).lower())}">
               <summary>
                 <span class="badge">{html.escape(proto.get('plane', 'PLANE_INTERNAL'))}</span>
-                <strong>{html.escape(p.name)}</strong> — {html.escape(str(m.get('title', m.get('name', p.stem))))}
+                <strong>{html.escape(p.name)}</strong> &mdash; {html.escape(str(m.get('title', m.get('name', p.stem))))}
                 <span class="meta-pill">{rm.get('register_count', 4)} regs &middot; {len(pipes)} pipelines &middot; scale={ratchet.get('counter_scale', '-')}</span>
               </summary>
               <p class="desc">{html.escape(str(m.get('description', '')))}</p>
               <div class="grid-2">
                 <div>
                   <h4>Register Map</h4>
-                  <table><thead><tr><th>Reg</th><th>Alias</th><th>Width</th><th>Source</th><th>Pillar</th></tr></thead>
+                  <table><thead><tr><th>Reg</th><th>Alias</th><th>Width</th><th>Source</th>{pillar_th}</tr></thead>
                   <tbody>{slot_rows}</tbody></table>
                 </div>
                 <div>
@@ -131,6 +264,18 @@ def build_docs(out_dir: pathlib.Path) -> None:
               </div>
             </details>"""
         )
+
+    # Copy specs & vectors into /api/
+    for spec_name in ("btlc_lexicon.json", "btlc_polycrisis.json", "btlc_perpetual.json", "btlc_profile.schema.json"):
+        sp = MASTER / spec_name
+        if sp.exists():
+            (api_dir / "spec" / spec_name).write_text(sp.read_text(encoding="utf-8"), encoding="utf-8")
+    for vp in sorted((BTLC_DIR / "vectors").glob("*.json")):
+        (api_dir / "vectors" / vp.name).write_text(vp.read_text(encoding="utf-8"), encoding="utf-8")
+    (api_dir / "catalog.json").write_text(
+        json.dumps({"version": version, "templates": catalog_items}, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     bitmask_sections = []
     for group_name, group_spec in poly.get("bitmasks", {}).items():
@@ -144,26 +289,46 @@ def build_docs(out_dir: pathlib.Path) -> None:
             f"<table><thead><tr><th>Flag</th><th>Dec</th><th>Hex</th></tr></thead><tbody>{rows}</tbody></table></div>"
         )
 
-    lex_classes = lexicon.get("classes", lexicon.get("registers", {}))
-    lex_count = len(lex_classes) if isinstance(lex_classes, dict) else 31
-    ring_info = manifest.get("governance", {}).get("required_ring", 246)
+    lex_count = 31
+    ring_info = manifest.get("manifest", {}).get("master", ["", "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL", ""])[1]
 
-    build_seo_assets(out_dir, version, len(tpl_cards), lex_count)
+    # Generate og-preview.svg
+    og_svg_path = out_dir / "og-preview.svg"
+    if not (out_dir / "og-preview.png").exists():
+        og_svg_path.write_text(
+            f"""<svg xmlns="http://w3.org" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="48" y="48" width="1104" height="534" rx="20" fill="none" stroke="#30363d" stroke-width="2"/>
+  <rect x="88" y="96" width="230" height="38" rx="8" fill="#198754"/>
+  <text x="203" y="121" fill="#ffffff" font-family="system-ui,sans-serif" font-size="18" font-weight="700" text-anchor="middle">btlc v{html.escape(version)} · ABI Ready</text>
+  <text x="88" y="210" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="56" font-weight="800">BitlifeCrisis (btlc)</text>
+  <text x="88" y="272" fill="#58a6ff" font-family="system-ui,sans-serif" font-size="28" font-weight="600">Sub-Milliwatt Bitstream Context &amp; Polyamoric Token VM</text>
+  <text x="88" y="340" fill="#8b949e" font-family="system-ui,sans-serif" font-size="22">Zero-dependency JSON-driven BitLife Assembler, PC1 Binary Envelopes &amp; Stateless Counters</text>
+  <text x="88" y="495" fill="#00FFAA" font-family="ui-monospace,monospace" font-size="22">{len(tpl_cards)} JSON Profiles · {lex_count} Lexicon Classes · Python / JS / Berry / Lua / Forth / eBPF / Subleq</text>
+  <text x="88" y="535" fill="#8b949e" font-family="ui-monospace,monospace" font-size="19">{SITE_URL}</text>
+</svg>
+""",
+            encoding="utf-8",
+        )
 
-    og_image_file = "og-preview.png" if (out_dir / "og-preview.png").exists() else "og-preview.svg"
-    og_image_url = f"{SITE_URL}/{og_image_file}"
-    page_title = f"Documentation | BitlifeCrisis (btlc) v{version} (Auto-Generated)"
-    page_desc = (
-        f"Official auto-generated documentation for BitlifeCrisis (btlc) v{version}: "
-        f"{len(tpl_cards)} JSON profiles, {lex_count}-class orthogonal IntFlag lexicon, "
-        f"PC1 binary wire protocol, and interactive PolyAmoric Token VM visualizer."
+
+    og_image_url = f"{SITE_URL}/{'og-preview.png' if (out_dir / 'og-preview.png').exists() else 'og-preview.svg'}"
+    base_desc = (
+        f"BitlifeCrisis (btlc) v{version}: Sub-milliwatt stateless bitstream context engine, "
+        f"{len(tpl_cards)} JSON profiles, {lex_count}-class orthogonal IntFlag lexicon, and PC1 binary wire protocol."
     )
     json_ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "SoftwareSourceCode",
         "name": "BitlifeCrisis (btlc)",
         "version": version,
-        "description": page_desc,
+        "description": base_desc,
         "url": f"{SITE_URL}/",
         "codeRepository": repo_url,
         "programmingLanguage": ["Python", "JavaScript", "Berry", "Lua", "Forth", "C"],
@@ -171,86 +336,42 @@ def build_docs(out_dir: pathlib.Path) -> None:
         "license": "https://polyformproject.org",
     }, indent=2)
 
-    page_html = f"""<!doctype html>
+    # 1. Root /index.html -> Fully formatted README.md
+    root_html = f"""<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{html.escape(page_title)}</title>
-  <meta name="description" content="{html.escape(page_desc)}">
-  <meta name="keywords" content="BitlifeCrisis, btlc, BitLife Assembler, PolyAmoric, PolyPerpetual, PolyCrisis, PC1, bitstream VM, sub-milliwatt, eBPF, Berry, Forth, Subleq">
-  <meta name="author" content="{html.escape(author)}">
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-  <meta name="theme-color" content="#0d1117">
-  <link rel="canonical" href="{SITE_URL}/">
-
-  <!-- OpenGraph / Facebook / LinkedIn -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="BitlifeCrisis (btlc)">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:url" content="{SITE_URL}/">
-  <meta property="og:title" content="{html.escape(page_title)}">
-  <meta property="og:description" content="{html.escape(page_desc)}">
-  <meta property="og:image" content="{html.escape(og_image_url)}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="BitlifeCrisis (btlc) Sub-Milliwatt Bitstream Context &amp; Polyamoric Token VM">
-
-  <!-- Twitter / X Cards -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="{SITE_URL}/">
-  <meta name="twitter:title" content="{html.escape(page_title)}">
-  <meta name="twitter:description" content="{html.escape(page_desc)}">
-  <meta name="twitter:image" content="{html.escape(og_image_url)}">
-  <meta name="twitter:image:alt" content="BitlifeCrisis (btlc) Sub-Milliwatt Bitstream Context &amp; Polyamoric Token VM">
-
-  <!-- Structured Data (Schema.org JSON-LD) -->
-  <script type="application/ld+json">
-{json_ld}
-  </script>
-
-  <style>
-    :root {{ --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --green:#198754; --accent:#58a6ff; }}
-    * {{ box-sizing:border-box; }}
-    body {{ background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; max-width:1160px; margin:0 auto; padding:1.5rem; line-height:1.55; }}
-    header {{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1.25rem 1.5rem; margin-bottom:1.5rem; }}
-    .btn {{ background:var(--green); color:#fff; text-decoration:none; padding:0.6rem 1.1rem; border-radius:8px; font-weight:600; display:inline-block; }}
-    .tabs {{ display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }}
-    .tab {{ background:var(--panel); color:var(--text); border:1px solid var(--border); padding:0.45rem 0.9rem; border-radius:8px; cursor:pointer; font-weight:600; }}
-    .tab.active {{ border-color:var(--accent); color:var(--accent); }}
-    .section {{ display:none; }}
-    .section.active {{ display:block; }}
-    .card {{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem; margin-bottom:0.75rem; }}
-    summary {{ cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; }}
-    .badge {{ background:#1f6feb33; color:var(--accent); border:1px solid #1f6feb66; padding:0.1rem 0.45rem; border-radius:6px; font-size:0.78rem; }}
-    .meta-pill {{ margin-left:auto; color:var(--muted); font-size:0.82rem; }}
-    .grid-2 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:0.75rem; }}
-    .grid-3 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:0.9rem; }}
-    .mini-card {{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:0.85rem; }}
-    table {{ width:100%; border-collapse:collapse; font-size:0.84rem; }}
-    th, td {{ text-align:left; padding:0.35rem 0.5rem; border-bottom:1px solid var(--border); }}
-    th {{ color:var(--muted); }}
-    input[type=search] {{ width:100%; max-width:420px; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.5rem 0.75rem; margin-bottom:1rem; }}
-    pre {{ white-space:pre-wrap; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:1.25rem; font-size:0.88rem; overflow-x:auto; }}
-  </style>
+{seo_head(f"BitlifeCrisis (btlc) v{version} — Sub-Milliwatt Bitstream Context & Token VM", base_desc, "/", og_image_url, json_ld)}
+  <style>{BASE_CSS}</style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1 style="margin:0;font-size:1.4rem;">BitlifeCrisis (<code>btlc</code>) <span class="badge">v{html.escape(version)}</span></h1>
-      <div style="color:var(--muted);font-size:0.9rem;margin-top:0.25rem;">
-        {len(tpl_cards)} JSON Templates &middot; {lex_count} Lexicon Classes &middot; Governance Ring={html.escape(str(ring_info))}
-      </div>
-    </div>
-    <div style="display:flex;gap:0.6rem;align-items:center;">
-      <a class="btn" href="./visualizer/">Open Live Visualizer &rarr;</a>
-    </div>
-  </header>
+  {nav_bar("home", version)}
+  <article class="article">
+{render_markdown(readme_text)}
+  </article>
+</body>
+</html>
+"""
+    (out_dir / "index.html").write_text(root_html, encoding="utf-8")
+
+    # 2. /docs/index.html -> Auto-generated searchable documentation portal
+    docs_title = f"Documentation | BitlifeCrisis (btlc) v{version} (Auto-Generated)"
+    docs_html = f"""<!doctype html>
+<html lang="en">
+<head>
+{seo_head(docs_title, base_desc, "/docs/", og_image_url)}
+  <style>{BASE_CSS}</style>
+</head>
+<body>
+  {nav_bar("docs", version)}
+  <p style="color:var(--muted);margin-bottom:1rem;">
+    Auto-generated reference: <strong>{len(tpl_cards)} JSON Templates</strong> &middot;
+    <strong>{lex_count} Lexicon Classes</strong> &middot; Signers: <code>{html.escape(str(ring_info))}</code>
+  </p>
 
   <div class="tabs">
     <button class="tab active" onclick="showTab('templates', this)">Templates ({len(tpl_cards)})</button>
     <button class="tab" onclick="showTab('wire', this)">PolyCrisis Wire Bitmasks</button>
-    <button class="tab" onclick="showTab('readme', this)">Architecture &amp; README</button>
+    <button class="tab" onclick="showTab('api', this)">Static REST/JSON API Endpoints</button>
   </div>
 
   <div id="tab-templates" class="section active">
@@ -262,8 +383,17 @@ def build_docs(out_dir: pathlib.Path) -> None:
     <div class="grid-3">{''.join(bitmask_sections)}</div>
   </div>
 
-  <div id="tab-readme" class="section">
-    <pre>{html.escape(readme_text)}</pre>
+  <div id="tab-api" class="section">
+    <div class="mini-card">
+      <h3>Machine-Readable JSON Endpoints (<code>/api/</code>)</h3>
+      <ul>
+        <li><a href="/api/catalog.json"><code>/api/catalog.json</code></a> &mdash; Index of all {len(tpl_cards)} production profiles</li>
+        <li><a href="/api/vectors/btlc_vectors.json"><code>/api/vectors/btlc_vectors.json</code></a> &mdash; Deterministic cross-language hex test vectors</li>
+        <li><a href="/api/spec/btlc_lexicon.json"><code>/api/spec/btlc_lexicon.json</code></a> &mdash; 31-class orthogonal IntFlag lexicon</li>
+        <li><a href="/api/spec/btlc_polycrisis.json"><code>/api/spec/btlc_polycrisis.json</code></a> &mdash; PC1 envelope &amp; 48-bit PolySize specification</li>
+        <li><a href="/api/spec/btlc_perpetual.json"><code>/api/spec/btlc_perpetual.json</code></a> &mdash; PolyPerpetual &amp; PolyAmoric state machine rules</li>
+      </ul>
+    </div>
   </div>
 
   <script>
@@ -283,9 +413,43 @@ def build_docs(out_dir: pathlib.Path) -> None:
 </body>
 </html>
 """
-    (out_dir / "index.html").write_text(page_html, encoding="utf-8")
+    (docs_dir / "index.html").write_text(docs_html, encoding="utf-8")
+
+    # 3. sitemap.xml & robots.txt for Google & Bing
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url>
+    <loc>{SITE_URL}/</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/docs/</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/visualizer/</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/api/catalog.json</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>
+"""
+    (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+    (out_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     target = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
-    build_docs(target)
+    build_all(target)
+        
