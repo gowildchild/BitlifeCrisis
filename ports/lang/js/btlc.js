@@ -640,11 +640,18 @@ export class BitlifeVM {
     }
 
     // 2. Bitwise Shifts & containment masks (fixes 11_bitshift_love Shifts.AND + Operators.IN)
-    if (shiftOp === "AND" || op === "INCLUDES") {
-      const masked = u32(left) & u32(right);
+    if (shiftOp === "AND") {
+      const masked = (u32(left) & u32(right)) >>> 0;
+      if (!op && !cmpOp && !evalOp) {
+        this.bank.writeAlias(tAlias, masked);
+        return true;
+      }
       if (evalOp === "ZERO") return masked === 0;
       if (evalOp === "NON") return masked !== 0;
       return masked === u32(right);
+    }
+    if (op === "INCLUDES") {
+      return ((u32(left) & u32(right)) >>> 0) === u32(right);
     }
     if (shiftOp === "XOR") {
       const xored = (u32(left) ^ u32(right)) >>> 0;
