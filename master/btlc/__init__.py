@@ -18,7 +18,7 @@ Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
   - btlc.inspect(token, profile=..., master_secret=...)
   - btlc.summary(profile, master_secret=...)
   - btlc.trace(token, profile, live_context=..., master_secret=...)
-  - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...) 
+  - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...)
   - btlc.execute_chain(chain_def, tokens_by_role, live_context=..., master_secret=...)
   - btlc.generate_manifest(repo_root=..., signer_secret=..., ring_mask=...)
   - btlc.verify_manifest(manifest_path=..., repo_root=..., zone=..., supplied_ring_mask=..., signer_secret=...)
@@ -69,9 +69,9 @@ __all__ = [
     "trace",
     "debug",
     "execute_chain",
-    "load_chain",  
+    "load_chain",
     "generate_manifest",
-    "verify_manifest", 
+    "verify_manifest",
     "load_profile",
     "render_terminal_qr",
     "render_svg_qr",
@@ -79,7 +79,7 @@ __all__ = [
     "measure_execution",
     "ProfileStateStore",
     "ProfileBenchmark",
-    "ChainExecutionResult",  
+    "ChainExecutionResult",
     "RegisterBank",
     "SlotSpec",
     "PolyCrisisEnvelope",
@@ -92,7 +92,7 @@ __all__ = [
     "PolyAmoric",
     "PolyAmoricVerdict",
     "GovernanceValidator",
-    "GovernanceAuditResult", 
+    "GovernanceAuditResult",
 ]
 
 def load_profile(profile_or_name: Union[str, Path, Dict[str, Any]]) -> Dict[str, Any]:
