@@ -12,7 +12,7 @@
     "$id": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
     "name": "Profile Schema",
     "title": "BitlifeCrisis - Profile Schema",
-    "version": "0.1.0",
+    "version": "0.1.20",
     "description": "Binds arbitrary register counts, aliases, instructions and pipelines",    
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
