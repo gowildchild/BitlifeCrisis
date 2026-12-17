@@ -167,7 +167,7 @@ def nav_bar(active: str, version: str) -> str:
       <a {cls("home")} href="/">Overview (README)</a>
       <a {cls("docs")} href="/docs/">Documentation</a>
       <a {cls("viz")} href="/visualizer/">Live Visualizer</a>
-      <a {cls("api")} href="/api/catalog.json">JSON API</a>
+      <a {cls("api")} href="/api/">JSON API</a>
       <a class="nav-link" href="https://github.com/gowildchild/BitlifeCrisis" target="_blank" rel="noopener">GitHub</a>
     </div>
   </nav>"""
@@ -357,7 +357,46 @@ def build_all(out_dir: pathlib.Path) -> None:
 """
     (out_dir / "index.html").write_text(root_html, encoding="utf-8")
 
-    # 2. /docs/index.html -> Auto-generated searchable documentation portal
+    api_html = f"""<!doctype html>
+<html lang="en">
+<head>
+{seo_head(f"Static JSON API | BitlifeCrisis (btlc) v{version}", base_desc, "/api/", og_image_url)}
+  <link rel="stylesheet" href="/btlc.css">
+</head>
+<body>
+  {nav_bar("api", version)}
+  <article class="article">
+    <h1>Static REST/JSON API (<code>btlc v{html.escape(version)}</code>)</h1>
+    <p>Zero-runtime, CDN-cached machine-readable JSON endpoints (no query parameters required):</p>
+    <div class="mini-card">
+      <h3>Core Index &amp; Test Vectors</h3>
+      <ul>
+        <li><a href="/api/catalog.json"><code>/api/catalog.json</code></a> &mdash; Master index of all {len(tpl_cards)} production profiles</li>
+        <li><a href="/api/vectors/btlc_vectors.json"><code>/api/vectors/btlc_vectors.json</code></a> &mdash; Canonical cross-language hex test vectors</li>
+      </ul>
+    </div>
+    <div class="mini-card">
+      <h3>Protocol &amp; Lexicon Specifications</h3>
+      <ul>
+        <li><a href="/api/spec/btlc_lexicon.json"><code>/api/spec/btlc_lexicon.json</code></a> &mdash; 31-class orthogonal IntFlag lexicon</li>
+        <li><a href="/api/spec/btlc_polycrisis.json"><code>/api/spec/btlc_polycrisis.json</code></a> &mdash; PC1 envelope &amp; 48-bit PolySize specification</li>
+        <li><a href="/api/spec/btlc_perpetual.json"><code>/api/spec/btlc_perpetual.json</code></a> &mdash; PolyPerpetual &amp; PolyAmoric state machine rules</li>
+        <li><a href="/api/spec/btlc_profile.schema.json"><code>/api/spec/btlc_profile.schema.json</code></a> &mdash; Unified JSON Profile Schema</li>
+      </ul>
+    </div>
+    <div class="mini-card">
+      <h3>Individual Profile Templates (<code>/api/templates/</code>)</h3>
+      <ul>
+        {''.join(f'<li><a href="/api/templates/{html.escape(item["file"])}"><code>/api/templates/{html.escape(item["file"])}</code></a> &mdash; {html.escape(item["title"])}</li>' for item in catalog_items)}
+      </ul>
+    </div>
+  </article>
+</body>
+</html>
+"""
+    (api_dir / "index.html").write_text(api_html, encoding="utf-8")
+
+    # 3. /docs/index.html -> Auto-generated searchable documentation portal
     docs_title = f"Documentation | BitlifeCrisis (btlc) v{version} (Auto-Generated)"
     docs_html = f"""<!doctype html>
 <html lang="en">
@@ -419,7 +458,7 @@ def build_all(out_dir: pathlib.Path) -> None:
 """
     (docs_dir / "index.html").write_text(docs_html, encoding="utf-8")
 
-    # 3. sitemap.xml & robots.txt for Google & Bing
+    # 4. sitemap.xml & robots.txt for Google & Bing
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://sitemaps.org/schemas/sitemap/0.9">
