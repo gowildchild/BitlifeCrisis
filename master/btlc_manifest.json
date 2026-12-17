@@ -13,7 +13,7 @@
     "purpose": "BitlifeCrisis multi-zone file manifest",
     "description": "Contains SHA-256 file hashes, build masks, and Ed25519 signatures per zone",
     "version": "0.1.23",
-    "generated_at": 1797521336
+    "generated_at": 1797522920
   },
   "publicKeys": {
     "PVT_PERSONAL": [
@@ -31,24 +31,24 @@
   },
   "manifest": {
     "master": [
-      "ed99d3e329921fdf593cddcfed34b29b06a0315c3db8dd5d9146f746fe3688d8",
+      "7c999dcb59213d9e7045586882b9d3fb8da0694f846b5a5abab4e7c0d7d63d3e",
       "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL",
-      1797521336
+      1797522920
     ],
     "core": [
-      "a1cd710f83e0262cd5fad20ca788e40b1ffdd4d627eac7c95fe8010ff3dbb917",
+      "45f736a761ca32a92a1346d1f2bcd83bd27a0a99036d0a2490dd725945f55870",
       "PVT_DEVELOPER,PVT_PERSONAL",
-      1797521336
+      1797522920
     ],
     "ports": [
       "8eb3efce14705c679b58c26db8675d936f9c1c619c5c9ba5e6400c3d5e5c244d",
-      "PVT_DEVELOPER",
-      1797521336
+      "UNSIGNED",
+      1797522920
     ],
     "dist": [
       "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "PVT_PLATFORM",
-      1797521336
+      "UNSIGNED",
+      1797522920
     ]
   },
   "file_hashes": {
@@ -92,19 +92,19 @@
   },
   "privateSigned": {
     "PVT_PERSONAL": {
-      "signed_at": 1797521336,
-      "digest": "ed99d3e329921fdf593cddcfed34b29b06a0315c3db8dd5d9146f746fe3688d8",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPVFDsB3thrIArcp2b97Qi3+W7WYTc26fvIQp+\nHM+BS4ute+z8K4aP+uiwl4G+YUaHjMIMjHF5j43fbqHpD35Qg=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797522920,
+      "digest": "7c999dcb59213d9e7045586882b9d3fb8da0694f846b5a5abab4e7c0d7d63d3e",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMpmyXFLTX+1a6qm11dN/wHCup4XHfHz20zy8Q\nPcm7NK61qLaWZU6jTzNtjwwyQUMaiXKjotFQCP5gZLxKW59Ao=\n-----END SSH SIGNATURE-----"
     },
     "PVT_DEVELOPER": {
-      "signed_at": 1797521336,
-      "digest": "ed99d3e329921fdf593cddcfed34b29b06a0315c3db8dd5d9146f746fe3688d8",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJ4PDqVcdUJs2wZO7G0brJ65ZQA4C2IxCN7/sL\nm5qnnmPa9EpE/Uu9JgcwaUWYTrNbi17f7Uyc9Kl25eIu9aEwQ=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797522920,
+      "digest": "7c999dcb59213d9e7045586882b9d3fb8da0694f846b5a5abab4e7c0d7d63d3e",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQOt65KgRAg8n1LuqQAhvyxQNFVm4Z+deE2dNpl\nRtFaVHQsojjEOSf5QQUIELA78GchwNZrUdIEz8wUAMB4yzEA0=\n-----END SSH SIGNATURE-----"
     },
     "PVT_PLATFORM": {
-      "signed_at": 1797521336,
-      "digest": "ed99d3e329921fdf593cddcfed34b29b06a0315c3db8dd5d9146f746fe3688d8",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgni1+EiVdRcIq8UT8c7CRUVMQiN\naScdrJ5+mOpNUDBKwAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQI3sUFTxKOpsHYj2CAn8rRAb6Bv0WRx1+kZrP7\nc5I55DxC3K3vAmK8sGKMTs/mNfbq51E3xR14v0kYMwq6dJtwo=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797522920,
+      "digest": "7c999dcb59213d9e7045586882b9d3fb8da0694f846b5a5abab4e7c0d7d63d3e",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgni1+EiVdRcIq8UT8c7CRUVMQiN\naScdrJ5+mOpNUDBKwAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGdbN0ofWEQaqxds2RxcsDXQTqxSmXUi9H00HV\nqQ8g7s55HFUKs46qGakN7IfCXuB6zWJc7ykliwL4c/iNnQ6wY=\n-----END SSH SIGNATURE-----"
     }
   },
   "master": {
@@ -159,19 +159,19 @@
     "build_perm_mask": "0x1c22",
     "hash": [
       "OK",
-      1797521336,
-      "ed99d3e329921fdf593cddcfed34b29b06a0315c3db8dd5d9146f746fe3688d8"
+      1797522920,
+      "7c999dcb59213d9e7045586882b9d3fb8da0694f846b5a5abab4e7c0d7d63d3e"
     ],
     "signed": [
       255,
-      1797521336,
+      1797522920,
       "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL"
     ]
   },
   "core_file_hashes": {
     "master/btlc/__init__.py": "b5a769645852d65af252afab89a0f628e6eacbec86fd75455985e6d04b529046",
     "master/btlc/chain.py": "39462c1e25bef71d7b83216b8f22d379d55854129559f447d72a2660fd5a7502",
-    "master/btlc/cli.py": "471dbd26d560783a3fc969bcc78b0bddd4729635d3b667ddfeb2fe23da1715fe",
+    "master/btlc/cli.py": "09f7b0a971303a28c5c39bda82c2d5bd0208e04056dcf33e2c9893c996628a41",
     "master/btlc/cryptographics.py": "3430fa97b0de9727ec97a30f9e76a370129165103564e5a61330c41d9bc1d6d4",
     "master/btlc/envelope.py": "11cec2ceec055b98e60533f143e5b32119d3a4aeb4780dc024d71afc4535d761",
     "master/btlc/governance.py": "55354714b0802c0858919ad2d15c8971e1878392ab0e2565fef3482318636a20",
@@ -187,14 +187,14 @@
   },
   "corePrivateSigned": {
     "PVT_PERSONAL": {
-      "signed_at": 1797521336,
-      "digest": "a1cd710f83e0262cd5fad20ca788e40b1ffdd4d627eac7c95fe8010ff3dbb917",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJsIufxBuyo9qyv5b1o8M2GhWDts1375nb8d57\n0sy69adG+ETGUEwC9SvJiRA24zVE2IZ9+6mfz3f6YMBqVUGwM=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797522920,
+      "digest": "45f736a761ca32a92a1346d1f2bcd83bd27a0a99036d0a2490dd725945f55870",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQKQjypjvqqpjPkTq+obRpPHp9djf4KMgBrZCyH\nh1Ut6/NWhT1x/2nv84X0fIAFUn5eKWAcAUXJJ5xepSTSdvjww=\n-----END SSH SIGNATURE-----"
     },
     "PVT_DEVELOPER": {
-      "signed_at": 1797521336,
-      "digest": "a1cd710f83e0262cd5fad20ca788e40b1ffdd4d627eac7c95fe8010ff3dbb917",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGUIYT26VnGCmO8GFTof/SpHkhYr4Ku3/mxBI4\nW+alkQmKtotNYL17fsxipHQIa0AvCSMgzT4a6i28ofmSDToQE=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797522920,
+      "digest": "45f736a761ca32a92a1346d1f2bcd83bd27a0a99036d0a2490dd725945f55870",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQNvgssXS3Q+WX0Nd0uQfnQ39kzvkxNhVN7WeKU\nRpO5bXN2WIixnlmWr/w6eggNnofdi8T5Ou3gCVUCjo+HVVTQA=\n-----END SSH SIGNATURE-----"
     }
   },
   "core": {
@@ -223,12 +223,12 @@
     "build_perm_mask": "0x1c22",
     "hash": [
       "OK",
-      1797521336,
-      "a1cd710f83e0262cd5fad20ca788e40b1ffdd4d627eac7c95fe8010ff3dbb917"
+      1797522920,
+      "45f736a761ca32a92a1346d1f2bcd83bd27a0a99036d0a2490dd725945f55870"
     ],
     "signed": [
       111,
-      1797521336,
+      1797522920,
       "PVT_DEVELOPER,PVT_PERSONAL"
     ]
   },
@@ -264,13 +264,13 @@
     "build_perm_mask": "0x1c02",
     "hash": [
       "OK",
-      1797521336,
+      1797522920,
       "8eb3efce14705c679b58c26db8675d936f9c1c619c5c9ba5e6400c3d5e5c244d"
     ],
     "signed": [
-      47,
-      1797521336,
-      "PVT_DEVELOPER"
+      0,
+      1797522920,
+      "UNSIGNED"
     ]
   },
   "dist_file_hashes": {},
@@ -289,13 +289,13 @@
     "build_perm_mask": "0x1c02",
     "hash": [
       "OK",
-      1797521336,
+      1797522920,
       "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     ],
     "signed": [
-      31,
-      1797521336,
-      "PVT_PLATFORM"
+      0,
+      1797522920,
+      "UNSIGNED"
     ]
   }
 }
