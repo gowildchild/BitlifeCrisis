@@ -1,7 +1,5 @@
 ```
-Welcome to Bitlife CRISIS! 8-bits at a time, using that computer brain how it
-was meant. Fast, optimized code based on bitshifting and its own stubborn
-format to require the wildest things, while caring about the environment!
+      Welcome to Bitlife CRISIS! Environmental power through bitshifting!
 
 ▄░▄▄▄▄▄▄▄▄▄  ▄▄░▄▄▄▄ ▄▄▄░▄▄▄      ▄▄▄░▄▄▄      ▄▄░▄▄▄▄ ▄▄▄▄░▄▄▄▄▄▄▄ ▄▄░▄▄▄▄▄▄▄▄▄
 ███████ ████ ███████ ███████      ███████      ███████ ███████ ████ ███████ ████
@@ -51,7 +49,7 @@ Following the ultra-low-power design philosophy of **Existenz**, `btlc` replaces
 
 ### Key Architectural Pillars
 
-* **31-Class Orthogonal `IntFlag` Lexicon:** Flattens relational operators, bitwise shifts, arithmetic, spatio-temporal bounds, permissions, and network telemetry into exact power-of-2 bitmasks (`btlc_lexicon.py` / `btlc_lexicon.json`).
+* **31-Class Orthogonal `IntFlag` Lexicon:** Flattens relational operators, bitwise shifts, arithmetic, spatio-temporal bounds, permissions, and network telemetry into exact power-of-2 bitmasks (`btlc_lexicon.json`).
 * ** Agnostic (32-Bit) Registers (`R0`–`R15`):** Any register can be addressed as a full **32-bit `DOUBLE`**, two **16-bit `WORD`s**, four **8-bit `BYTE`s**, or eight **4-bit `NIBBLE`s** without overwriting adjacent bits.
 * **64-Bit (8-Byte) Instruction Atoms:** Fixed-width `>BBBBI` atoms align natively across Python, C99, eBPF, Lua, Forth, Berry and Subleq.
 * **Stateless Counter Equilibrium:** Paired ascending and descending counters (`counter_up + counter_down == Scale - 1`) bounded by configurable power-of-2 scales (`16` to `65536`). This can be used for the verification of incoming rogue data packets, since the stack is created to do instructions in the most optimal possible way. Does not require a database, only the knowledge of how tokens work. 
@@ -66,11 +64,13 @@ BitlifeCrisis/
 ├── README.md                       # Project documentation & licensing terms
 │
 ├── master/                         # Master Structures, references, lexicons, ....
-│   ├── btlc_spec.py
-│   ├── btlc_lexicon.py             # Complete 31-class IntFlag lexicon
 │   ├── btlc_lexicon.json           # Language-agnostic JSON files for cross-port codegen!
 │   ├── btlc_polycrisis.json        # Poly Crisis Stateless Handshake Protocol
 │   ├── btlc_perpetual.json         # Stateless data with perpetual motion!
+│   ├── btlc_security.json          # Security Routines!
+│   ├── btlc_manifest.json          # BTLC file manifest
+│   ├── btlc_config.json            # BTLC global Configuration
+│   ├── btlc_config_manifest.json   # BTLC Manifest Configuraiton
 |   |
 │   ├── btlc_profile.schema.json    # Unified JSON Profile Schema.
 |   |
@@ -124,7 +124,7 @@ BitlifeCrisis/
 │   └── build-tools/                # (Auto) Building Tools, integrity checking, error management     
 │
 ├── dist/                 # When build-tools is succesfully, files are written here to distribute
-│   ├── add-ons/          # Add-Ons to support extra functions
+│   ├── addons/           # Add-Ons to support extra functions
 │   ├── btlc/             # btlc Core Code: Lexicon, Handshake, Kinetic and Polymorphic Engines
 │   ├── structures/       # BitMask/Bitshift Structures, converted for easy import in any language
 |   ├── tests/            # Test Routines for universal code. When tests are OK, ports are created.
