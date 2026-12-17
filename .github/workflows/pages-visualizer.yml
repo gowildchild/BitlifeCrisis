@@ -4,6 +4,8 @@ on:
   push:
     branches: ["main"]
     paths:
+      - "README.md"
+      - "master/README.md"
       - "docs/**"
       - "master/btlc/templates/**"
       - "master/btlc/vectors/**"
@@ -12,6 +14,7 @@ on:
       - "master/btlc_perpetual.json"
       - "ports/lang/js/**"
       - "ports/public/**"
+      - "ports/tools/**"
       - ".github/workflows/pages-visualizer.yml"
   workflow_dispatch:
 
@@ -47,39 +50,25 @@ jobs:
           cp -r docs/* _site/ 2>/dev/null || true
           echo "bitlifecrisis.xsrv.net" > _site/CNAME
 
-      - name: Step 2b - Auto-generate documentation portal (_site/index.html)
+      - name: Step 2b - Build root README, auto-docs, static API & vectors
         run: |
           python3 ports/public/build_docs.py _site
+          python3 ports/tools/generate_vectors.py _site/api/vectors/btlc_vectors_all.json
+
+      - name: Step 3a - Verify JS ABI parity across all generated template vectors
+        run: node ports/lang/js/verify_vectors.mjs _site/api/vectors/btlc_vectors_all.json
 
       - name: Step 3b - Assemble interactive visualizer (_site/visualizer/)
         run: |
           mkdir -p _site/visualizer/js _site/visualizer/templates _site/visualizer/spec _site/visualizer/vectors
           cp -r ports/public/* _site/visualizer/ 2>/dev/null || true
+          rm -f _site/visualizer/build_docs.py
           cp -r ports/lang/js/* _site/visualizer/js/ 2>/dev/null || true
           cp master/btlc/templates/*.json _site/visualizer/templates/
           cp master/btlc/vectors/*.json _site/visualizer/vectors/ 2>/dev/null || true
+          cp _site/api/vectors/btlc_vectors_all.json _site/visualizer/vectors/
           cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json _site/visualizer/spec/
-          python3 -c '
-          import json, pathlib
-          templates = []
-          for p in sorted(pathlib.Path("_site/visualizer/templates").glob("*.json")):
-              data = json.loads(p.read_text(encoding="utf-8"))
-              meta = data.get("meta", {})
-              templates.append({
-                  "file": p.name,
-                  "id": meta.get("id", p.stem),
-                  "name": meta.get("name", p.stem),
-                  "title": meta.get("title", meta.get("name", p.stem)),
-                  "plane": data.get("protocol", {}).get("plane", "PLANE_INTERNAL"),
-                  "domain": data.get("protocol", {}).get("domain", "general"),
-                  "description": meta.get("description", ""),
-                  "register_count": data.get("register_map", {}).get("register_count", 4),
-                  "pipeline_count": len(data.get("execution_pipelines", []))
-              })
-          pathlib.Path("_site/visualizer/catalog.json").write_text(
-              json.dumps({"templates": templates}, indent=2) + "\n", encoding="utf-8"
-          )
-          '
+          cp _site/api/catalog.json _site/visualizer/catalog.json
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
