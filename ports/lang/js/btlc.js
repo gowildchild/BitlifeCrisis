@@ -299,7 +299,6 @@ export class PolyCrisisEnvelope {
   static pack(profile, wireWords, trailerValues = {}) {
     const env = profile.envelope || {};
     const zones = env.zones || {};
-    const prefix = new TextEncoder().encode(env.prefix || "PC1"); // 3 bytes
     const magic = parseInt(env.magic_hex || "4152", 16) & 0xffff;
 
     let sizeFlag = 0;
@@ -316,22 +315,27 @@ export class PolyCrisisEnvelope {
       }
     }
 
-    const headerLen = 3 + 2 + 6 + 4 + 2; // 17 bytes
+    // 16-byte header (after "PC1."): >H (2B) + 6B PolySize + >I (4B) + >H (2B) + B (1B) + B (1B)
+    const headerLen = 16;
     const bodyWordCount = wireWords.length + orderedTrailer.length;
     const totalLen = headerLen + bodyWordCount * 4 + 4; // +4 CRC32
     const buf = new Uint8Array(totalLen);
     const view = new DataView(buf.buffer);
 
-    buf.set(prefix.slice(0, 3), 0);
-    view.setUint16(3, magic, false);
-    buf[5] = sizeFlag & 0xff;
-    buf[6] = (zones.system_words || 0) & 0xff;
-    buf[7] = (zones.prep_words || 0) & 0xff;
-    buf[8] = (zones.step_count || 0) & 0xff;
-    buf[9] = (zones.provision_words || 0) & 0xff;
-    buf[10] = (zones.usage_words || 0) & 0xff;
-    view.setUint32(11, fieldMask >>> 0, false);
-    view.setUint16(15, wireWords.length & 0xffff, false);
+    view.setUint16(0, magic, false);
+    buf[2] = sizeFlag & 0xff;
+    buf[3] = (zones.system_words || 0) & 0xff;
+    buf[4] = (zones.prep_words || 0) & 0xff;
+    buf[5] = (zones.step_count || 0) & 0xff;
+    buf[6] = (zones.provision_words || 0) & 0xff;
+    buf[7] = (zones.usage_words || 0) & 0xff;
+    view.setUint32(8, fieldMask >>> 0, false);
+    view.setUint16(12, wireWords.length & 0xffff, false);
+    buf[14] = 0x00;
+
+    let modSum = 0;
+    for (let i = 0; i < 15; i++) modSum = (modSum + buf[i]) & 0xff;
+    buf[15] = modSum;
 
     let cursor = headerLen;
     for (const w of wireWords) {
@@ -342,37 +346,43 @@ export class PolyCrisisEnvelope {
       view.setUint32(cursor, u32(tw), false);
       cursor += 4;
     }
+
     const crc = crc32Bytes(buf.subarray(0, cursor));
     view.setUint32(cursor, crc, false);
-    return bytesToHex(buf);
+    return `PC1.${bytesToHex(buf)}`;
   }
 
-  static unpack(tokenHex) {
+  static unpack(tokenStr) {
     try {
-      const cleanHex = tokenHex.trim().replace(/^PC1\./i, "");
+      const cleanHex = tokenStr.trim().replace(/^PC1\./i, "");
       const buf = hexToBytes(cleanHex);
-      if (buf.length < 21) return { valid: false, reason: "ENVELOPE_TOO_SHORT" };
-      const prefix = new TextDecoder().decode(buf.subarray(0, 3));
-      if (prefix !== "PC1") return { valid: false, reason: "INVALID_MAGIC_PREFIX" };
+      if (buf.length < 20) return { valid: false, reason: "ENVELOPE_TOO_SHORT" };
 
       const view = new DataView(buf.buffer);
+      const magic = view.getUint16(0, false);
+      if (magic !== 0x4152) return { valid: false, reason: "INVALID_MAGIC_0x4152" };
+
+      let modSum = 0;
+      for (let i = 0; i < 15; i++) modSum = (modSum + buf[i]) & 0xff;
+      if (modSum !== buf[15]) return { valid: false, reason: "MODULO_256_HEADER_MISMATCH" };
+
       const expectedCrc = view.getUint32(buf.length - 4, false);
       const actualCrc = crc32Bytes(buf.subarray(0, buf.length - 4));
       if (expectedCrc !== actualCrc) return { valid: false, reason: "CRC32_CHECKSUM_MISMATCH" };
 
-      const magic = view.getUint16(3, false);
-      const sizeFlag = buf[5];
+      const sizeFlag = buf[2];
       const zones = {
-        system_words: buf[6],
-        prep_words: buf[7],
-        step_count: buf[8],
-        provision_words: buf[9],
-        usage_words: buf[10],
+        system_words: buf[3],
+        prep_words: buf[4],
+        step_count: buf[5],
+        provision_words: buf[6],
+        usage_words: buf[7],
       };
-      const fieldMask = view.getUint32(11, false);
-      const wireCount = view.getUint16(15, false);
+      const fieldMask = view.getUint32(8, false);
+      const wireCount = view.getUint16(12, false);
+      const encFlag = buf[14];
 
-      let cursor = 17;
+      let cursor = 16;
       const wireWords = [];
       for (let i = 0; i < wireCount; i++) {
         wireWords.push(view.getUint32(cursor, false));
@@ -385,7 +395,7 @@ export class PolyCrisisEnvelope {
           cursor += 4;
         }
       }
-      return { valid: true, reason: "OK", prefix, magic, sizeFlag, zones, fieldMask, wireWords, trailerMap };
+      return { valid: true, reason: "OK", magic, sizeFlag, zones, fieldMask, encFlag, wireWords, trailerMap };
     } catch (err) {
       return { valid: false, reason: err.message };
     }
