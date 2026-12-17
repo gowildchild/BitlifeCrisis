@@ -587,6 +587,7 @@ class GovernanceValidator:
         Must be signed via `sign_manifest()` with the required Ed25519 private keys before
         `verify_manifest()` will pass!
         """
+        from . import __version__        
         now_ts = int(time.time())
         root_files, core_files, template_files, file_hashes = self._scan_master_files()
 
@@ -607,11 +608,19 @@ class GovernanceValidator:
 
         return {
             "$schema": "https://json-schema.org",
+            "file": {
+               "repo": "https://github.com/gowildchild/BitlifeCrisis",
+               "path": "/tree/main/master/btlc",
+               "filename": "btlc_manifest.json",
+               "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_manifest.json"
+            },                      
             "meta": {
                 "project": "BitlifeCrisis",
                 "prefix": "btlc",
                 "name": "GovernanceManifest",
-                "version": "0.1.0",
+                "purpose": "BitlifeCrisis file manifest",
+                "description": "Contains all hashes for the core BitlifeCrisis files",
+                "version": __version__,
                 "generated_at": now_ts,
             },
             "master": {
