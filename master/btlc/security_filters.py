@@ -1,4 +1,4 @@
-"""
+""" 
 BitlifeCrisis (btlc) - Input Sanitization, Validation & Coercion Filters
 Reads named rules from master/btlc_security.json without hardcoded field logic.
 """
