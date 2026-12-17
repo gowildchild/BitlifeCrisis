@@ -10,7 +10,8 @@ on:
       - "master/tests/test_btlc_suite.py"
       - "master/btlc_manifest.json"
       - "master/btlc_config_manifest.json"
-      - "master/btlc_config.json"      
+      - "master/btlc_config.json"
+      - "master/btlc_security.json"
       - "docs/**"
       - "master/btlc_lexicon.json"
       - "master/btlc_polycrisis.json"
@@ -75,7 +76,7 @@ jobs:
           cp master/btlc/templates/*.json _site/visualizer/templates/
           cp master/btlc/vectors/*.json _site/visualizer/vectors/ 2>/dev/null || true
           cp _site/api/vectors/btlc_vectors_all.json _site/visualizer/vectors/
-          cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json master/btlc_profile.schema.json _site/visualizer/spec/
+          cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json master/btlc_security.json master/btlc_profile.schema.json _site/visualizer/spec/
           cp _site/api/catalog.json _site/visualizer/catalog.json
 
       - name: Step 5 - Upload Pages artifact
