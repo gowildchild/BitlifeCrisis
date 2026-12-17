@@ -47,6 +47,19 @@
         "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"],
         "hashes_key": "file_hashes",
         "signatures_key": "privateSigned",
+        "build_masks": [
+          "LOCATION_MASTER_ROOT",
+          "LOCATION_MASTER_BLUEPRINTS",
+          "LOCATION_MASTER_BUILD_TOOLS",
+          "LOCATION_MASTER_TESTS"
+        ],
+        "build_perm": [
+          "PERM_READ",
+          "PERM_IMMUTABLE",
+          "CRUD_HASHING",
+          "CRUD_SIGNING",
+          "CRUD_MANIFEST"
+        ],
         "scan": [
           { "dir": "master", "glob": "*", "recursive": false, "exclude": ["btlc_manifest.json"] },
           { "dir": "master/btlc", "glob": "*.py", "recursive": false },
@@ -59,6 +72,16 @@
         "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER"],
         "hashes_key": "core_file_hashes",
         "signatures_key": "corePrivateSigned",
+        "build_masks": [
+          "LOCATION_MASTER_BLUEPRINTS"
+        ],
+        "build_perm": [
+          "PERM_READ",
+          "PERM_IMMUTABLE",
+          "CRUD_HASHING",
+          "CRUD_SIGNING",
+          "CRUD_MANIFEST"
+        ],
         "scan": [
           { "dir": "master/btlc", "glob": "*.py", "recursive": false },
           { "dir": "master/btlc/addons", "glob": "*.py", "recursive": false }
@@ -70,6 +93,17 @@
         "verified_users": ["gowildchild"],
         "hashes_key": "ports_file_hashes",
         "signatures_key": "portsPrivateSigned",
+        "build_masks": [
+          "LOCATION_PORTS_ROOT",
+          "LOCATION_PORTS_BUILD_PUBLIC",
+          "LOCATION_PORTS_LANGUAGES"
+        ],
+        "build_perm": [
+          "PERM_READ",
+          "CRUD_HASHING",
+          "CRUD_SIGNING",
+          "CRUD_MANIFEST"
+        ],
         "scan": [
           { "dir": "ports", "glob": "*", "recursive": true, "exclude_dirs": ["__pycache__"], "exclude_ext": [".pyc"] }
         ]
@@ -79,6 +113,15 @@
         "required_signers": ["PVT_PLATFORM"],
         "hashes_key": "dist_file_hashes",
         "signatures_key": "distPrivateSigned",
+        "build_masks": [
+          "LOCATION_DIST_ROOT"
+        ],
+        "build_perm": [
+          "PERM_READ",
+          "CRUD_HASHING",
+          "CRUD_SIGNING",
+          "CRUD_MANIFEST"
+        ],
         "scan": [
           { "dir": "dist", "glob": "*", "recursive": true }
         ]
