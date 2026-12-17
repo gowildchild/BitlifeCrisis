@@ -1,4 +1,4 @@
-import fs from "node:fs"; 
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PolyPerpetual, crc32U32, sha256Trunc32, u32 } from "./btlc.js";
