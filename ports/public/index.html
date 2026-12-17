@@ -13,9 +13,9 @@
       <span style="color:var(--muted);">&middot;</span>
       <a href="/docs/" style="color:var(--accent);text-decoration:none;">Docs</a>
       <span style="color:var(--muted);">&middot;</span>
-      <a href="/api/catalog.json" style="color:var(--accent);text-decoration:none;">JSON API</a>
+      <a href="/api/" style="color:var(--accent);text-decoration:none;">JSON API</a>
     </div>
-    <h1>BitlifeCrisis (btlc)</h1>
+    <h1>BitlifeCrisis (btlc) <code id="btlc-ver" style="font-size:0.75rem;"></code></h1>
     <div class="sub">Auto-Synced Templates (<span id="tpl-count">0</span> profiles)</div>
     <div id="template-list">Loading catalog.json...</div>
   </aside>
@@ -211,6 +211,9 @@
         vectors = r.ok ? await r.json() : await adapter.loadVectors();
       } catch {}
       const catalog = await bridge.getCatalog();
+      if (catalog.version) {
+        document.getElementById("btlc-ver").textContent = `v${catalog.version}`;
+      }
       const templates = catalog.templates || [];
       countEl.textContent = templates.length;
       listEl.innerHTML = "";
