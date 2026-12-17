@@ -17,6 +17,12 @@
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
+  "protocol": {
+    "override_possible": true,
+    "override_method": ["ARGS", "CONFIG", "INDIVIDUAL"],
+    "override_by": ["SYSTEM", "ADMIN", "STAFF"],
+    "defaults": true
+  },
   "spec": "btlc_security",
   "feature_secrecy": {
     "ALLOW_NONE":    { "bit": -1, "mask": "0x00000000", "rank": 0 },
