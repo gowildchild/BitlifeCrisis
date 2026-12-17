@@ -344,7 +344,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_sm.set_defaults(func=_cmd_sign_manifest)
 
     p_sign = sub.add_parser("sign", help="Refresh zone manifest, auto-detect ~/.ssh keys, and sign")
-    p_sign.add_argument("--zone", default="master", help="Governance zone defined in btlc_config_manifest.json")
+    p_sign.add_argument(
+        "--zone",
+        default="all",
+        choices=("all", "master", "core", "ports", "dist"),
+        help="Target governance zone (default: all configured zones)",
+    )
     p_sign.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
     p_sign.add_argument("--key-dir", default=None, help="Directory to scan for SSH keys (default: ~/.ssh)")
     p_sign.add_argument("--repo-root", default=None, help="Repository root directory")
@@ -354,7 +359,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_ver = sub.add_parser("verify-manifest", help="Verify zone files, build_masks & ring clearance against manifest")
     p_ver.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
     p_ver.add_argument("--repo-root", default=None, help="Repository root directory")
-    p_ver.add_argument("--zone", default="master", help="Governance zone defined in btlc_config_manifest.json")
+    p_ver.add_argument(
+        "--zone",
+        default="all",
+        choices=("all", "master", "core", "ports", "dist"),
+        help="Target governance zone (default: all configured zones)",
+    )
     p_ver.add_argument("--ring", type=int, default=None, help="Override supplied ring bitmask")
     p_ver.add_argument("--secret", default=None, help="Optional HMAC signer secret")
     p_ver.add_argument("--json", action="store_true", help="Output audit result as JSON")
