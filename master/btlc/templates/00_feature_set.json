@@ -1,0 +1,909 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc/templates/",
+    "filename": "00_feature_set.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/00_feature_set.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "00_feature_set",
+    "version": "0.1.31",
+    "title": "PoC 00 — Universal Lexicon Reference",
+    "name": "Complete Feature Set (All 31 Lexicon Classes & Members)",
+    "description": "Reference profile exercising every class and member across alu_logic_8bit, lifecycle_permissions_8bit, spatio_temporal_policy_16bit, datatypes_metadata_16bit, and networking_telemetry_32bit.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "file": "sha256-of-file",
+    "meta": "sha256-of-meta",
+    "protocol": "sha256-of-protocol",
+    "envelope": "sha256-of-envelope"
+  },
+  "protocol": {
+    "plane": "PLANE_HYBRID",
+    "domain": "universal_feature_reference",
+    "description": "Exhaustive 31-class lexicon reference covering wire payloads, live context, constants, sub-slices, QWORD_MERGED registers, primary CHAIN_ALL pipelines, and OPTIONAL_FALLBACK deflection routes.",
+    "visual_semantics": {
+      "GREEN_ALL_CLEAR": {
+        "color_hex": "#00FFAA",
+        "label": "ALL 31 LEXICON CLASSES VERIFIED",
+        "icon": "shield-check"
+      },
+      "ORANGE_DRIFT_WARN": {
+        "color_hex": "#FFA500",
+        "label": "RECOVERABLE DETAINED DRIFT",
+        "icon": "exclamation-triangle"
+      },
+      "RED_LOCK_BREACH": {
+        "color_hex": "#FF2A55",
+        "label": "DEFLECT OR HONEY-SNARE TRIGGERED",
+        "icon": "shield-slash"
+      }
+    }
+  },
+  "envelope": {
+    "prefix": "PC1",
+    "magic_hex": "4152",
+    "polysize_flags": [
+      "SYSTEM_BINDING",
+      "TOKEN_PREPARATION",
+      "INTERMEDIATE_STEPS",
+      "PROVISION_PAYLOAD",
+      "ACTIVE_USAGE",
+      "DYNAMIC_TRAILER"
+    ],
+    "zones": {
+      "system_words": 2,
+      "prep_words": 2,
+      "step_count": 12,
+      "provision_words": 8,
+      "usage_words": 2,
+      "extension_words": 1
+    },
+    "trailer_fields": [
+      "NONCE_32",
+      "MONOTONIC_COUNTER",
+      "EXPIRES_AT_EPOCH",
+      "ROLLING_SALT_32",
+      "TARGET_OBJECT_ID"
+    ],
+    "crypto": [
+      "AEAD_ENVELOPE",
+      "HMAC_TAG_128",
+      "HKDF_USER_BOUND",
+      "XOR_SECRET_MASK",
+      "ROLLING_SALT"
+    ],
+    "algorithms": [
+      "AES_256_GCM",
+      "SHA256",
+      "CRC32",
+      "MODULO_256"
+    ],
+    "verify": [
+      "CRC32_HEADER",
+      "AEAD_AUTH_TAG",
+      "MOD256_INVARIANT",
+      "ASN_REPUTATION",
+      "SECRET_KNOWLEDGE",
+      "REPLAY_COUNTER"
+    ],
+    "handshake": [
+      "POLYAMORIC_NEGOTIATE",
+      "STATELESS_SINGLE"
+    ],
+    "usage": [
+      "ALWAYS_ON_DEMAND",
+      "AUTO_KEY_ROTATION",
+      "USAGE_TELEMETRY"
+    ],
+    "glue": [
+      "USER_SESSION_BIND",
+      "SILENT_HONEY_SNARE",
+      "AUTO_ROLLING_SALT",
+      "AUDIT_FORENSIC_LOG"
+    ]
+  },
+  "register_map": {
+    "register_count": 20,
+    "word_width_bits": 32,
+    "slots": [
+      {
+        "alias": "VM_OUTCOME",
+        "register": "R0",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "DERIVED_COMPUTE",
+        "pillar": "STATE",
+        "comment": "State.FREE (4), State.DETAINED (8), State.BUSY (16), State.DEFLECT (32)"
+      },
+      {
+        "alias": "FAULT_ACCUM",
+        "register": "R1",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "DERIVED_COMPUTE",
+        "pillar": "STATE"
+      },
+      {
+        "alias": "SCRATCH_ALU",
+        "register": "R2",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "DERIVED_COMPUTE",
+        "pillar": "META"
+      },
+      {
+        "alias": "SCRATCH_DIGEST",
+        "register": "R3",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "DERIVED_COMPUTE",
+        "pillar": "META"
+      },
+      {
+        "alias": "WIRE_SRC_IPV4",
+        "register": "R4",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "WHAT_YOU_USE",
+        "default_value": 3232235786,
+        "comment": "192.168.1.10 (0xC0A8010A)"
+      },
+      {
+        "alias": "WIRE_CIDR_MASK",
+        "register": "R5",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "META",
+        "default_value": 4294967040,
+        "comment": "255.255.255.0 (0xFFFFFF00)"
+      },
+      {
+        "alias": "WIRE_EXPECTED_NET",
+        "register": "R6",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "WHAT_YOU_USE",
+        "default_value": 3232235776,
+        "comment": "192.168.1.0 (0xC0A80100)"
+      },
+      {
+        "alias": "WIRE_ALLOWED_ASN",
+        "register": "R7",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "WHAT_YOU_USE",
+        "default_value": 64512,
+        "comment": "Private BGP ASN 64512"
+      },
+      {
+        "alias": "WIRE_NONCE_MASK",
+        "register": "R8",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "WHAT_YOU_KNOW",
+        "default_value": 2863311530,
+        "comment": "0xAAAAAAAA XOR challenge mask"
+      },
+      {
+        "alias": "WIRE_EXPECTED_XOR",
+        "register": "R9",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "WHAT_YOU_KNOW",
+        "default_value": 3405691582,
+        "comment": "Expected key ^ 0xAAAAAAAA"
+      },
+      {
+        "alias": "WIRE_EXPIRES_EPOCH",
+        "register": "R10",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "TEMPORAL",
+        "default_value": 2000000000
+      },
+      {
+        "alias": "WIRE_QWORD_TELEMETRY",
+        "register": "R11",
+        "register_span": 2,
+        "datasize": "QWORD_MERGED",
+        "slice_index": 0,
+        "source": "WIRE_PAYLOAD",
+        "pillar": "META",
+        "default_value": 1099511627776,
+        "comment": "R11:R12 merged 64-bit QWORD_MERGED telemetry word"
+      },
+      {
+        "alias": "LIVE_SRC_IPV4",
+        "register": "R13",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "LIVE_CONTEXT",
+        "context_key": "connecting_ipv4",
+        "pillar": "WHAT_YOU_USE",
+        "default_value": 3232235786
+      },
+      {
+        "alias": "LIVE_SRC_ASN",
+        "register": "R14",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "LIVE_CONTEXT",
+        "context_key": "connecting_asn",
+        "pillar": "WHAT_YOU_USE",
+        "default_value": 64512
+      },
+      {
+        "alias": "LIVE_PRIVACY_KEY",
+        "register": "R15",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "LIVE_CONTEXT",
+        "context_key": "privacy_key",
+        "pillar": "WHAT_YOU_KNOW",
+        "default_value": 1684300900
+      },
+      {
+        "alias": "LIVE_CURRENT_EPOCH",
+        "register": "R16",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "LIVE_CONTEXT",
+        "context_key": "unix_epoch",
+        "pillar": "TEMPORAL",
+        "default_value": 1766008680
+      },
+      {
+        "alias": "SLICE_FLAG_READY",
+        "register": "R17",
+        "datasize": "BOOL",
+        "slice_index": 0,
+        "bit_offset": 0,
+        "bit_mask": "0x00000001",
+        "source": "LIVE_CONTEXT",
+        "context_key": "session_ready",
+        "pillar": "STATE",
+        "default_value": 1
+      },
+      {
+        "alias": "SLICE_NIBBLE_TIER",
+        "register": "R17",
+        "datasize": "NIBBLE",
+        "slice_index": 1,
+        "bit_offset": 4,
+        "bit_mask": "0x000000F0",
+        "source": "LIVE_CONTEXT",
+        "context_key": "trust_tier",
+        "pillar": "WHAT_YOU_ARE",
+        "default_value": 5
+      },
+      {
+        "alias": "SLICE_BYTE_QUOTA",
+        "register": "R17",
+        "datasize": "BYTE",
+        "slice_index": 1,
+        "bit_offset": 8,
+        "bit_mask": "0x0000FF00",
+        "source": "LIVE_CONTEXT",
+        "context_key": "quota_units",
+        "pillar": "META",
+        "default_value": 16
+      },
+      {
+        "alias": "SLICE_WORD_WEIGHT",
+        "register": "R17",
+        "datasize": "WORD",
+        "slice_index": 1,
+        "bit_offset": 16,
+        "bit_mask": "0xFFFF0000",
+        "source": "LIVE_CONTEXT",
+        "context_key": "route_weight",
+        "pillar": "META",
+        "default_value": 100
+      },
+      {
+        "alias": "CONST_MIN_QUOTA",
+        "register": "R18",
+        "datasize": "DOUBLE",
+        "slice_index": 0,
+        "source": "CONSTANT",
+        "immediate": 8,
+        "pillar": "META"
+      },
+      {
+        "alias": "COUNTER_UP",
+        "register": "R19",
+        "datasize": "WORD",
+        "slice_index": 1,
+        "bit_offset": 16,
+        "bit_mask": "0xFFFF0000",
+        "source": "WIRE_TRAILER",
+        "pillar": "COUNTER"
+      },
+      {
+        "alias": "COUNTER_DOWN",
+        "register": "R19",
+        "datasize": "WORD",
+        "slice_index": 0,
+        "bit_offset": 0,
+        "bit_mask": "0x0000FFFF",
+        "source": "WIRE_TRAILER",
+        "pillar": "COUNTER"
+      }
+    ]
+  },
+  "endpoint_contract": {
+    "generates_dynamic_endpoint": true,
+    "route_template": "/btlc/feature-set/{id}/{epoch_window}/{next_salt_hex}/verify",
+    "http_methods": ["POST"],
+    "motion_flags": [
+      "POLYAMORIC_NEGOTIATE",
+      "BIND_CLIENT_CONTEXT",
+      "EMIT_NEXT_LOCAL_TOKEN",
+      "ROTATE_ENDPOINT_URI"
+    ],
+    "client_storage_directive": {
+      "persist_next_token": true,
+      "storage_key": "btlc_00_feature_set_token",
+      "offline_capable": true
+    }
+  },
+  "lexicon_coverage_manifest": {
+    "alu_logic_8bit": {
+      "Operators": ["NONE", "LESSER", "BIGGER", "MIN", "MAX", "IN", "OUT", "INCLUDES", "EXCLUDES"],
+      "Compares": ["NONE", "EQUAL", "APART", "SIMILAR", "DIFFERENT", "EVER", "NEVER"],
+      "Shifts": ["NONE", "OR", "AND", "IS", "NOT", "XOR", "INVERT", "SHL", "SHR"],
+      "Arithmics": ["NONE", "ADD", "INC", "SUB", "DEC", "UP", "DOWN", "MULTIPLY", "DIVIDE"],
+      "Evaluation": ["NONE", "LOWER", "HIGHER", "EQUAL", "ABOVE", "BELOW", "ZERO", "NON"],
+      "Execution": ["NONE", "JUMP", "RETURN", "GET", "PUT", "CALL", "RET"],
+      "Memory": ["NONE", "NOP", "DROP", "ALLOC", "DEALLOC", "PUSH", "POP", "INGEST", "REMOVE"],
+      "Validate": ["NOP", "CMP", "NOT"]
+    },
+    "lifecycle_permissions_8bit": {
+      "Grants": ["NONE", "NO", "YES", "REJECT", "ACCEPT", "DROP", "TAKE", "DENY", "GRANT"],
+      "Permissions": ["NONE", "CREATE", "READ", "UPDATE", "DELETE", "WRITE", "EXTEND", "EXPIRE", "REVOKE"],
+      "Lifecycle": ["NONE", "NEW", "EXISTS", "UNIQUE", "COPY", "MOVE", "OPEN", "CLOSE"],
+      "Controls": ["NONE", "SKIP", "NEXT", "REWIND", "FORWARD", "PLAY", "STOP", "RESTART", "RESET"],
+      "Status": ["NONE", "OPEN", "CLOSED", "INIT", "IDLE", "BUSY"],
+      "Response": ["NONE", "OK", "ERROR", "CRITICAL", "SIGNAL"]
+    },
+    "spatio_temporal_policy_16bit": {
+      "Times": ["NONE", "PAST", "FUTURE", "EARLY", "LATE", "ALWAYS", "NEVER", "PRESENT", "AT", "PASSED", "YOUNGER", "OLDER"],
+      "Position": ["NONE", "BEGIN", "END", "START", "STOP", "FAR", "CLOSEBY", "HERE", "THERE"],
+      "State": ["NONE", "NEAR", "FAR", "FREE", "DETAINED", "BUSY", "DEFLECT", "ATTRACT"],
+      "Kinetic": ["NONE", "INTERNAL", "EXTERNAL", "INSIDE", "OUTSIDE", "INNER", "OUTER", "CORE", "LAYER", "INWARDS", "OUTWARDS"],
+      "Age": ["NONE", "YOUNG", "OLD", "FRESH", "STALE", "NEW", "EXIST"],
+      "Weights": ["NONE", "LESSER", "BIGGER", "MINIMAL", "MAXIMAL", "LIGHT", "HEAVY", "ESTIMATED", "MODIFIER", "DOWNSIZE", "SCALE"],
+      "Policy": ["NONE", "ASK", "DEMAND", "RECOMMEND", "REQUIRE", "POLICY", "BOUNDS", "LIMIT", "GRANT", "AVOID", "PRELUDE", "INTRO", "OUTRO", "ABSOLUTE"]
+    },
+    "datatypes_metadata_16bit": {
+      "Grouping": ["NONE", "SINGLE", "MULTIPLE", "SOLO", "DUO", "SELECT", "CHAIN", "AT_START", "AT_END"],
+      "Store": ["NONE", "KEY", "VALUE", "FIELD", "RESULT", "SELECT", "STRUCTURE"],
+      "Type": ["NONE", "ALPHA", "NUMERIC", "SINGLE", "MULTIPLE", "LIST", "DICT", "OBJECT", "COLLECTION"],
+      "Integrity": ["NONE", "EXACT", "VERIFY", "AUDIT", "HASHED", "TSTAMPED", "NOTARIZED", "PUBLISHED"],
+      "Crypto": ["NONE", "WITH", "TIMSTAMP", "LOCATION", "IDENTITY", "WITNESS", "SIGNED", "PRIVATE", "WITHOUT", "EXTRACT", "INJECT"],
+      "Amount": ["NONE", "A1", "A2", "A4", "A8", "A16", "A32", "A64", "A128"],
+      "Quantify": ["NONE", "Q1", "Q2", "Q3", "Q5", "Q10", "Q100", "Q1000", "Q10000"],
+      "Datasize": ["NONE", "BOOL", "NIBBLE", "BYTE", "WORD", "DOUBLE", "DYNAMIC", "ARRAY"]
+    },
+    "networking_telemetry_32bit": {
+      "Boundary": ["NONE", "SRC", "DST", "SOURCE", "TARGET", "ORIGIN"],
+      "SourceTargetNet": ["NONE", "IP", "RANGE", "ASN", "ORG", "MEDIUM"]
+    }
+  },
+  "execution_pipelines": [
+    {
+      "pipeline_id": "pipe_01_net_cidr_and_asn",
+      "description": "Exercises networking_telemetry_32bit (Boundary, SourceTargetNet) plus Shifts.AND, Operators.IN/INCLUDES/OUT, and Compares.EQUAL/SIMILAR/DIFFERENT.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x01_ipv4_cidr_check",
+      "steps": [
+        {
+          "step_id": "step_cidr_mask",
+          "lexicon": {
+            "Shifts": "AND",
+            "Boundary": "SRC",
+            "SourceTargetNet": "IP",
+            "Kinetic": "INSIDE",
+            "Position": "BEGIN",
+            "Grouping": "AT_START",
+            "Datasize": "DOUBLE"
+          },
+          "transform": "CIDR_AND",
+          "target_alias": "SCRATCH_ALU",
+          "operand_alias": "LIVE_SRC_IPV4",
+          "salt_alias": "WIRE_CIDR_MASK",
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 2,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "WIRE_CIDR_MASK"
+          }
+        },
+        {
+          "step_id": "step_cidr_match",
+          "lexicon": {
+            "Operators": "IN",
+            "Compares": "EQUAL",
+            "Validate": "CMP",
+            "Boundary": "SOURCE",
+            "SourceTargetNet": "RANGE",
+            "Kinetic": "INTERNAL",
+            "Integrity": "EXACT"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_ALU",
+          "operand_alias": "WIRE_EXPECTED_NET",
+          "atom_encoding": {
+            "b0_op_comp": 17,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 1,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "WIRE_EXPECTED_NET"
+          }
+        },
+        {
+          "step_id": "step_asn_equal",
+          "lexicon": {
+            "Operators": "INCLUDES",
+            "Compares": "SIMILAR",
+            "Boundary": "ORIGIN",
+            "SourceTargetNet": "ASN",
+            "Status": "INIT",
+            "Lifecycle": "EXISTS"
+          },
+          "transform": "NONE",
+          "target_alias": "LIVE_SRC_ASN",
+          "operand_alias": "WIRE_ALLOWED_ASN",
+          "atom_encoding": {
+            "b0_op_comp": 68,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 1,
+            "b3_reg_slice": 224,
+            "u32_imm_ref": "WIRE_ALLOWED_ASN"
+          }
+        },
+        {
+          "step_id": "step_asn_not_zero",
+          "lexicon": {
+            "Operators": "OUT",
+            "Compares": "DIFFERENT",
+            "Boundary": "TARGET",
+            "SourceTargetNet": "ORG",
+            "Evaluation": "NON"
+          },
+          "transform": "NONE",
+          "target_alias": "LIVE_SRC_ASN",
+          "immediate": 0,
+          "atom_encoding": {
+            "b0_op_comp": 40,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 64,
+            "b3_reg_slice": 224,
+            "u32_imm_ref": "ZERO"
+          }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_NET_DRIFT_DETAIN"
+    },
+    {
+      "pipeline_id": "pipe_02_crypto_xor_and_slices",
+      "description": "Exercises Crypto, Integrity, BOOL/NIBBLE/BYTE/WORD sub-slices, Shifts.XOR/IS, and Operators.MIN/BIGGER/MAX.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x05_privacy_key_xor_attestation",
+      "steps": [
+        {
+          "step_id": "step_xor_privacy_key",
+          "lexicon": {
+            "Shifts": "XOR",
+            "Crypto": "PRIVATE",
+            "Integrity": "VERIFY",
+            "Store": "KEY",
+            "Type": "NUMERIC",
+            "Boundary": "DST",
+            "SourceTargetNet": "MEDIUM"
+          },
+          "transform": "XOR_MASK",
+          "target_alias": "SCRATCH_DIGEST",
+          "operand_alias": "LIVE_PRIVACY_KEY",
+          "salt_alias": "WIRE_NONCE_MASK",
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 16,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 48,
+            "u32_imm_ref": "WIRE_NONCE_MASK"
+          }
+        },
+        {
+          "step_id": "step_xor_digest_verify",
+          "lexicon": {
+            "Operators": "IN",
+            "Compares": "EQUAL",
+            "Crypto": "IDENTITY",
+            "Integrity": "HASHED",
+            "Store": "VALUE",
+            "Permissions": "READ"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_DIGEST",
+          "operand_alias": "WIRE_EXPECTED_XOR",
+          "atom_encoding": {
+            "b0_op_comp": 17,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 1,
+            "b3_reg_slice": 48,
+            "u32_imm_ref": "WIRE_EXPECTED_XOR"
+          }
+        },
+        {
+          "step_id": "step_bool_ready",
+          "lexicon": {
+            "Shifts": "IS",
+            "Datasize": "BOOL",
+            "Status": "OPEN",
+            "Lifecycle": "OPEN",
+            "State": "FREE",
+            "Grants": "YES"
+          },
+          "transform": "NONE",
+          "target_alias": "SLICE_FLAG_READY",
+          "immediate": 1,
+          "atom_encoding": {
+            "b0_op_comp": 1,
+            "b1_shift_arith": 4,
+            "b2_eval_valid": 1,
+            "b3_reg_slice": 17,
+            "u32_imm_ref": "CONST_ONE"
+          }
+        },
+        {
+          "step_id": "step_nibble_tier_min",
+          "lexicon": {
+            "Operators": "MIN",
+            "Evaluation": "ABOVE",
+            "Datasize": "NIBBLE",
+            "Amount": "A4",
+            "Quantify": "Q3",
+            "Weights": "MINIMAL"
+          },
+          "transform": "NONE",
+          "target_alias": "SLICE_NIBBLE_TIER",
+          "immediate": 3,
+          "atom_encoding": {
+            "b0_op_comp": 4,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 8,
+            "b3_reg_slice": 17,
+            "u32_imm_ref": "TIER_MIN"
+          }
+        },
+        {
+          "step_id": "step_byte_quota_bounds",
+          "lexicon": {
+            "Operators": "BIGGER",
+            "Evaluation": "HIGHER",
+            "Datasize": "BYTE",
+            "Amount": "A16",
+            "Quantify": "Q10",
+            "Policy": "BOUNDS"
+          },
+          "transform": "NONE",
+          "target_alias": "SLICE_BYTE_QUOTA",
+          "operand_alias": "CONST_MIN_QUOTA",
+          "atom_encoding": {
+            "b0_op_comp": 2,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 2,
+            "b3_reg_slice": 17,
+            "u32_imm_ref": "CONST_MIN_QUOTA"
+          }
+        },
+        {
+          "step_id": "step_word_weight_max",
+          "lexicon": {
+            "Operators": "MAX",
+            "Evaluation": "BELOW",
+            "Datasize": "WORD",
+            "Amount": "A128",
+            "Quantify": "Q1000",
+            "Weights": "MAXIMAL"
+          },
+          "transform": "NONE",
+          "target_alias": "SLICE_WORD_WEIGHT",
+          "immediate": 1000,
+          "atom_encoding": {
+            "b0_op_comp": 8,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 16,
+            "b3_reg_slice": 17,
+            "u32_imm_ref": "WEIGHT_MAX"
+          }
+        }
+      ],
+      "on_pass_action": "Grants.ACCEPT",
+      "on_fail_branch": "BRANCH_CRYPTO_BREACH_DEFLECT"
+    },
+    {
+      "pipeline_id": "pipe_03_temporal_alu_and_lifecycle",
+      "description": "Exercises Times, Age, Policy, Arithmics (ADD, INC, SUB, DEC, MULTIPLY, DIVIDE), Execution, Memory, Controls, Response, and Grouping.",
+      "group_mode": "CHAIN_ALL",
+      "addon_ref": "0x03_epoch_time_window",
+      "steps": [
+        {
+          "step_id": "step_epoch_before_expiry",
+          "lexicon": {
+            "Operators": "LESSER",
+            "Evaluation": "LOWER",
+            "Times": "YOUNGER",
+            "Age": "FRESH",
+            "Policy": "REQUIRE",
+            "Crypto": "TIMSTAMP",
+            "Integrity": "TSTAMPED"
+          },
+          "transform": "NONE",
+          "target_alias": "LIVE_CURRENT_EPOCH",
+          "operand_alias": "WIRE_EXPIRES_EPOCH",
+          "atom_encoding": {
+            "b0_op_comp": 1,
+            "b1_shift_arith": 0,
+            "b2_eval_valid": 1,
+            "b3_reg_slice": 16,
+            "u32_imm_ref": "WIRE_EXPIRES_EPOCH"
+          }
+        },
+        {
+          "step_id": "step_alu_add",
+          "lexicon": {
+            "Arithmics": "ADD",
+            "Memory": "ALLOC",
+            "Execution": "GET",
+            "Store": "RESULT",
+            "Type": "SINGLE",
+            "Grouping": "CHAIN"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_ALU",
+          "immediate": 10,
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 1,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "ALU_ADD_10"
+          }
+        },
+        {
+          "step_id": "step_alu_inc",
+          "lexicon": {
+            "Arithmics": "INC",
+            "Memory": "PUSH",
+            "Controls": "NEXT"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_ALU",
+          "immediate": 1,
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 2,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "ALU_INC"
+          }
+        },
+        {
+          "step_id": "step_alu_sub",
+          "lexicon": {
+            "Arithmics": "SUB",
+            "Memory": "POP",
+            "Controls": "FORWARD"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_ALU",
+          "immediate": 5,
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 4,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "ALU_SUB_5"
+          }
+        },
+        {
+          "step_id": "step_alu_dec",
+          "lexicon": {
+            "Arithmics": "DEC",
+            "Memory": "INGEST",
+            "Controls": "PLAY"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_ALU",
+          "immediate": 1,
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 8,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "ALU_DEC"
+          }
+        },
+        {
+          "step_id": "step_alu_multiply",
+          "lexicon": {
+            "Arithmics": "MULTIPLY",
+            "Weights": "SCALE",
+            "Amount": "A2",
+            "Quantify": "Q2"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_ALU",
+          "immediate": 2,
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 64,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "ALU_MUL_2"
+          }
+        },
+        {
+          "step_id": "step_alu_divide",
+          "lexicon": {
+            "Arithmics": "DIVIDE",
+            "Weights": "DOWNSIZE",
+            "Memory": "DEALLOC",
+            "Execution": "PUT",
+            "Grouping": "AT_END",
+            "Position": "END",
+            "Permissions": "GRANT",
+            "Grants": "GRANT",
+            "Response": "OK"
+          },
+          "transform": "NONE",
+          "target_alias": "SCRATCH_ALU",
+          "immediate": 2,
+          "atom_encoding": {
+            "b0_op_comp": 0,
+            "b1_shift_arith": 128,
+            "b2_eval_valid": 0,
+            "b3_reg_slice": 32,
+            "u32_imm_ref": "ALU_DIV_2"
+          }
+        }
+      ],
+      "on_pass_action": "Grants.GRANT",
+      "on_fail_branch": "BRANCH_TEMPORAL_EXPIRED"
+    },
+    {
+      "pipeline_id": "pipe_04_optional_fallback_audit",
+      "description": "OPTIONAL_FALLBACK recovery/audit route exercising Compares.APART, Shifts.OR, Arithmics.UP, Evaluation.ZERO, Validate.NOT, and Honey-Snare deflection.",
+      "group_mode": "OPTIONAL_FALLBACK",
+      "steps": [
+        {
+          "step_id": "step_fallback_probe",
+          "lexicon": {
+            "Compares": "APART",
+            "Shifts": "OR",
+            "Arithmics": "UP",
+            "Evaluation": "ZERO",
+            "Execution": "CALL",
+            "Memory": "NOP",
+            "Validate": "NOT",
+            "Grants": "NO",
+            "Permissions": "AUDIT",
+            "Lifecycle": "CLOSE",
+            "Controls": "RESET",
+            "Status": "BUSY",
+            "Response": "SIGNAL",
+            "Times": "PASSED",
+            "Position": "FAR",
+            "State": "DETAINED",
+            "Kinetic": "OUTSIDE",
+            "Age": "STALE",
+            "Weights": "HEAVY",
+            "Policy": "AVOID",
+            "Grouping": "SOLO",
+            "Store": "STRUCTURE",
+            "Type": "OBJECT",
+            "Integrity": "AUDIT",
+            "Crypto": "WITNESS",
+            "Amount": "A1",
+            "Quantify": "Q1",
+            "Datasize": "DYNAMIC",
+            "Boundary": "ORIGIN",
+            "SourceTargetNet": "MEDIUM"
+          },
+          "transform": "NONE",
+          "target_alias": "FAULT_ACCUM",
+          "immediate": 0,
+          "atom_encoding": {
+            "b0_op_comp": 2,
+            "b1_shift_arith": 17,
+            "b2_eval_valid": 34,
+            "b3_reg_slice": 16,
+            "u32_imm_ref": "FAULT_ZERO"
+          }
+        }
+      ],
+      "on_pass_action": "Grants.TAKE",
+      "on_fail_branch": "BRANCH_HONEY_SNARE"
+    }
+  ],
+  "failure_branches": {
+    "BRANCH_NET_DRIFT_DETAIN": {
+      "action_code": "DETAIN_NETWORK_DRIFT_FALLBACK",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.NO",
+      "lexicon_response": "Response.SIGNAL",
+      "fallback_pipeline": "pipe_04_optional_fallback_audit",
+      "emit_redacted": true,
+      "lockout_seconds": 30,
+      "http_status_hint": 429
+    },
+    "BRANCH_TEMPORAL_EXPIRED": {
+      "action_code": "DETAIN_LEASE_WINDOW_EXPIRED",
+      "vm_state": "State.DETAINED",
+      "polyamoric_state": "ORANGE_DRIFT_WARN",
+      "lexicon_grants": "Grants.REJECT",
+      "lexicon_response": "Response.ERROR",
+      "fallback_pipeline": "pipe_04_optional_fallback_audit",
+      "lockout_seconds": 60,
+      "http_status_hint": 401
+    },
+    "BRANCH_CRYPTO_BREACH_DEFLECT": {
+      "action_code": "DEFLECT_CRYPTO_KEY_MISMATCH",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DENY",
+      "lexicon_response": "Response.CRITICAL",
+      "lockout_seconds": 300,
+      "http_status_hint": 403
+    },
+    "BRANCH_HONEY_SNARE": {
+      "action_code": "HONEY_SNARE_SILENT_TRAP",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "HONEY_SNARE_DEFLECT",
+      "lexicon_grants": "Grants.DROP",
+      "lexicon_response": "Response.CRITICAL",
+      "notify_channel": "secops_honey_snare",
+      "http_status_hint": 403
+    },
+    "DEFAULT_DEFLECT": {
+      "action_code": "DENY_DEFAULT_DEFLECT",
+      "vm_state": "State.DEFLECT",
+      "polyamoric_state": "RED_LOCK_BREACH",
+      "lexicon_grants": "Grants.DENY",
+      "lexicon_response": "Response.CRITICAL",
+      "http_status_hint": 403
+    }
+  },
+  "ratchet_and_state": {
+    "perpetual_modes": [
+      "STATELESS_RATCHET",
+      "POLYAMORIC_HANDSHAKE",
+      "AUTO_ROLLING_SALT"
+    ],
+    "counter_scale": 65536,
+    "counter_direction": "PAIRED_MIRROR",
+    "up_counter_alias": "COUNTER_UP",
+    "down_counter_alias": "COUNTER_DOWN",
+    "epoch_alias": "LIVE_CURRENT_EPOCH",
+    "emit_next_token": true,
+    "compound_all_fail_branch": "BRANCH_HONEY_SNARE"
+  }
+}
