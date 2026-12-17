@@ -1,5 +1,11 @@
 {
   "$schema": "https://json-schema.org",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc/vectors/",
+    "filename": "btlc_vectors.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/vectors/btlc_vectors.json"
+  },  
   "meta": {
     "project": "BitlifeCrisis",
     "version": "0.1.20",
