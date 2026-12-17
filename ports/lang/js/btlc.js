@@ -771,12 +771,19 @@ export class BitlifeVM {
         : failedBranches[0];
 
     const br = branches[activeBranchKey] || branches.DEFAULT_DEFLECT || {};
+    const vmState = br.vm_state || "State.DEFLECT";
+    const defaultPoly =
+      vmState === "State.DETAINED"
+        ? "ORANGE_DRIFT_WARN"
+        : vmState === "State.FREE"
+          ? "GREEN_ALL_CLEAR"
+          : "HONEY_SNARE_DEFLECT";
     this.bank.writeReg(0, 0);
 
     return {
       valid: false,
-      vm_state: br.vm_state || "State.DEFLECT",
-      polyamoric_state: br.polyamoric_state || "RED_LOCK_BREACH",
+      vm_state: vmState,
+      polyamoric_state: br.polyamoric_state || defaultPoly,
       action_code: br.action_code || activeBranchKey,
       triggered_branch: activeBranchKey,
       trace,
