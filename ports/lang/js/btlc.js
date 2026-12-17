@@ -679,6 +679,7 @@ export class BitlifeVM {
     }
 
     // 3. Relational Operators, Compares & Evaluation flags
+    // 3. Relational Operators, Compares & Evaluation flags
     if (cmpOp === "NOT_EQUAL" || cmpOp === "APART" || cmpOp === "DIFFERENT" || op === "OUT") return left !== right;
     if (cmpOp === "GREATER" || evalOp === "HIGHER" || evalOp === "ABOVE") return left > right;
     if (cmpOp === "LESS" || evalOp === "LOWER" || evalOp === "BELOW") return left < right;
@@ -686,7 +687,11 @@ export class BitlifeVM {
     if (cmpOp === "LESS_EQUAL") return left <= right;
     if (op === "BIGGER") return evalOp === "EQUAL" ? left >= right : left > right;
     if (op === "LESSER") return evalOp === "EQUAL" ? left <= right : left < right;
-    if (op === "EXCLUDES") return (u32(left) & u32(right)) === 0;
+    if (op === "INCLUDES") return ((u32(left) & u32(right)) >>> 0) === u32(right);
+    if (op === "IN" && step.immediate === undefined) {
+      return ((u32(left) & u32(right)) >>> 0) === u32(right);
+    }
+    if (op === "EXCLUDES") return ((u32(left) & u32(right)) >>> 0) === 0;
     if (op === "BETWEEN") {
       const hi = sAlias ? BigInt(this.bank.readAlias(sAlias)) : right;
       return left >= right && left <= hi;
