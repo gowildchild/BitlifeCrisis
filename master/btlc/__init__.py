@@ -46,20 +46,16 @@ _PKG_DIR = Path(__file__).resolve().parent
 
 
 def _resolve_version() -> str:
-    for cfg_path in (
-        _PKG_DIR / "btlc_config.json",
-        _PKG_DIR.parent / "btlc_config.json",
-        _PKG_DIR.parent / "btlc_config_manifest.json",
-    ):
-        if cfg_path.exists():
-            try:
-                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-                ver = cfg.get("meta", {}).get("version")
-                if ver:
-                    return str(ver)
-            except (OSError, json.JSONDecodeError):
-                continue
-    return "0.1.21"
+    here = Path(__file__).resolve().parent
+    for candidate in (here / "VERSION", here / "btlc_config.json", here.parent / "btlc_config.json"):
+        if candidate.exists():
+            if candidate.name == "VERSION":
+                return candidate.read_text(encoding="utf-8").strip()
+            data = json.loads(candidate.read_text(encoding="utf-8"))
+            ver = data.get("meta", {}).get("version")
+            if ver:
+                return str(ver)
+    return "0.1.20"
 
 
 __version__ = _resolve_version()
