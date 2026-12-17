@@ -12,6 +12,7 @@ on:
       - "master/btlc_lexicon.json"
       - "master/btlc_polycrisis.json"
       - "master/btlc_perpetual.json"
+      - "master/btlc_profile.schema.json"
       - "ports/lang/js/**"
       - "ports/public/**"
       - "ports/tools/**"
@@ -51,13 +52,13 @@ jobs:
       - name: Step 3a - Assemble root docs base (_site/ + CNAME)
         run: |
           mkdir -p _site
-          cp -r docs/* _site/ 2>/dev/null || true
+          cp -r docs/. _site/ 2>/dev/null || true
           echo "bitlifecrisis.xsrv.net" > _site/CNAME
 
       - name: Step 3b - Build root README, auto-docs, static API & vectors
         run: |
-          python3 ports/public/build_docs.py _site
           python3 ports/tools/generate_vectors.py _site/api/vectors/btlc_vectors_all.json
+          python3 ports/public/build_docs.py _site
 
       - name: Step 4a - Verify JS ABI parity across all generated template vectors
         run: node ports/lang/js/verify_vectors.mjs _site/api/vectors/btlc_vectors_all.json
@@ -71,7 +72,7 @@ jobs:
           cp master/btlc/templates/*.json _site/visualizer/templates/
           cp master/btlc/vectors/*.json _site/visualizer/vectors/ 2>/dev/null || true
           cp _site/api/vectors/btlc_vectors_all.json _site/visualizer/vectors/
-          cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json _site/visualizer/spec/
+          cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json master/btlc_profile.schema.json _site/visualizer/spec/
           cp _site/api/catalog.json _site/visualizer/catalog.json
 
       - name: Step 5 - Upload Pages artifact
