@@ -1,0 +1,172 @@
+{
+  "$schema": "../../btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc_security.json",
+    "filename": "btlc_security.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_security.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "id": "btlc_security",
+    "version": "0.1.28",
+    "title": "Profile Security",
+    "name": "Profile Customizing and Security",
+    "description": "Zero-hardcoded Input Governance, Sanitization, Demo Presets & Secrecy Visibility Specification for BitlifeCrisis.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "spec": "btlc_security",
+  "feature_secrecy": {
+    "ALLOW_NONE":    { "bit": -1, "mask": "0x00000000", "rank": 0 },
+    "ALLOW_PUBLIC":  { "bit": 0,  "mask": "0x00000001", "rank": 1 },
+    "ALLOW_GUEST":   { "bit": 1,  "mask": "0x00000002", "rank": 2 },
+    "ALLOW_STAFF":   { "bit": 2,  "mask": "0x00000004", "rank": 3 },
+    "ALLOW_ADMIN":   { "bit": 3,  "mask": "0x00000008", "rank": 4 },
+    "ALLOW_PRIVATE": { "bit": 4,  "mask": "0x00000010", "rank": 5 },
+    "ALLOW_SECRET":  { "bit": 5,  "mask": "0x00000020", "rank": 6 },
+    "ALLOW_SYSTEM":  { "bit": 6,  "mask": "0x00000040", "rank": 7 }
+  },
+  "feature_special": {
+    "SPECIAL_NONE":     { "bit": -1, "mask": "0x00000000", "desc": "No special rule" },
+    "SPECIAL_VALIDATE": { "bit": 0,  "mask": "0x00000001", "desc": "Requires Validation" },
+    "SPECIAL_VERIFY":   { "bit": 1,  "mask": "0x00000002", "desc": "Requires Verification" },
+    "SPECIAL_SANITIZE": { "bit": 2,  "mask": "0x00000004", "desc": "Requires Sanitizing" },
+    "SPECIAL_DYNAMIC":  { "bit": 3,  "mask": "0x00000008", "desc": "Dynamic field that can update at any time" },
+    "SPECIAL_CONVERT":  { "bit": 4,  "mask": "0x00000010", "desc": "Requires conversion to different format" },
+    "SPECIAL_REQUIRED": { "bit": 5,  "mask": "0x00000020", "desc": "Required field" },
+    "SPECIAL_LOCKED":   { "bit": 6,  "mask": "0x00000040", "desc": "Locked field, can be changed by admin" },
+    "SPECIAL_IMMUTE":   { "bit": 7,  "mask": "0x00000080", "desc": "Immutable, cannot be changed by anyone" }
+  },
+  "feature_storage": {
+    "STORE_NONE":    { "bit": -1, "mask": "0x00000000", "desc": "Not stored" },
+    "STORE_ONCE":    { "bit": 0,  "mask": "0x00000001", "desc": "Can be stored once" },
+    "STORE_TEMP":    { "bit": 1,  "mask": "0x00000002", "desc": "Temporary value" },
+    "STORE_PERM":    { "bit": 2,  "mask": "0x00000004", "desc": "Permanent value" },
+    "STORE_HASH":    { "bit": 3,  "mask": "0x00000008", "desc": "Only store HASH of value" },
+    "STORE_CHKSUM":  { "bit": 4,  "mask": "0x00000010", "desc": "Store with checksum" },
+    "STORE_ENCRYPT": { "bit": 5,  "mask": "0x00000020", "desc": "Encrypted" },
+    "STORE_LOCAL":   { "bit": 6,  "mask": "0x00000040", "desc": "Stored locally" },
+    "STORE_COOKIE":  { "bit": 7,  "mask": "0x00000080", "desc": "Stored as cookie" },
+    "STORE_LOCKED":  { "bit": 8,  "mask": "0x00000100", "desc": "Locked to value" },
+    "STORE_REMOTE":  { "bit": 9,  "mask": "0x00000200", "desc": "Stored remotely" },
+    "STORE_STATE":   { "bit": 10, "mask": "0x00000400", "desc": "Store state" }
+  },
+  "feature_input": {
+    "INPUT_NONE":         { "bit": -1, "mask": "0x00000000" },
+    "INPUT_NEW":          { "bit": 0,  "mask": "0x00000001" },
+    "INPUT_READ":         { "bit": 1,  "mask": "0x00000002" },
+    "INPUT_UPDATE":       { "bit": 2,  "mask": "0x00000004" },
+    "INPUT_DELETE":       { "bit": 3,  "mask": "0x00000008" },
+    "INPUT_FIELD":        { "bit": 4,  "mask": "0x00000010" },
+    "INPUT_MULTIPLE":     { "bit": 5,  "mask": "0x00000020" },
+    "INPUT_EMULATE":      { "bit": 6,  "mask": "0x00000040" },
+    "INPUT_CURRENT":      { "bit": 7,  "mask": "0x00000080" },
+    "INPUT_REALITY":      { "bit": 8,  "mask": "0x00000100" },
+    "INPUT_LIST":         { "bit": 9,  "mask": "0x00000200" },
+    "INPUT_EMPTY":        { "bit": 14, "mask": "0x00004000" },
+    "INPUT_COMPARE":      { "bit": 17, "mask": "0x00020000" },
+    "INPUT_REFRESH":      { "bit": 19, "mask": "0x00080000" },
+    "INPUT_RELOAD":       { "bit": 20, "mask": "0x00100000" },
+    "INPUT_CHANGE_MAX_0": { "bit": 21, "mask": "0x00200000" },
+    "INPUT_CHANGE_MAX_1": { "bit": 22, "mask": "0x00400000" },
+    "INPUT_CHANGE_MAX_2": { "bit": 23, "mask": "0x00800000" },
+    "SHOW_API":           { "bit": 28, "mask": "0x10000000" },
+    "SHOW_VISUALIZER":    { "bit": 29, "mask": "0x20000000" },
+    "SHOW_META":          { "bit": 30, "mask": "0x40000000" },
+    "SHOW_DEFAULT":       { "bit": 31, "mask": "0x80000000" }
+  },
+  "slot_fields": {
+    "secrecy":     "One or more flags from feature_secrecy (e.g. ALLOW_PUBLIC | ALLOW_STAFF)",
+    "special":     "Bitmask expression from feature_special (e.g. SPECIAL_SANITIZE | SPECIAL_VERIFY)",
+    "storage":     "Bitmask expression from feature_storage (e.g. STORE_TEMP | STORE_HASH)",
+    "default":     "Default input value when omitted",
+    "payload":     "Payload value or source binding (e.g. REMOTE_ADDR, HEADER_X_FORWARDED_FOR)",
+    "allowed":     "List of explicitly allowed input values or CIDRs",
+    "denied":      "List of explicitly denied input values or CIDRs",
+    "verify":      "Named verification rule from validators",
+    "sanitize":    "Named sanitizer or raw regular expression",
+    "perms":       "Default runtime permissions from feature_input",
+    "perms_debug": "Additional permissions unlocked in debug mode",
+    "perms_demo":  "Additional permissions unlocked in demo/visualizer mode",
+    "demo_green":  "Test input resolving to State.FREE / GREEN_ALL_CLEAR",
+    "demo_orange": "Test input resolving to recoverable State.DETAINED / ORANGE_DRIFT_WARN",
+    "demo_red":    "Test input resolving to fatal State.DEFLECT / RED_LOCK_BREACH"
+  },
+  "visibility_presets": {
+    "public": {
+      "secrecy": "ALLOW_PUBLIC",
+      "special": "SPECIAL_VALIDATE | SPECIAL_VERIFY",
+      "storage": "STORE_TEMP",
+      "perms": "INPUT_READ | INPUT_UPDATE | INPUT_FIELD | SHOW_API | SHOW_VISUALIZER | SHOW_META | SHOW_DEFAULT",
+      "perms_debug": "INPUT_CURRENT | INPUT_EMULATE",
+      "perms_demo": "INPUT_EMULATE | INPUT_UPDATE | INPUT_REFRESH"
+    },
+    "guest": {
+      "secrecy": "ALLOW_GUEST",
+      "special": "SPECIAL_VALIDATE | SPECIAL_SANITIZE",
+      "storage": "STORE_TEMP | STORE_COOKIE",
+      "perms": "INPUT_READ | INPUT_FIELD | SHOW_API | SHOW_VISUALIZER | SHOW_DEFAULT",
+      "perms_debug": "INPUT_EMULATE",
+      "perms_demo": "INPUT_EMULATE | INPUT_REFRESH"
+    },
+    "staff": {
+      "secrecy": "ALLOW_STAFF",
+      "special": "SPECIAL_VALIDATE | SPECIAL_VERIFY",
+      "storage": "STORE_TEMP | STORE_LOCAL",
+      "perms": "INPUT_READ | INPUT_UPDATE | INPUT_FIELD | INPUT_CURRENT | SHOW_API | SHOW_META | SHOW_DEFAULT",
+      "perms_debug": "INPUT_REALITY | INPUT_EMULATE",
+      "perms_demo": "INPUT_EMULATE | INPUT_UPDATE"
+    },
+    "admin": {
+      "secrecy": "ALLOW_ADMIN",
+      "special": "SPECIAL_VERIFY | SPECIAL_LOCKED",
+      "storage": "STORE_PERM | STORE_REMOTE",
+      "perms": "INPUT_NEW | INPUT_READ | INPUT_UPDATE | INPUT_DELETE | INPUT_FIELD | INPUT_CURRENT | INPUT_REALITY | SHOW_API | SHOW_META | SHOW_DEFAULT",
+      "perms_debug": "INPUT_EMULATE | INPUT_RELOAD",
+      "perms_demo": "INPUT_EMULATE | INPUT_UPDATE | INPUT_RELOAD"
+    },
+    "private": {
+      "secrecy": "ALLOW_PRIVATE",
+      "special": "SPECIAL_VERIFY | SPECIAL_REQUIRED",
+      "storage": "STORE_LOCAL | STORE_ENCRYPT",
+      "perms": "INPUT_READ | INPUT_UPDATE | INPUT_FIELD | SHOW_API",
+      "perms_debug": "INPUT_CURRENT | SHOW_META",
+      "perms_demo": "INPUT_EMULATE"
+    },
+    "secret": {
+      "secrecy": "ALLOW_SECRET",
+      "special": "SPECIAL_VERIFY | SPECIAL_IMMUTE",
+      "storage": "STORE_HASH | STORE_ENCRYPT | STORE_LOCKED",
+      "perms": "INPUT_READ",
+      "perms_debug": "INPUT_COMPARE",
+      "perms_demo": "INPUT_NONE"
+    },
+    "system": {
+      "secrecy": "ALLOW_SYSTEM",
+      "special": "SPECIAL_VERIFY | SPECIAL_IMMUTE",
+      "storage": "STORE_REMOTE | STORE_STATE | STORE_LOCKED",
+      "perms": "INPUT_NONE",
+      "perms_debug": "INPUT_NONE",
+      "perms_demo": "INPUT_NONE"
+    }
+  },
+  "sanitizers": {
+    "NONE":        { "mode": "PASSTHROUGH" },
+    "TRIM":        { "mode": "STRIP" },
+    "DIGITS_ONLY": { "mode": "REPLACE", "pattern": "[^0-9]", "replacement": "", "match": "^\\d+$" },
+    "HEX_CLEAN":   { "mode": "REPLACE", "pattern": "^0x|[^0-9a-fA-F]", "replacement": "", "match": "^[0-9a-fA-F]{1,8}$" },
+    "ALNUM_SLUG":  { "mode": "REPLACE", "pattern": "[^a-zA-Z0-9_-]", "replacement": "", "match": "^[a-zA-Z0-9_-]{1,64}$" },
+    "IPV4_STRICT": { "mode": "MATCH",   "pattern": "^(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$" },
+    "IPV4_CIDR":   { "mode": "MATCH",   "pattern": "^(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:/(?:3[0-2]|[12]?\\d))?$" },
+    "ASCII_SAFE":  { "mode": "REPLACE", "pattern": "[^\\x20-\\x7E]", "replacement": "", "match": "^[\\x20-\\x7E]{1,128}$" }
+  },  
+  "validators": {
+    "U32_INT":    { "sanitize": "^\\d+$", "convert": "INT_DEC" },
+    "HEX_U32":    { "sanitize": "^0x[0-9a-fA-F]{1,8}$", "convert": "INT_HEX" },
+    "IPV4_U32":   { "sanitize": "^(?:\\d{1,3}\\.){3}\\d{1,3}$", "convert": "IPV4_TO_U32" },
+    "IPV4_CIDR":  { "sanitize": "^(?:\\d{1,3}\\.){3}\\d{1,3}(?:/\\d{1,2})?$", "convert": "IPV4_TO_U32" },
+    "ASCII_HASH": { "sanitize": "^[\\x20-\\x7E]{1,128}$", "convert": "SHA256_TRUNC32" }
+  }
+}
