@@ -411,6 +411,7 @@ export class BitlifeVM {
   constructor(profile) {
     this.profile = profile;
     this.bank = RegisterBank.fromProfile(profile);
+    this.rawContext = new Map();
   }
 
   compileStepAtomHex(step) {
@@ -422,9 +423,9 @@ export class BitlifeVM {
     buf[2] = (enc.b2_eval_valid || 0) & 0xff;
     buf[3] = (enc.b3_reg_slice || 0) & 0xff;
     let imm = 0;
-    if (step.immediate !== undefined) {
+    if (step.immediate !== undefined && step.immediate !== null) {
       imm = u32(step.immediate);
-    } else if (enc.u32_imm_ref !== undefined) {
+    } else if (enc.u32_imm_ref !== undefined && enc.u32_imm_ref !== null) {
       if (typeof enc.u32_imm_ref === "number") {
         imm = u32(enc.u32_imm_ref);
       } else if (this.bank.slots.has(enc.u32_imm_ref)) {
@@ -437,6 +438,7 @@ export class BitlifeVM {
   }
 
   hydrate(wireWords, trailerMap = {}, liveContext = {}) {
+    this.rawContext.clear();
     let wireIdx = 0;
     const seenRegs = new Set();
     for (const slot of this.bank.slots.values()) {
@@ -459,19 +461,28 @@ export class BitlifeVM {
           }
         } else if (slot.alias.includes("SALT") && "ROLLING_SALT_32" in trailerMap) {
           this.bank.writeAlias(slot.alias, trailerMap.ROLLING_SALT_32);
-        } else if (slot.alias.includes("EPOCH") && "EXPIRES_AT_EPOCH" in trailerMap) {
+        } else if ((slot.alias.includes("TTL") || slot.alias.includes("EXPIR") || slot.alias.includes("LOCK_RELEASE") || slot.alias.includes("EPOCH")) && "EXPIRES_AT_EPOCH" in trailerMap) {
           this.bank.writeAlias(slot.alias, trailerMap.EXPIRES_AT_EPOCH);
+        } else if (slot.alias.includes("WINDOW") && "WINDOW_STEP_64S" in trailerMap) {
+          this.bank.writeAlias(slot.alias, trailerMap.WINDOW_STEP_64S);
         } else if (slot.alias.includes("CANARY") && "CANARY_VECTOR_32" in trailerMap) {
           this.bank.writeAlias(slot.alias, trailerMap.CANARY_VECTOR_32);
         } else if (slot.alias.includes("UUID") && "METHOD_UUID_32" in trailerMap) {
           this.bank.writeAlias(slot.alias, trailerMap.METHOD_UUID_32);
-        } else if ((slot.alias.includes("PRESET") || slot.alias.includes("PROFILE")) && "TARGET_OBJECT_ID" in trailerMap) {
+        } else if ((slot.alias.includes("PRESET") || slot.alias.includes("PROFILE") || slot.alias.includes("TARGET")) && "TARGET_OBJECT_ID" in trailerMap) {
           this.bank.writeAlias(slot.alias, trailerMap.TARGET_OBJECT_ID);
         }
-      } else if (slot.source === "LIVE_CONTEXT" && slot.contextKey && slot.contextKey in liveContext) {
+      } else if (slot.source === "LIVE_CONTEXT" && slot.contextKey && slot.contextKey in liveContext && liveContext[slot.contextKey] !== null) {
         const raw = liveContext[slot.contextKey];
+        this.rawContext.set(slot.alias, raw);
         if (typeof raw === "string") {
-          this.bank.writeAlias(slot.alias, sha256Trunc32(raw));
+          if (/^0x[0-9a-f]+$/i.test(raw)) {
+            this.bank.writeAlias(slot.alias, parseInt(raw, 16));
+          } else if (/^\d+$/.test(raw)) {
+            this.bank.writeAlias(slot.alias, Number(raw));
+          } else {
+            this.bank.writeAlias(slot.alias, sha256Trunc32(raw));
+          }
         } else {
           this.bank.writeAlias(slot.alias, raw);
         }
@@ -479,165 +490,123 @@ export class BitlifeVM {
     }
   }
 
+  _applyTransform(transform, operandVal, saltVal, targetVal, step, liveContext) {
+    const tf = String(transform || "NONE").toUpperCase().trim();
+    const oAlias = step.operand_alias || step.target_alias;
+    const rawKey = step.raw_context_key;
+
+    if (tf === "NONE") return operandVal;
+    if (tf === "CRC32") {
+      const b = new Uint8Array(4);
+      new DataView(b.buffer).setUint32(0, u32(operandVal), false);
+      return BigInt(crc32U32(b));
+    }
+    if (tf === "SHA256_TRUNC32") {
+      let rawInput;
+      if (rawKey && rawKey in liveContext) {
+        rawInput = liveContext[rawKey];
+      } else if (this.rawContext.has(oAlias) && typeof this.rawContext.get(oAlias) === "string") {
+        rawInput = this.rawContext.get(oAlias);
+      } else {
+        const b = new Uint8Array(4);
+        new DataView(b.buffer).setUint32(0, u32(operandVal), false);
+        rawInput = b;
+      }
+      // Python parity: vm.py always passes u32(salt_val) (0 if salt_alias omitted)
+      return BigInt(sha256Trunc32(rawInput, u32(saltVal)));
+    }
+    if (tf === "SHA256_64" || tf === "SHA256_TRUNC64") {
+      let rawInput;
+      if (rawKey && rawKey in liveContext) {
+        rawInput = liveContext[rawKey];
+      } else if (this.rawContext.has(oAlias) && typeof this.rawContext.get(oAlias) === "string") {
+        rawInput = this.rawContext.get(oAlias);
+      } else {
+        const b = new Uint8Array(8);
+        new DataView(b.buffer).setBigUint64(0, BigInt(operandVal) & 0xffffffffffffffffn, false);
+        rawInput = b;
+      }
+      return sha256Trunc64(rawInput, u32(saltVal));
+    }
+    if (tf === "HMAC_SHA256_128") {
+      if (this.rawContext.has(oAlias) && typeof this.rawContext.get(oAlias) === "string") {
+        return sha256Trunc64(this.rawContext.get(oAlias), u32(saltVal));
+      }
+      const keyBytes = new Uint8Array(4);
+      new DataView(keyBytes.buffer).setUint32(0, u32(saltVal), false);
+      const msgBytes = new Uint8Array(4);
+      new DataView(msgBytes.buffer).setUint32(0, u32(operandVal), false);
+      const mac = hmacSha256(keyBytes, msgBytes);
+      return BigInt(new DataView(mac.buffer).getUint32(0, false));
+    }
+    if (tf === "MODULO_256") {
+      const val = u32(operandVal);
+      return BigInt(((val >>> 24) + ((val >>> 16) & 0xff) + ((val >>> 8) & 0xff) + (val & 0xff)) & 0xff);
+    }
+    if (tf === "ADD_ONE") return BigInt(u32(u32(operandVal) + 1));
+    if (tf === "TOTP_60S") return BigInt(totp60sU32(u32(saltVal), u32(operandVal)));
+    if (tf === "CIDR_AND") return BigInt((u32(operandVal) & u32(saltVal)) >>> 0);
+    if (tf === "XOR_MASK") return BigInt((u32(operandVal) ^ u32(saltVal)) >>> 0);
+    if (tf === "BIT_OR") return BigInt((u32(targetVal) | u32(operandVal)) >>> 0);
+    if (tf === "SHL") return BigInt((u32(operandVal) << (u32(saltVal) & 31)) >>> 0);
+    if (tf === "SHR") return BigInt((u32(operandVal) >>> (u32(saltVal) & 31)) >>> 0);
+    if (tf === "ROTL" || tf === "ROTL32") {
+      const v = u32(operandVal);
+      const s = u32(saltVal) & 31;
+      return BigInt(((v << s) | (v >>> (32 - s))) >>> 0);
+    }
+    if (tf === "ROTR" || tf === "ROTR32") {
+      const v = u32(operandVal);
+      const s = u32(saltVal) & 31;
+      return BigInt(((v >>> s) | (v << (32 - s))) >>> 0);
+    }
+    if (tf === "ADD_MOD32") return BigInt(u32(u32(targetVal) + u32(operandVal)));
+    if (tf === "SUB_MOD32") return BigInt(u32(u32(targetVal) - u32(operandVal)));
+    throw new Error(`Unknown VM transform '${transform}'.`);
+  }
+
   evaluateStep(step, liveContext = {}) {
-    const tf = String(step.transform || "NONE").toUpperCase();
     const tAlias = step.target_alias;
     const oAlias = step.operand_alias || tAlias;
     const sAlias = step.salt_alias;
-
-    if (tf === "SHA256_TRUNC32") {
-      const inAlias = oAlias || tAlias;
-      const inSlot = this.bank.slots.get(inAlias);
-      const rawInput = (inSlot && inSlot.contextKey && inSlot.contextKey in liveContext)
-        ? liveContext[inSlot.contextKey]
-        : (inAlias in liveContext ? liveContext[inAlias] : this.bank.readAlias(inAlias));
-      const salt = sAlias ? this.bank.readAlias(sAlias) : null;
-      const inVal = typeof rawInput === "string"
-        ? rawInput
-        : (() => {
-            const b = new Uint8Array(4);
-            new DataView(b.buffer).setUint32(0, u32(rawInput ?? 0), false);
-            return b;
-          })();
-      this.bank.writeAlias(tAlias, sha256Trunc32(inVal, salt));
-      return true;
-    }
-
-    if (tf === "SHA256_64" || tf === "SHA256_TRUNC64") {
-      const oSlot = this.bank.slots.get(oAlias);
-      const rawInput = (oSlot && oSlot.contextKey && oSlot.contextKey in liveContext)
-        ? String(liveContext[oSlot.contextKey])
-        : String(this.bank.readAlias(oAlias));
-      this.bank.writeAlias(tAlias, sha256Trunc64(rawInput));
-      return true;
-    }
-
-    if (tf === "HMAC_SHA256_128") {
-      const oSlot = this.bank.slots.get(oAlias);
-      const rawInput = (oSlot && oSlot.contextKey && oSlot.contextKey in liveContext)
-        ? String(liveContext[oSlot.contextKey])
-        : String(this.bank.readAlias(oAlias));
-      const keyBytes = new Uint8Array(4);
-      new DataView(keyBytes.buffer).setUint32(0, u32(sAlias ? this.bank.readAlias(sAlias) : 0), false);
-      const mac = hmacSha256(keyBytes, new TextEncoder().encode(rawInput));
-      this.bank.writeAlias(tAlias, new DataView(mac.buffer).getUint32(0, false));
-      return true;
-    }
-
-    if (tf === "CRC32") {
-      const oSlot = this.bank.slots.get(oAlias);
-      const rawInput = (oSlot && oSlot.contextKey && oSlot.contextKey in liveContext)
-        ? liveContext[oSlot.contextKey]
-        : (() => {
-            const b = new Uint8Array(4);
-            new DataView(b.buffer).setUint32(0, u32(this.bank.readAlias(oAlias)), false);
-            return b;
-          })();
-      this.bank.writeAlias(tAlias, crc32U32(rawInput));
-      return true;
-    }
-
-    if (tf === "MODULO_256") {
-      const val = u32(this.bank.readAlias(oAlias));
-      const sum = ((val >>> 24) + ((val >>> 16) & 0xff) + ((val >>> 8) & 0xff) + (val & 0xff)) & 0xff;
-      this.bank.writeAlias(tAlias, sum);
-      return true;
-    }
-
-    if (tf === "CIDR_AND") {
-      const a = BigInt(this.bank.readAlias(oAlias));
-      const b = BigInt(this.bank.readAlias(sAlias));
-      this.bank.writeAlias(tAlias, a & b);
-      return true;
-    }
-
-    if (tf === "BIT_OR") {
-      const a = BigInt(this.bank.readAlias(oAlias));
-      const b = step.immediate !== undefined ? BigInt(step.immediate) : BigInt(this.bank.readAlias(sAlias));
-      this.bank.writeAlias(tAlias, a | b);
-      return true;
-    }
-
-    if (tf === "XOR_MASK") {
-      const a = BigInt(this.bank.readAlias(oAlias));
-      const b = step.immediate !== undefined ? BigInt(step.immediate) : BigInt(this.bank.readAlias(sAlias));
-      this.bank.writeAlias(tAlias, a ^ b);
-      return true;
-    }
-
-    if (tf === "ROTL32") {
-      const v = u32(this.bank.readAlias(oAlias));
-      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
-      this.bank.writeAlias(tAlias, ((v << s) | (v >>> (32 - s))) >>> 0);
-      return true;
-    }
-
-    if (tf === "ROTR32") {
-      const v = u32(this.bank.readAlias(oAlias));
-      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
-      this.bank.writeAlias(tAlias, ((v >>> s) | (v << (32 - s))) >>> 0);
-      return true;
-    }
-
-    if (tf === "SHL") {
-      const v = u32(this.bank.readAlias(oAlias));
-      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
-      this.bank.writeAlias(tAlias, (v << s) >>> 0);
-      return true;
-    }
-
-    if (tf === "SHR") {
-      const v = u32(this.bank.readAlias(oAlias));
-      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
-      this.bank.writeAlias(tAlias, (v >>> s) >>> 0);
-      return true;
-    }
-
-    if (tf === "ADD_ONE") {
-      this.bank.writeAlias(tAlias, u32(Number(this.bank.readAlias(oAlias)) + 1));
-      return true;
-    }
-
-    if (tf === "ADD_MOD32") {
-      const a = u32(this.bank.readAlias(oAlias));
-      const b = step.immediate !== undefined ? u32(step.immediate) : u32(this.bank.readAlias(sAlias));
-      this.bank.writeAlias(tAlias, u32(a + b));
-      return true;
-    }
-
-    if (tf === "SUB_MOD32") {
-      const a = u32(this.bank.readAlias(oAlias));
-      const b = step.immediate !== undefined ? u32(step.immediate) : u32(this.bank.readAlias(sAlias));
-      this.bank.writeAlias(tAlias, u32(a - b));
-      return true;
-    }
-
-    if (tf === "TOTP_60S") {
-      const inAlias = oAlias || tAlias;
-      const inSlot = this.bank.slots.get(inAlias);
-      const epochRaw = liveContext.unix_epoch
-        ?? (inSlot && inSlot.contextKey && inSlot.contextKey in liveContext ? liveContext[inSlot.contextKey] : undefined)
-        ?? this.bank.readAlias(inAlias);
-      const seedRaw = sAlias
-        ? (sAlias in liveContext ? liveContext[sAlias] : this.bank.readAlias(sAlias))
-        : (step.immediate ?? inSlot?.defaultValue ?? 0);
-      this.bank.writeAlias(tAlias, totp60sU32(u32(seedRaw ?? 0), u32(epochRaw ?? 0)));
-      return true;
-    }
-
-    const left = BigInt(this.bank.readAlias(tAlias));
-    const right = step.immediate !== undefined ? BigInt(step.immediate) : BigInt(this.bank.readAlias(oAlias));
+    const transform = String(step.transform || "NONE");
+    const tfUpper = transform.toUpperCase();
     const lex = step.lexicon || {};
+
+    const targetVal = BigInt(this.bank.readAlias(tAlias));
+    const operandVal = BigInt(this.bank.readAlias(oAlias));
+    const saltVal = sAlias ? BigInt(this.bank.readAlias(sAlias)) : 0n;
+
+    const aluTransforms = new Set([
+      "CIDR_AND", "XOR_MASK", "BIT_OR", "SHL", "SHR",
+      "ROTL", "ROTR", "ROTL32", "ROTR32", "ADD_MOD32", "SUB_MOD32", "ADD_ONE",
+    ]);
+    const hasComparator =
+      ("Compares" in lex || "Operators" in lex || "Evaluation" in lex) &&
+      !aluTransforms.has(tfUpper);
+
+    if (tfUpper !== "NONE" && !hasComparator) {
+      const computed = this._applyTransform(transform, operandVal, saltVal, targetVal, step, liveContext);
+      this.bank.writeAlias(tAlias, computed);
+      return true;
+    }
+
+    const lhs =
+      tfUpper !== "NONE"
+        ? this._applyTransform(transform, operandVal, saltVal, targetVal, step, liveContext)
+        : targetVal;
+    const hasImm = "immediate" in step && step.immediate !== undefined && step.immediate !== null;
+    const rhs = hasImm ? BigInt(step.immediate) : operandVal;
+
     const op = lex.Operators || "";
     const cmpOp = lex.Compares || "";
     const evalOp = lex.Evaluation || "";
     const shiftOp = lex.Shifts || "";
     const arithOp = lex.Arithmics || "";
 
-    // 1. Arithmics mutations when paired with no comparison
     if (arithOp && !op && !cmpOp) {
-      const a = u32(left);
-      const b = u32(right);
+      const a = u32(lhs);
+      const b = u32(rhs);
       if (arithOp === "ADD") { this.bank.writeAlias(tAlias, u32(a + b)); return true; }
       if (arithOp === "INC" || arithOp === "UP") { this.bank.writeAlias(tAlias, u32(a + 1)); return true; }
       if (arithOp === "SUB") { this.bank.writeAlias(tAlias, u32(a - b)); return true; }
@@ -646,74 +615,41 @@ export class BitlifeVM {
       if (arithOp === "DIVIDE") { if (b === 0) return false; this.bank.writeAlias(tAlias, Math.floor(a / b) >>> 0); return true; }
     }
 
-    // 2. Bitwise Shifts & containment masks (fixes 11_bitshift_love Shifts.AND + Operators.IN)
-    if (shiftOp === "AND") {
-      const masked = (u32(left) & u32(right)) >>> 0;
-      if (!op && !cmpOp && !evalOp) {
-        this.bank.writeAlias(tAlias, masked);
-        return true;
-      }
+    if (shiftOp === "AND" && !op && !cmpOp) {
+      const masked = (u32(lhs) & u32(rhs)) >>> 0;
       if (evalOp === "ZERO") return masked === 0;
       if (evalOp === "NON") return masked !== 0;
-      return masked === u32(right);
-    }
-    if (op === "INCLUDES") {
-      return ((u32(left) & u32(right)) >>> 0) === u32(right);
-    }
-    if (shiftOp === "XOR") {
-      const xored = (u32(left) ^ u32(right)) >>> 0;
-      if (evalOp === "ZERO") return xored === 0;
-      if (evalOp === "NON") return xored !== 0;
-      this.bank.writeAlias(tAlias, xored);
-      return true;
-    }
-    if (shiftOp === "OR") {
-      const ored = (u32(left) | u32(right)) >>> 0;
-      this.bank.writeAlias(tAlias, ored);
-      return true;
-    }
-    if (shiftOp === "INVERT") {
-      this.bank.writeAlias(tAlias, (~u32(left)) >>> 0);
-      return true;
-    }
-    if (shiftOp === "SHL") {
-      this.bank.writeAlias(tAlias, (u32(left) << (u32(right) & 31)) >>> 0);
-      return true;
-    }
-    if (shiftOp === "SHR") {
-      this.bank.writeAlias(tAlias, (u32(left) >>> (u32(right) & 31)) >>> 0);
-      return true;
+      return masked === u32(rhs);
     }
 
-    // 3. Relational Operators, Compares & Evaluation flags
-    // 3. Relational Operators, Compares & Evaluation flags
-    if (cmpOp === "NOT_EQUAL" || cmpOp === "APART" || cmpOp === "DIFFERENT" || op === "OUT") return left !== right;
-    if (cmpOp === "GREATER" || evalOp === "HIGHER" || evalOp === "ABOVE") return left > right;
-    if (cmpOp === "LESS" || evalOp === "LOWER" || evalOp === "BELOW") return left < right;
-    if (cmpOp === "GREATER_EQUAL") return left >= right;
-    if (cmpOp === "LESS_EQUAL") return left <= right;
-    if (op === "BIGGER") return evalOp === "EQUAL" ? left >= right : left > right;
-    if (op === "LESSER") return evalOp === "EQUAL" ? left <= right : left < right;
-    if (op === "INCLUDES") return ((u32(left) & u32(right)) >>> 0) === u32(right);
-    if (op === "IN" && step.immediate === undefined) {
-      return ((u32(left) & u32(right)) >>> 0) === u32(right);
-    }
-    if (op === "EXCLUDES") return ((u32(left) & u32(right)) >>> 0) === 0;
+    if (cmpOp === "NOT_EQUAL" || cmpOp === "APART" || cmpOp === "DIFFERENT" || op === "OUT") return lhs !== rhs;
+    if (cmpOp === "GREATER" || evalOp === "HIGHER" || evalOp === "ABOVE") return lhs > rhs;
+    if (cmpOp === "LESS" || evalOp === "LOWER" || evalOp === "BELOW") return lhs < rhs;
+    if (cmpOp === "GREATER_EQUAL") return lhs >= rhs;
+    if (cmpOp === "LESS_EQUAL") return lhs <= rhs;
+
+    if (op === "MIN") return evalOp === "ABOVE" && step.strict ? lhs > rhs : lhs >= rhs;
+    if (op === "MAX") return evalOp === "BELOW" && step.strict ? lhs < rhs : lhs <= rhs;
+    if (op === "BIGGER") return evalOp === "EQUAL" ? lhs >= rhs : lhs > rhs;
+    if (op === "LESSER") return evalOp === "EQUAL" ? lhs <= rhs : lhs < rhs;
+    if (op === "INCLUDES") return ((u32(lhs) & u32(rhs)) >>> 0) === u32(rhs);
+    if (op === "EXCLUDES") return ((u32(lhs) & u32(rhs)) >>> 0) === 0;
     if (op === "BETWEEN") {
-      const hi = sAlias ? BigInt(this.bank.readAlias(sAlias)) : right;
-      return left >= right && left <= hi;
+      const hi = sAlias ? saltVal : rhs;
+      return lhs >= rhs && lhs <= hi;
     }
-    if (evalOp === "ZERO") return left === 0n;
-    if (evalOp === "NON") return left !== 0n;
-    return left === right;
-  }
+    if (evalOp === "ZERO") return lhs === 0n;
+    if (evalOp === "NON") return lhs !== 0n;
 
+    return lhs === rhs;
+  }
 
   execute(liveContext = {}) {
     const trace = [];
     const failedBranches = [];
     const pipelines = this.profile.execution_pipelines || [];
-    const primaryPipelines = pipelines.filter((p) => p.group_mode !== "OPTIONAL_FALLBACK");
+    const primaryPipelines = pipelines.filter((p) => (p.group_mode || "CHAIN_ALL") !== "OPTIONAL_FALLBACK");
+    const pipelineById = new Map(pipelines.map((p) => [p.pipeline_id, p]));
 
     for (const pipe of primaryPipelines) {
       const groupMode = pipe.group_mode || "CHAIN_ALL";
@@ -755,7 +691,7 @@ export class BitlifeVM {
         valid: true,
         vm_state: "State.FREE",
         polyamoric_state: "GREEN_ALL_CLEAR",
-        action_code: "GRANT_ACCESS",
+        action_code: "ALLOW",
         triggered_branch: null,
         trace,
         registers: this.bank.dumpHex(),
@@ -763,14 +699,55 @@ export class BitlifeVM {
       };
     }
 
-    const activeBranchKey =
+    let activeBranchKey =
       failedBranches.length === primaryPipelines.length &&
       primaryPipelines.length > 1 &&
       ratchet.compound_all_fail_branch
         ? ratchet.compound_all_fail_branch
         : failedBranches[0];
 
-    const br = branches[activeBranchKey] || branches.DEFAULT_DEFLECT || {};
+    const defaultDeflect = {
+      action_code: "HONEY_SNARE",
+      vm_state: "State.DEFLECT",
+      polyamoric_state: "HONEY_SNARE_DEFLECT",
+    };
+    let br = branches[activeBranchKey] || branches.DEFAULT_DEFLECT || defaultDeflect;
+
+    // Run OPTIONAL_FALLBACK pipeline if declared by the triggered failure branch
+    if (br.fallback_pipeline && pipelineById.has(br.fallback_pipeline)) {
+      const fbPipe = pipelineById.get(br.fallback_pipeline);
+      const fbSteps = fbPipe.steps || [];
+      let fbPassed = 0;
+      for (const st of fbSteps) {
+        const ok = this.evaluateStep(st, liveContext);
+        trace.push({
+          pipeline_id: fbPipe.pipeline_id,
+          step_id: st.step_id,
+          atom_hex: this.compileStepAtomHex(st),
+          transform: st.transform || "NONE",
+          passed: ok,
+        });
+        if (ok) fbPassed++;
+      }
+      const fbOk = fbPassed === fbSteps.length;
+      activeBranchKey = fbOk ? (fbPipe.on_pass_action || "Grants.GRANT") : (fbPipe.on_fail_branch || activeBranchKey);
+      if (activeBranchKey in branches) {
+        br = branches[activeBranchKey] || branches.DEFAULT_DEFLECT || defaultDeflect;
+      } else if (fbOk) {
+        this.bank.writeReg(0, 1);
+        return {
+          valid: true,
+          vm_state: "State.FREE",
+          polyamoric_state: "GREEN_ALL_CLEAR",
+          action_code: "ALLOW_FALLBACK",
+          triggered_branch: null,
+          trace,
+          registers: this.bank.dumpHex(),
+          aliases: this.bank.dumpAliases(),
+        };
+      }
+    }
+
     const vmState = br.vm_state || "State.DEFLECT";
     const defaultPoly =
       vmState === "State.DETAINED"
@@ -792,6 +769,9 @@ export class BitlifeVM {
     };
   }
 }
+
+
+
 
 export class PolyAmoric {
   static COLORS = {
