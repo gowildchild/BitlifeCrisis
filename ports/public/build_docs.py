@@ -378,9 +378,15 @@ def build_all(out_dir: pathlib.Path) -> None:
         ("Spec", "/api/spec/btlc_perpetual.json", MASTER / "btlc_perpetual.json"),
         ("Spec", "/api/spec/btlc_profile.schema.json", MASTER / "btlc_profile.schema.json"),
     ]
+    seen_vectors = {
+        vp.name: vp
+        for folder in (BTLC_DIR / "vectors", api_dir / "vectors")
+        if folder.exists()
+        for vp in sorted(folder.glob("*.json"))
+    }
     vector_files = [
-        ("Vectors", f"/api/vectors/{vp.name}", vp)
-        for vp in sorted((BTLC_DIR / "vectors").glob("*.json"))
+        ("Vectors", f"/api/vectors/{name}", path)
+        for name, path in sorted(seen_vectors.items())
     ]
 
     openapi_paths = {
