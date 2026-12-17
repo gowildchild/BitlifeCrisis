@@ -34,6 +34,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify JS ABI parity against test vectors
+        run: node ports/lang/js/verify_vectors.mjs
+
       - name: Assemble _site (keep docs/ + auto-build visualizer catalog)
         run: |
           mkdir -p _site/visualizer/js _site/visualizer/templates _site/visualizer/spec _site/visualizer/vectors
