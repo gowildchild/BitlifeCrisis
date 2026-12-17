@@ -2,6 +2,43 @@
  * BitlifeCrisis (btlc) — Zero-Dependency JavaScript ABI Runtime (v0.1.19+)
  * 1:1 Cross-Language Parity with Python master/btlc/ (PC1 Wire Format & >BBBBI Atoms)
  */
+import crypto from "node:crypto";
+
+export function hkdfSha256(ikmBytes, saltBytes, infoStr = "btlc-aead-v1", length = 32) {
+  const zeroSalt = new Uint8Array(32);
+  const prk = hmacSha256(saltBytes && saltBytes.length ? saltBytes : zeroSalt, ikmBytes);
+  const infoBytes = new TextEncoder().encode(infoStr);
+  const out = new Uint8Array(length);
+  let t = new Uint8Array(0);
+  let offset = 0;
+  let counter = 1;
+  while (offset < length) {
+    const msg = new Uint8Array(t.length + infoBytes.length + 1);
+    msg.set(t);
+    msg.set(infoBytes, t.length);
+    msg[msg.length - 1] = counter++;
+    t = hmacSha256(prk, msg);
+    const take = Math.min(t.length, length - offset);
+    out.set(t.subarray(0, take), offset);
+    offset += take;
+  }
+  return out;
+}
+
+function aes256GcmEncrypt(key32, nonce12, plaintext, aad) {
+  const cipher = crypto.createCipheriv("aes-256-gcm", key32, nonce12);
+  if (aad && aad.length) cipher.setAAD(aad);
+  const ct = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return { ct: new Uint8Array(ct), tag: new Uint8Array(tag) };
+}
+
+function aes256GcmDecrypt(key32, nonce12, ciphertext, tag16, aad) {
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key32, nonce12);
+  if (aad && aad.length) decipher.setAAD(aad);
+  decipher.setAuthTag(tag16);
+  return new Uint8Array(Buffer.concat([decipher.update(ciphertext), decipher.final()]));
+}
 
 const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -296,10 +333,11 @@ const POLYFIELD_ORDER = [
 ];
 
 export class PolyCrisisEnvelope {
-  static pack(profile, wireWords, trailerValues = {}) {
+  static pack(profile, wireWords, trailerValues = {}, masterSecret = null) {
     const env = profile.envelope || {};
     const zones = env.zones || {};
     const magic = parseInt(env.magic_hex || "4152", 16) & 0xffff;
+    const useAead = (env.crypto || []).includes("AEAD_ENVELOPE");
 
     let sizeFlag = 0;
     for (const f of env.polysize_flags || []) {
@@ -315,45 +353,74 @@ export class PolyCrisisEnvelope {
       }
     }
 
-    const headerLen = 16;
-    const bodyWordCount = wireWords.length + orderedTrailer.length;
-    const totalLen = headerLen + bodyWordCount * 4 + 4; // +4 CRC32
-    const buf = new Uint8Array(totalLen);
-    const view = new DataView(buf.buffer);
+    const rawWordBytes = new Uint8Array(wireWords.length * 4);
+    const rwView = new DataView(rawWordBytes.buffer);
+    wireWords.forEach((w, idx) => rwView.setUint32(idx * 4, u32(w), false));
 
-    view.setUint16(0, magic, false);
-    buf[2] = sizeFlag & 0xff;
-    buf[3] = (zones.system_words || 0) & 0xff;
-    buf[4] = (zones.prep_words || 0) & 0xff;
-    buf[5] = (zones.step_count || 0) & 0xff;
-    buf[6] = (zones.provision_words || 0) & 0xff;
-    buf[7] = (zones.usage_words || 0) & 0xff;
-    view.setUint32(8, fieldMask >>> 0, false);
-    view.setUint16(12, wireWords.length & 0xffff, false);
-    buf[14] = 0x00;
+    const trailerBytes = new Uint8Array(orderedTrailer.length * 4);
+    const trView = new DataView(trailerBytes.buffer);
+    orderedTrailer.forEach((tw, idx) => trView.setUint32(idx * 4, u32(tw), false));
 
-    let cursor = headerLen;
-    for (const w of wireWords) {
-      view.setUint32(cursor, u32(w), false);
-      cursor += 4;
+    const headerPrefix = new Uint8Array(15);
+    const hpView = new DataView(headerPrefix.buffer);
+    hpView.setUint16(0, magic, false);
+    headerPrefix[2] = sizeFlag & 0xff;
+    headerPrefix[3] = (zones.system_words || 0) & 0xff;
+    headerPrefix[4] = (zones.prep_words || 0) & 0xff;
+    headerPrefix[5] = (zones.step_count || 0) & 0xff;
+    headerPrefix[6] = (zones.provision_words || 0) & 0xff;
+    headerPrefix[7] = (zones.usage_words || 0) & 0xff;
+    hpView.setUint32(8, fieldMask >>> 0, false);
+    hpView.setUint16(12, wireWords.length & 0xffff, false);
+    headerPrefix[14] = useAead ? 0x01 : 0x00;
+
+    let bodyBytes = rawWordBytes;
+    if (useAead) {
+      const secretBytes = typeof masterSecret === "string"
+        ? new TextEncoder().encode(masterSecret)
+        : (masterSecret || new TextEncoder().encode("btlc-default-dev-key"));
+      const saltVal = u32(trailerValues.ROLLING_SALT_32 ?? trailerValues.NONCE_32 ?? 0);
+      const nonceVal = u32(trailerValues.NONCE_32 ?? 0x13579bdf);
+      const nonce12 = new Uint8Array(12);
+      const nView = new DataView(nonce12.buffer);
+      nView.setUint32(0, nonceVal, false);
+      nView.setUint32(4, saltVal, false);
+      nView.setUint32(8, wireWords.length >>> 0, false);
+
+      const saltBuf = new Uint8Array(4);
+      new DataView(saltBuf.buffer).setUint32(0, saltVal, false);
+      const aeadKey = hkdfSha256(secretBytes, saltBuf, "btlc-aead-v1", 32);
+
+      const aad = new Uint8Array(15 + trailerBytes.length);
+      aad.set(headerPrefix);
+      aad.set(trailerBytes, 15);
+
+      const { ct, tag } = aes256GcmEncrypt(aeadKey, nonce12, rawWordBytes, aad);
+      bodyBytes = new Uint8Array(12 + ct.length + 16);
+      bodyBytes.set(nonce12, 0);
+      bodyBytes.set(ct, 12);
+      bodyBytes.set(tag, 12 + ct.length);
     }
-    for (const tw of orderedTrailer) {
-      view.setUint32(cursor, u32(tw), false);
-      cursor += 4;
-    }
 
-    // Python parity: MODULO_256 over header_prefix (0..14) + body_and_trailer (16..cursor-1)
     let modSum = 0;
-    for (let i = 0; i < 15; i++) modSum = (modSum + buf[i]) & 0xff;
-    for (let i = 16; i < cursor; i++) modSum = (modSum + buf[i]) & 0xff;
-    buf[15] = modSum;
+    for (let i = 0; i < headerPrefix.length; i++) modSum = (modSum + headerPrefix[i]) & 0xff;
+    for (let i = 0; i < bodyBytes.length; i++) modSum = (modSum + bodyBytes[i]) & 0xff;
+    for (let i = 0; i < trailerBytes.length; i++) modSum = (modSum + trailerBytes[i]) & 0xff;
 
+    const totalLen = 16 + bodyBytes.length + trailerBytes.length + 4;
+    const buf = new Uint8Array(totalLen);
+    buf.set(headerPrefix, 0);
+    buf[15] = modSum;
+    buf.set(bodyBytes, 16);
+    buf.set(trailerBytes, 16 + bodyBytes.length);
+
+    const cursor = 16 + bodyBytes.length + trailerBytes.length;
     const crc = crc32Bytes(buf.subarray(0, cursor));
-    view.setUint32(cursor, crc, false);
+    new DataView(buf.buffer).setUint32(cursor, crc, false);
     return `PC1.${bytesToHex(buf)}`;
   }
 
-  static unpack(tokenStr) {
+  static unpack(tokenStr, masterSecret = null) {
     try {
       const cleanHex = tokenStr.trim().replace(/^PC1\./i, "");
       const buf = hexToBytes(cleanHex);
@@ -385,21 +452,75 @@ export class PolyCrisisEnvelope {
       const fieldMask = view.getUint32(8, false);
       const wireCount = view.getUint16(12, false);
       const encFlag = buf[14];
+      const useAead = (encFlag & 1) !== 0;
 
-      let cursor = 16;
-      const wireWords = [];
-      for (let i = 0; i < wireCount; i++) {
-        wireWords.push(view.getUint32(cursor, false));
-        cursor += 4;
-      }
-      const trailerMap = {};
+      const orderedNames = [];
       for (const [fname, bit] of POLYFIELD_ORDER) {
-        if ((fieldMask & bit) !== 0 && cursor + 4 <= buf.length - 4) {
-          trailerMap[fname] = view.getUint32(cursor, false);
-          cursor += 4;
+        if ((fieldMask & bit) !== 0) orderedNames.push(fname);
+      }
+
+      const trailerByteLen = orderedNames.length * 4;
+      const payloadAndTrailer = buf.subarray(16, buf.length - 4);
+      if (payloadAndTrailer.length < trailerByteLen) {
+        return { valid: false, reason: "TRUNCATED_TRAILER" };
+      }
+
+      const bodyBytes = payloadAndTrailer.subarray(0, payloadAndTrailer.length - trailerByteLen);
+      const trailerBytes = payloadAndTrailer.subarray(payloadAndTrailer.length - trailerByteLen);
+      const trailerView = new DataView(trailerBytes.buffer, trailerBytes.byteOffset, trailerBytes.byteLength);
+      const trailerMap = {};
+      orderedNames.forEach((fname, idx) => {
+        trailerMap[fname] = trailerView.getUint32(idx * 4, false);
+      });
+
+      let plainWordsBytes = bodyBytes;
+      if (useAead) {
+        if (bodyBytes.length < 28 + wireCount * 4) {
+          return { valid: false, reason: "TRUNCATED_AEAD_BODY" };
+        }
+        const nonce12 = bodyBytes.subarray(0, 12);
+        const ct = bodyBytes.subarray(12, bodyBytes.length - 16);
+        const tag16 = bodyBytes.subarray(bodyBytes.length - 16);
+        const secretBytes = typeof masterSecret === "string"
+          ? new TextEncoder().encode(masterSecret)
+          : (masterSecret || new TextEncoder().encode("btlc-default-dev-key"));
+        const saltVal = u32(trailerMap.ROLLING_SALT_32 ?? trailerMap.NONCE_32 ?? 0);
+        const saltBuf = new Uint8Array(4);
+        new DataView(saltBuf.buffer).setUint32(0, saltVal, false);
+        const aeadKey = hkdfSha256(secretBytes, saltBuf, "btlc-aead-v1", 32);
+
+        const aad = new Uint8Array(15 + trailerBytes.length);
+        aad.set(buf.subarray(0, 15));
+        aad.set(trailerBytes, 15);
+        try {
+          plainWordsBytes = aes256GcmDecrypt(aeadKey, nonce12, ct, tag16, aad);
+        } catch {
+          return { valid: false, reason: "AEAD_TAG_TAMPER" };
         }
       }
-      return { valid: true, reason: "OK", magic, sizeFlag, zones, fieldMask, encFlag, wireWords, trailerMap };
+
+      if (plainWordsBytes.length !== wireCount * 4) {
+        return { valid: false, reason: "WIRE_WORD_COUNT_MISMATCH" };
+      }
+
+      const pwView = new DataView(plainWordsBytes.buffer, plainWordsBytes.byteOffset, plainWordsBytes.byteLength);
+      const wireWords = [];
+      for (let i = 0; i < wireCount; i++) {
+        wireWords.push(pwView.getUint32(i * 4, false));
+      }
+
+      return {
+        valid: true,
+        reason: "OK",
+        magic,
+        sizeFlag,
+        zones,
+        fieldMask,
+        encFlag,
+        encrypted: useAead,
+        wireWords,
+        trailerMap,
+      };
     } catch (err) {
       return { valid: false, reason: err.message };
     }
