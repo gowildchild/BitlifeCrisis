@@ -185,13 +185,13 @@ def build_all(out_dir: pathlib.Path) -> None:
     (api_dir / "spec").mkdir(parents=True, exist_ok=True)
     (api_dir / "vectors").mkdir(parents=True, exist_ok=True)
 
-    cfg = load_json(BTLC_DIR / "btlc_config.json")
+    cfg = load_json(MASTER / "btlc_config.json") or load_json(BTLC_DIR / "btlc_config.json")
     manifest = load_json(MASTER / "btlc_manifest.json")
     lexicon = load_json(MASTER / "btlc_lexicon.json")
     poly = load_json(MASTER / "btlc_polycrisis.json")
 
     meta_cfg = cfg.get("meta", {})
-    version = meta_cfg.get("version", "0.1.21")
+    version = meta_cfg.get("version") or manifest.get("meta", {}).get("version", "0.1.22")
     author = meta_cfg.get("author", "Gunther Voet")
     repo_url = meta_cfg.get("repository", "https://github.com/gowildchild/BitlifeCrisis")
 
