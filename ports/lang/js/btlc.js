@@ -1,9 +1,7 @@
 /**
- * BitlifeCrisis (btlc) — Zero-Dependency JavaScript ABI Runtime (v0.1.19+)
+ * BitlifeCrisis (btlc) — Zero-Dependency JavaScript ABI Runtime (v0.1.21+)
  * 1:1 Cross-Language Parity with Python master/btlc/ (PC1 Wire Format & >BBBBI Atoms)
  */
-import crypto from "node:crypto";
-
 export function hkdfSha256(ikmBytes, saltBytes, infoStr = "btlc-aead-v1", length = 32) {
   const zeroSalt = new Uint8Array(32);
   const prk = hmacSha256(saltBytes && saltBytes.length ? saltBytes : zeroSalt, ikmBytes);
@@ -25,20 +23,147 @@ export function hkdfSha256(ikmBytes, saltBytes, infoStr = "btlc-aead-v1", length
   return out;
 }
 
+const AES_SBOX = new Uint8Array([
+  0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+  0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+  0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+  0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+  0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+  0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+  0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+  0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+  0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+  0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+  0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+  0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+  0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+  0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+  0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+  0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16,
+]);
+const AES_RCON = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36];
+const xtime = (a) => ((a & 0x80) ? (((a << 1) ^ 0x1b) & 0xff) : ((a << 1) & 0xff));
+
+function aes256ExpandKey(key32) {
+  const w = new Uint8Array(240);
+  w.set(key32);
+  for (let i = 8; i < 60; i++) {
+    const off = i * 4, prev = (i - 1) * 4;
+    let t0 = w[prev], t1 = w[prev + 1], t2 = w[prev + 2], t3 = w[prev + 3];
+    if (i % 8 === 0) {
+      const nt0 = AES_SBOX[t1] ^ AES_RCON[(i >> 3) - 1];
+      t1 = AES_SBOX[t2]; t2 = AES_SBOX[t3]; t3 = AES_SBOX[t0]; t0 = nt0;
+    } else if (i % 8 === 4) {
+      t0 = AES_SBOX[t0]; t1 = AES_SBOX[t1]; t2 = AES_SBOX[t2]; t3 = AES_SBOX[t3];
+    }
+    const base = (i - 8) * 4;
+    w[off] = w[base] ^ t0; w[off + 1] = w[base + 1] ^ t1;
+    w[off + 2] = w[base + 2] ^ t2; w[off + 3] = w[base + 3] ^ t3;
+  }
+  return w;
+}
+
+function aes256EncryptBlock(block16, rk) {
+  const s = new Uint8Array(16);
+  for (let i = 0; i < 16; i++) s[i] = block16[i] ^ rk[i];
+  for (let rnd = 1; rnd <= 14; rnd++) {
+    const sb = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) sb[i] = AES_SBOX[s[i]];
+    s[0] = sb[0];  s[1] = sb[5];  s[2] = sb[10]; s[3] = sb[15];
+    s[4] = sb[4];  s[5] = sb[9];  s[6] = sb[14]; s[7] = sb[3];
+    s[8] = sb[8];  s[9] = sb[13]; s[10] = sb[2]; s[11] = sb[7];
+    s[12] = sb[12]; s[13] = sb[1]; s[14] = sb[6]; s[15] = sb[11];
+    if (rnd < 14) {
+      for (let c = 0; c < 16; c += 4) {
+        const a0 = s[c], a1 = s[c + 1], a2 = s[c + 2], a3 = s[c + 3];
+        const t = a0 ^ a1 ^ a2 ^ a3;
+        s[c] ^= t ^ xtime(a0 ^ a1); s[c + 1] ^= t ^ xtime(a1 ^ a2);
+        s[c + 2] ^= t ^ xtime(a2 ^ a3); s[c + 3] ^= t ^ xtime(a3 ^ a0);
+      }
+    }
+    const rOff = rnd * 16;
+    for (let i = 0; i < 16; i++) s[i] ^= rk[rOff + i];
+  }
+  return s;
+}
+
+function ghash(hBytes, aad, ciphertext) {
+  const vH = new DataView(hBytes.buffer, hBytes.byteOffset, 16);
+  const h = (vH.getBigUint64(0, false) << 64n) | vH.getBigUint64(8, false);
+  let y = 0n;
+  for (const seg of [aad || new Uint8Array(0), ciphertext]) {
+    const pad = seg.length % 16 === 0 ? seg : (() => {
+      const p = new Uint8Array(seg.length + (16 - (seg.length % 16)));
+      p.set(seg); return p;
+    })();
+    for (let i = 0; i < pad.length; i += 16) {
+      const v = new DataView(pad.buffer, pad.byteOffset + i, 16);
+      let x = y ^ ((v.getBigUint64(0, false) << 64n) | v.getBigUint64(8, false));
+      let z = 0n, vv = h;
+      for (let b = 127n; b >= 0n; b--) {
+        if ((x >> b) & 1n) z ^= vv;
+        vv = (vv & 1n) ? ((vv >> 1n) ^ 0xe1000000000000000000000000000000n) : (vv >> 1n);
+      }
+      y = z;
+    }
+  }
+  let x = y ^ ((BigInt((aad ? aad.length : 0) * 8) << 64n) | BigInt(ciphertext.length * 8));
+  let z = 0n, vv = h;
+  for (let b = 127n; b >= 0n; b--) {
+    if ((x >> b) & 1n) z ^= vv;
+    vv = (vv & 1n) ? ((vv >> 1n) ^ 0xe1000000000000000000000000000000n) : (vv >> 1n);
+  }
+  const out = new Uint8Array(16);
+  const ov = new DataView(out.buffer);
+  ov.setBigUint64(0, (z >> 64n) & 0xffffffffffffffffn, false);
+  ov.setBigUint64(8, z & 0xffffffffffffffffn, false);
+  return out;
+}
+
+function inc32Ctr(iv16) {
+  const next = new Uint8Array(iv16);
+  const v = new DataView(next.buffer);
+  v.setUint32(12, (v.getUint32(12, false) + 1) >>> 0, false);
+  return next;
+}
+
 function aes256GcmEncrypt(key32, nonce12, plaintext, aad) {
-  const cipher = crypto.createCipheriv("aes-256-gcm", key32, nonce12);
-  if (aad && aad.length) cipher.setAAD(aad);
-  const ct = Buffer.concat([cipher.update(plaintext), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return { ct: new Uint8Array(ct), tag: new Uint8Array(tag) };
+  const rk = aes256ExpandKey(key32);
+  const h = aes256EncryptBlock(new Uint8Array(16), rk);
+  const j0 = new Uint8Array(16); j0.set(nonce12); j0[15] = 1;
+  let ctr = inc32Ctr(j0);
+  const ct = new Uint8Array(plaintext.length);
+  for (let i = 0; i < plaintext.length; i += 16) {
+    const stream = aes256EncryptBlock(ctr, rk);
+    for (let j = i; j < Math.min(plaintext.length, i + 16); j++) ct[j] = plaintext[j] ^ stream[j - i];
+    ctr = inc32Ctr(ctr);
+  }
+  const s = ghash(h, aad, ct);
+  const j0Enc = aes256EncryptBlock(j0, rk);
+  const tag = new Uint8Array(16);
+  for (let i = 0; i < 16; i++) tag[i] = s[i] ^ j0Enc[i];
+  return { ct, tag };
 }
 
 function aes256GcmDecrypt(key32, nonce12, ciphertext, tag16, aad) {
-  const decipher = crypto.createDecipheriv("aes-256-gcm", key32, nonce12);
-  if (aad && aad.length) decipher.setAAD(aad);
-  decipher.setAuthTag(tag16);
-  return new Uint8Array(Buffer.concat([decipher.update(ciphertext), decipher.final()]));
+  const rk = aes256ExpandKey(key32);
+  const h = aes256EncryptBlock(new Uint8Array(16), rk);
+  const j0 = new Uint8Array(16); j0.set(nonce12); j0[15] = 1;
+  const s = ghash(h, aad, ciphertext);
+  const j0Enc = aes256EncryptBlock(j0, rk);
+  let diff = 0;
+  for (let i = 0; i < 16; i++) diff |= (s[i] ^ j0Enc[i]) ^ tag16[i];
+  if (diff !== 0) throw new Error("AES-256-GCM authentication tag mismatch.");
+  let ctr = inc32Ctr(j0);
+  const out = new Uint8Array(ciphertext.length);
+  for (let i = 0; i < ciphertext.length; i += 16) {
+    const stream = aes256EncryptBlock(ctr, rk);
+    for (let j = i; j < Math.min(ciphertext.length, i + 16); j++) out[j] = ciphertext[j] ^ stream[j - i];
+    ctr = inc32Ctr(ctr);
+  }
+  return out;
 }
+
 
 const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
