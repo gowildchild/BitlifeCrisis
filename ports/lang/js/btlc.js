@@ -486,16 +486,17 @@ export class BitlifeVM {
     const sAlias = step.salt_alias;
 
     if (tf === "SHA256_TRUNC32") {
-      const oSlot = this.bank.slots.get(oAlias);
-      const rawInput = (oSlot && oSlot.contextKey && oSlot.contextKey in liveContext)
-        ? liveContext[oSlot.contextKey]
-        : this.bank.readAlias(oAlias);
+      const inAlias = oAlias || tAlias;
+      const inSlot = this.bank.slots.get(inAlias);
+      const rawInput = (inSlot && inSlot.contextKey && inSlot.contextKey in liveContext)
+        ? liveContext[inSlot.contextKey]
+        : (inAlias in liveContext ? liveContext[inAlias] : this.bank.readAlias(inAlias));
       const salt = sAlias ? this.bank.readAlias(sAlias) : null;
       const inVal = typeof rawInput === "string"
         ? rawInput
         : (() => {
             const b = new Uint8Array(4);
-            new DataView(b.buffer).setUint32(0, u32(rawInput), false);
+            new DataView(b.buffer).setUint32(0, u32(rawInput ?? 0), false);
             return b;
           })();
       this.bank.writeAlias(tAlias, sha256Trunc32(inVal, salt));
@@ -612,9 +613,15 @@ export class BitlifeVM {
     }
 
     if (tf === "TOTP_60S") {
-      const epoch = Number(liveContext.unix_epoch ?? this.bank.readAlias(oAlias));
-      const seed = Number(this.bank.readAlias(sAlias));
-      this.bank.writeAlias(tAlias, totp60sU32(seed, epoch));
+      const inAlias = oAlias || tAlias;
+      const inSlot = this.bank.slots.get(inAlias);
+      const epochRaw = liveContext.unix_epoch
+        ?? (inSlot && inSlot.contextKey && inSlot.contextKey in liveContext ? liveContext[inSlot.contextKey] : undefined)
+        ?? this.bank.readAlias(inAlias);
+      const seedRaw = sAlias
+        ? (sAlias in liveContext ? liveContext[sAlias] : this.bank.readAlias(sAlias))
+        : (step.immediate ?? inSlot?.defaultValue ?? 0);
+      this.bank.writeAlias(tAlias, totp60sU32(u32(seedRaw ?? 0), u32(epochRaw ?? 0)));
       return true;
     }
 
@@ -843,6 +850,20 @@ export class PolyPerpetual {
     const vm = new BitlifeVM(profile);
     vm.hydrate(decoded.wireWords, decoded.trailerMap, liveContext);
     const res = vm.execute(liveContext);
+
+    if (!res.valid) {
+      const branches = profile.failure_branches || {};
+      const branch = branches[res.triggered_branch] || branches.DEFAULT_DEFLECT || {};
+      const actionStr = String(res.action_code || branch.action_code || res.triggered_branch || "").toUpperCase();
+      if (branch.polyamoric_state) {
+        res.polyamoric_state = branch.polyamoric_state;
+      } else if (actionStr.includes("HONEY") || actionStr.includes("SNARE")) {
+        res.polyamoric_state = "HONEY_SNARE_DEFLECT";
+      } else if (res.vm_state === "State.DETAINED" || actionStr.includes("DETAIN") || actionStr.includes("DRIFT") || actionStr.includes("REVIEW")) {
+        res.polyamoric_state = "ORANGE_DRIFT_WARN";
+      }
+    }
+
     const ratchet = profile.ratchet_and_state || {};
     let nextToken = null;
 
