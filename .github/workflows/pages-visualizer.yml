@@ -6,6 +6,8 @@ on:
       - "README.md"
       - "master/README.md"
       - "master/btlc/**"
+      - "master/pyprojects.toml"
+      - "master/tests/test_btlc_suite.py"
       - "master/btlc_manifest.json"
       - "master/btlc_config_manifest.json"
       - "master/btlc_config.json"      
