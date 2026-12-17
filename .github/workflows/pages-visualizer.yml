@@ -1,5 +1,4 @@
 name: Build & Deploy BTLC GitHub Visualizer
-
 on:
   push:
     branches: ["main"]
@@ -44,21 +43,25 @@ jobs:
       - name: Step 1 - Verify JS ABI parity against test vectors
         run: node ports/lang/js/verify_vectors.mjs
 
-      - name: Step 2a - Assemble root docs base (_site/ + CNAME)
+      - name: Step 2 - Verify Governance Manifest & Ed25519 Signatures
+        run: |
+          PYTHONPATH=master python3 -m btlc.cli verify-manifest --manifest master/btlc_manifest.json --zone ports
+
+      - name: Step 3a - Assemble root docs base (_site/ + CNAME)
         run: |
           mkdir -p _site
           cp -r docs/* _site/ 2>/dev/null || true
           echo "bitlifecrisis.xsrv.net" > _site/CNAME
 
-      - name: Step 2b - Build root README, auto-docs, static API & vectors
+      - name: Step 3b - Build root README, auto-docs, static API & vectors
         run: |
           python3 ports/public/build_docs.py _site
           python3 ports/tools/generate_vectors.py _site/api/vectors/btlc_vectors_all.json
 
-      - name: Step 3a - Verify JS ABI parity across all generated template vectors
+      - name: Step 4a - Verify JS ABI parity across all generated template vectors
         run: node ports/lang/js/verify_vectors.mjs _site/api/vectors/btlc_vectors_all.json
 
-      - name: Step 3b - Assemble interactive visualizer (_site/visualizer/)
+      - name: Step 4b - Assemble interactive visualizer (_site/visualizer/)
         run: |
           mkdir -p _site/visualizer/js _site/visualizer/templates _site/visualizer/spec _site/visualizer/vectors
           cp -r ports/public/* _site/visualizer/ 2>/dev/null || true
@@ -70,7 +73,7 @@ jobs:
           cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json _site/visualizer/spec/
           cp _site/api/catalog.json _site/visualizer/catalog.json
 
-      - name: Upload Pages artifact
+      - name: Step 5 - Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
