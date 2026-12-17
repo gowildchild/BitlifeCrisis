@@ -463,7 +463,7 @@ class TestBitlifeCrisisCoreAndProfiles(unittest.TestCase):
 
     def test_11_bitshift_love_existenz_matrix(self) -> None:
         prof = btlc.load_profile("11_bitshift_love")
-        default_existenz = 0xA7FFFFFF
+        default_existenz = 0xA7F7FFFF
         r13_pair = (1 << 16) | (65535 - 1)
         tok = btlc.issue(
             prof,
@@ -654,7 +654,7 @@ def export_cross_port_hex_vectors(output_path: Optional[Path] = None) -> Dict[st
         "$schema": "https://json-schema.org",
         "meta": {
             "project": "BitlifeCrisis",
-            "version": "0.1.0",
+            "version": "0.1.20",
             "purpose": "Deterministic cross-port hex test vectors for JS, Berry, Lua, Forth, eBPF, Subleq",
         },
         "primitives": {
@@ -716,7 +716,7 @@ def export_cross_port_hex_vectors(output_path: Optional[Path] = None) -> Dict[st
     )
     vectors["profile_vectors"]["11_bitshift_love"] = {
         "token_hex": tok11,
-        "valid_context": {"existenz_bitmask_32": 0xA7FFFFFF},
+        "valid_context": {"existenz_bitmask_32": 0xA7F7FFFF},
         "expected_valid": True,
         "expected_polyamoric_state": "GREEN_ALL_CLEAR",
     }
