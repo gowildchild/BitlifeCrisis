@@ -5,9 +5,10 @@ on:
     paths:
       - "README.md"
       - "master/README.md"
+      - "master/btlc/**"
+      - "master/btlc_manifest.json"
+      - "master/btlc_config_manifest.json"
       - "docs/**"
-      - "master/btlc/templates/**"
-      - "master/btlc/vectors/**"
       - "master/btlc_lexicon.json"
       - "master/btlc_polycrisis.json"
       - "master/btlc_perpetual.json"
@@ -45,7 +46,7 @@ jobs:
 
       - name: Step 2 - Verify Governance Manifest & Ed25519 Signatures
         run: |
-          PYTHONPATH=master python3 -m btlc.cli verify-manifest --manifest master/btlc_manifest.json --zone ports
+          PYTHONPATH=master python3 -m btlc.cli verify-manifest --manifest master/btlc_manifest.json
 
       - name: Step 3a - Assemble root docs base (_site/ + CNAME)
         run: |
