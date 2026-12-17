@@ -647,7 +647,7 @@ def export_cross_port_hex_vectors(output_path: Optional[Path] = None) -> Dict[st
     Generates deterministic hex test vectors across all PoC profiles for
     1:1 cross-language ABI verification (JavaScript, Berry, Lua, Forth, eBPF, Subleq).
     """
-    out_file = output_path or (MASTER_DIR / "btlc" / "test_vectors" / "btlc_vectors.json")
+    out_file = output_path or (MASTER_DIR / "btlc" / "vectors" / "btlc_vectors.json")
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
     vectors: Dict[str, Any] = {
@@ -758,5 +758,5 @@ def export_cross_port_hex_vectors(output_path: Optional[Path] = None) -> Dict[st
 
 if __name__ == "__main__":
     vecs = export_cross_port_hex_vectors()
-    print(f"[+] Exported cross-port hex vectors ({len(vecs['profile_vectors'])} profiles) -> master/btlc/test_vectors/btlc_vectors.json")
+    print(f"[+] Exported cross-port hex vectors ({len(vecs['profile_vectors'])} profiles) -> master/btlc/vectors/btlc_vectors.json")
     unittest.main(verbosity=2)
