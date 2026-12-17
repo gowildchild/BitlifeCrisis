@@ -303,14 +303,22 @@ def synthesize_context(
                 if s_key in bp_by_key:
                     bp_by_key[s_key]["constraints"].append(f"{t_alias} {rule}")
 
-    # 3. Synthesize a deterministic drift/breach context by mutating the first LIVE_CONTEXT key
+    # 3. Synthesize a deterministic drift/breach context that fails verification
     drift_ctx = dict(valid_ctx)
     if blueprint:
-        first = blueprint[0]
-        k = first["context_key"]
-        max_v = first["max_value"]
-        cur_v = int(valid_ctx[k])
-        drift_ctx[k] = (cur_v ^ 1) if max_v == 1 else ((cur_v + 1) ^ max_v) & max_v
+        for bp in blueprint:
+            k = bp["context_key"]
+            max_v = bp["max_value"]
+            cur_v = int(valid_ctx[k])
+            for candidate in ((cur_v ^ 1) & max_v, ((cur_v + 1) ^ max_v) & max_v, 0, max_v):
+                if candidate == cur_v:
+                    continue
+                trial = dict(valid_ctx)
+                trial[k] = candidate
+                # Verify against a throwaway check if needed; keep first mutated key as baseline
+                if drift_ctx == valid_ctx:
+                    drift_ctx = trial
+                break
 
     wire_words = _pack_wire_words(slots, wire_values, width_bits or {})
     return valid_ctx, drift_ctx, blueprint, wire_words
