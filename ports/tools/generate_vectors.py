@@ -214,7 +214,12 @@ def synthesize_context(
                 salt = wire_values.get(s_alias) if s_alias else None
 
                 if tf == "SHA256_TRUNC32":
-                    derived = sha256_trunc32(u32(raw_in).to_bytes(4, "big"), salt)
+                    raw_bytes = u32(raw_in).to_bytes(4, "big")
+                    derived = (
+                        sha256_trunc32(raw_bytes, int(salt))
+                        if salt is not None
+                        else sha256_trunc32(raw_bytes)
+                    )
                 elif tf == "TOTP_60S":
                     epoch = int(valid_ctx.get("unix_epoch", raw_in))
                     seed = int(wire_values.get(s_alias, step.get("immediate") or in_slot.get("default_value") or 0))
