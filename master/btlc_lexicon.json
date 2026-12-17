@@ -8,11 +8,11 @@
   },
   "meta": {
     "project": "BitlifeCrisis",
-    "prefix": "btlc",  
+    "prefix": "btlc",
     "name": "Lexicon",
     "title": "BitlifeCrisis - Lexicon",
     "version": "0.1.20",
-    "description": "Bitlife Crisis Universal Lexicon!",    
+    "description": "Bitlife Crisis Universal Lexicon!",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
