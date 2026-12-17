@@ -211,8 +211,6 @@ def _cmd_sign_manifest(args: argparse.Namespace) -> int:
         )
     return 0
 
-
-
 def _cmd_sign(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
     validator = GovernanceValidator(repo_root)
