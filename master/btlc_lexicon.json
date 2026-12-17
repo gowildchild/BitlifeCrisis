@@ -3,14 +3,15 @@
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/",
-    "filename": "btlc_lexicon.json"
+    "filename": "btlc_lexicon.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_lexicon.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",  
     "name": "Lexicon",
     "title": "BitlifeCrisis - Lexicon",
-    "version": "0.1.0",
+    "version": "0.1.20",
     "description": "Bitlife Crisis Universal Lexicon!",    
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
