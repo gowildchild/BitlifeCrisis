@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""100% schema-driven golden vector & developer blueprint generator for all btlc templates.
-Zero hardcoded field names, register indices, or template counts.
+""" Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+┏┓ ╻╺┳╸╻  ╻┏━╸┏━╸  ┏━╸┏━┓╻┏━┓╻┏━┓   (c)2009-2026 by Gunther Voet
+┣┻┓┃ ┃ ┃  ┃┣╸ ┣╸   ┃  ┣┳┛┃┗━┓┃┗━┓   All Rights Reserved
+┗━┛╹ ╹ ┗━╸╹╹  ┗━╸  ┗━╸╹┗╸╹┗━┛╹┗━┛   https://github.com/gowildchild/BitlifeCrisis/
+
+100% schema- & lexicon-driven golden vector and developer blueprint generator.
+Zero hardcoded field names, register indices, opcodes, or template counts.
 """
 from __future__ import annotations
 
@@ -14,54 +19,159 @@ sys.path.insert(0, str(ROOT / "master"))
 import btlc  # noqa: E402
 from btlc.cryptographics import sha256_trunc32  # noqa: E402
 
-WIDTH_MAX = {
-    "BOOL": 0x1,
-    "NIBBLE": 0xF,
-    "BYTE": 0xFF,
-    "WORD": 0xFFFF,
-    "DOUBLE": 0xFFFFFFFF,
-    "QWORD_MERGED": 0xFFFFFFFF,
+WIDTH_BITS = {
+    "BOOL": 1,
+    "NIBBLE": 4,
+    "BYTE": 8,
+    "WORD": 16,
+    "DOUBLE": 32,
+    "QWORD_MERGED": 32,
 }
 
 
-def synthesize_context(profile: dict) -> tuple[dict, dict, list[dict]]:
-    """Derive valid_context, drift_context, and developer blueprint purely from profile JSON."""
+def _field(obj: object, name: str, default: object = None) -> object:
+    return obj.get(name, default) if isinstance(obj, dict) else getattr(obj, name, default)
+
+
+def _load_lexicon() -> dict[str, set[str]]:
+    """Load all valid ASM routine names dynamically from master/btlc_lexicon.json."""
+    lex_path = ROOT / "master" / "btlc_lexicon.json"
+    if not lex_path.exists():
+        return {}
+    raw = json.loads(lex_path.read_text(encoding="utf-8"))
+    classes = raw.get("classes", raw)
+    return {cls: set(members.keys()) for cls, members in classes.items() if isinstance(members, dict)}
+
+
+def _max_for_slot(slot: dict) -> int:
+    bits = WIDTH_BITS.get(slot.get("datasize", "DOUBLE"), 32)
+    return (1 << bits) - 1
+
+
+def _reg_index(slot: dict) -> int:
+    if "register_index" in slot:
+        return int(slot["register_index"])
+    reg = str(slot.get("register", "R0"))
+    return int(reg[1:]) if reg.upper().startswith("R") and reg[1:].isdigit() else 0
+
+
+def _pack_wire_words(slots: list[dict], wire_values: dict[str, int]) -> list[int]:
+    """Pack sub-sliced WIRE_PAYLOAD aliases into big-endian 32-bit register words."""
+    wire_slots = [s for s in slots if s.get("source") == "WIRE_PAYLOAD"]
+    if not wire_slots:
+        return [1]
+    reg_indices = sorted({_reg_index(s) for s in wire_slots})
+    reg_to_pos = {r: idx for idx, r in enumerate(reg_indices)}
+    words = [0] * len(reg_indices)
+    for s in wire_slots:
+        alias = s.get("alias", "")
+        val = int(wire_values.get(alias, 1)) & _max_for_slot(s)
+        bits = WIDTH_BITS.get(s.get("datasize", "DOUBLE"), 32)
+        slice_idx = int(s.get("slice_index", s.get("index", 0)))
+        shift = slice_idx * bits
+        pos = reg_to_pos[_reg_index(s)]
+        words[pos] = (words[pos] | (val << shift)) & 0xFFFFFFFF
+    return words
+
+
+def _solve_step(
+    lhs_val: int,
+    rhs_val: int | None,
+    max_val: int,
+    tokens: set[str],
+    lexicon: dict[str, set[str]],
+) -> tuple[int, str]:
+    """Solve any ASM operator, comparator, shift, evaluation, or math routine for a valid LHS."""
+    ops = lexicon.get("Operators", set())
+    cmps = lexicon.get("Compares", set())
+    shifts = lexicon.get("Shifts", set())
+    evals = lexicon.get("Evaluation", set())
+    maths = lexicon.get("Math", set())
+
+    # 1. Unary evaluation routines (ZERO, NON, EVEN, ODD, NEGATIVE, POSITIVE, OVERFLOW, UNDERFLOW)
+    if "ZERO" in tokens and "ZERO" in evals:
+        return 0, "== 0"
+    if "NON" in tokens and "NON" in evals:
+        return max(1, lhs_val or 1), "!= 0"
+    if "EVEN" in tokens and "EVEN" in evals:
+        return (lhs_val & ~1) & max_val, "EVEN (bit 0 == 0)"
+    if "ODD" in tokens and "ODD" in evals:
+        return (lhs_val | 1) & max_val, "ODD (bit 0 == 1)"
+
+    if rhs_val is None:
+        return lhs_val, " ".join(sorted(tokens)) or "MATCH"
+
+    r_int = int(rhs_val) & max_val
+
+    # 2. Bitmask & shift routines (AND, OR, XOR, NOT, IN, OUT, INCLUDES, EXCLUDES)
+    if ("AND" in tokens and "AND" in shifts) or ({"IN", "INCLUDES"} & tokens and {"IN", "INCLUDES"} & ops):
+        return (lhs_val | r_int) & max_val, f"bitmask includes 0x{r_int:x}"
+    if ("EXCLUDES" in tokens and "EXCLUDES" in ops) or ("NOT" in tokens and "NOT" in shifts):
+        return (lhs_val & ~r_int) & max_val, f"bitmask excludes 0x{r_int:x}"
+    if "XOR" in tokens and "XOR" in shifts:
+        return (r_int ^ 1) & max_val, f"xor non-zero with 0x{r_int:x}"
+
+    # 3. Inequality & range comparators (GREATER/BIGGER/HIGHER/ABOVE, LESS/LESSER/LOWER/BELOW)
+    gt_tokens = {"BIGGER", "GREATER", "HIGHER", "ABOVE", "MORE"} & (ops | cmps | evals)
+    if tokens & gt_tokens:
+        return min(max_val, r_int + 1), f"> {r_int}"
+
+    lt_tokens = {"LESSER", "LESS", "LOWER", "BELOW", "FEWER"} & (ops | cmps | evals)
+    if tokens & lt_tokens:
+        return max(0, r_int - 1), f"< {r_int}"
+
+    # 4. Inequality / apart checks (OUT, NOT_EQUAL, APART, DIFFERENT)
+    neq_tokens = {"OUT", "NOT_EQUAL", "APART", "DIFFERENT"} & (ops | cmps)
+    if tokens & neq_tokens:
+        return (r_int ^ 1) & max_val, f"!= {r_int}"
+
+    # 5. Arithmetic / delta alignment (SUB, ADD, DIFF, DELTA)
+    if tokens & ({"SUB", "DIFF", "DELTA"} & (maths | ops | cmps)):
+        return r_int, f"delta == 0 vs {r_int}"
+
+    # 6. Default equality / exact match (IS, EQUAL, SAME, MATCH, EXACT, MOV, LOAD)
+    return r_int, f"== {r_int}"
+
+
+def synthesize_context(profile: dict, lexicon: dict[str, set[str]]) -> tuple[dict, dict, list[dict], list[int]]:
+    """Derive valid_context, drift_context, developer blueprint, and packed wire_words."""
     rm = profile.get("registers") or profile.get("register_map") or {}
     slots = rm.get("slots", [])
     pipes = profile.get("pipelines") or profile.get("execution_pipelines") or []
 
     slot_by_alias = {s["alias"]: s for s in slots if "alias" in s}
-    valid_ctx: dict = {}
+    valid_ctx: dict[str, int] = {}
+    wire_values: dict[str, int] = {}
     blueprint: list[dict] = []
 
-    # 1. Inspect every slot declared in the profile (no hardcoded field names)
+    # 1. Seed initial slot defaults by source (LIVE_CONTEXT vs WIRE_PAYLOAD)
     for s in slots:
         alias = s.get("alias", "")
         source = s.get("source", "WIRE_PAYLOAD")
-        width_name = s.get("datasize", "DOUBLE")
-        max_val = WIDTH_MAX.get(width_name, 0xFFFFFFFF)
-        key = s.get("context_key") or alias.lower()
+        max_val = _max_for_slot(s)
+        default_val = int(s["default_value"]) & max_val if s.get("default_value") is not None else min(1, max_val)
 
         if source == "LIVE_CONTEXT":
-            default_val = s.get("default_value") if s.get("default_value") is not None else min(1, max_val)
+            key = s.get("context_key") or alias.lower()
             valid_ctx[key] = default_val
             blueprint.append({
                 "context_key": key,
-                "register": f"R{s.get('register_index', 0)}",
+                "register": f"R{_reg_index(s)}",
                 "alias": alias,
-                "width": width_name,
+                "width": s.get("datasize", "DOUBLE"),
                 "max_value": max_val,
                 "required": True,
                 "constraints": [],
             })
+        elif source == "WIRE_PAYLOAD":
+            wire_values[alias] = default_val
 
     bp_by_key = {b["context_key"]: b for b in blueprint}
 
-    # 2. Walk every pipeline step to satisfy relational & bitwise constraints dynamically
+    # 2. Walk every pipeline & step to satisfy all ASM routines and comparators
     for pipe in pipes:
         mode = pipe.get("group_mode", "CHAIN_ALL")
         steps = pipe.get("steps", [])
-        # For ANY_MATCH pipelines, satisfying the first step is sufficient; for CHAIN_ALL, satisfy all
         target_steps = steps[:1] if mode == "ANY_MATCH" and steps else steps
 
         for step in target_steps:
@@ -70,65 +180,58 @@ def synthesize_context(profile: dict) -> tuple[dict, dict, list[dict]]:
             t_slot = slot_by_alias.get(t_alias, {})
             s_slot = slot_by_alias.get(s_alias, {})
 
-            op = step.get("operator") or step.get("Operators") or ""
-            cmp_op = step.get("compare") or step.get("Compares") or ""
-            shift_op = step.get("shift") or step.get("Shifts") or ""
-            eval_op = step.get("evaluation") or step.get("Evaluation") or ""
-            imm = step.get("immediate")
+            # Collect all lexicon routine tokens declared on the step regardless of key casing
+            tokens = {
+                str(v).upper()
+                for k, v in step.items()
+                if k not in ("target_alias", "source_alias", "immediate", "comment", "description", "on_fail")
+                and isinstance(v, str)
+            }
 
-            # Resolve right-hand target value from immediate or paired WIRE_PAYLOAD slot default
-            rhs = imm if imm is not None else s_slot.get("default_value")
+            imm = step.get("immediate")
+            if imm is not None:
+                rhs: int | None = int(imm)
+            elif s_slot.get("source") == "WIRE_PAYLOAD":
+                rhs = wire_values.get(s_alias, 1)
+            elif s_slot.get("source") == "LIVE_CONTEXT":
+                s_key = s_slot.get("context_key") or s_alias.lower()
+                rhs = valid_ctx.get(s_key, 1)
+            else:
+                rhs = s_slot.get("default_value")
 
             if t_slot.get("source") == "LIVE_CONTEXT":
                 key = t_slot.get("context_key") or t_alias.lower()
-                max_val = WIDTH_MAX.get(t_slot.get("datasize", "DOUBLE"), 0xFFFFFFFF)
+                max_val = _max_for_slot(t_slot)
                 cur = int(valid_ctx.get(key, 0))
-
-                if rhs is not None:
-                    r_int = int(rhs) & max_val
-                    if shift_op == "AND" or op in ("IN", "INCLUDES"):
-                        cur = (cur | r_int) & max_val
-                        rule = f"bitmask includes 0x{r_int:x}"
-                    elif op == "EXCLUDES":
-                        cur = cur & (~r_int & max_val)
-                        rule = f"bitmask excludes 0x{r_int:x}"
-                    elif op in ("BIGGER", "GREATER") or cmp_op == "GREATER" or eval_op in ("HIGHER", "ABOVE"):
-                        cur = min(max_val, r_int + 1)
-                        rule = f"> {r_int}"
-                    elif op in ("LESSER", "LESS") or cmp_op == "LESS" or eval_op in ("LOWER", "BELOW"):
-                        cur = max(0, r_int - 1)
-                        rule = f"< {r_int}"
-                    elif op == "OUT" or cmp_op in ("NOT_EQUAL", "APART", "DIFFERENT"):
-                        cur = (r_int ^ 1) & max_val
-                        rule = f"!= {r_int}"
-                    else:
-                        cur = r_int
-                        rule = f"== {r_int}"
-                elif eval_op == "ZERO":
-                    cur = 0
-                    rule = "== 0"
-                elif eval_op == "NON":
-                    cur = max(1, cur)
-                    rule = "!= 0"
-                else:
-                    rule = f"{op or cmp_op or 'MATCH'} {s_alias}".strip()
-
-                valid_ctx[key] = cur
+                solved, rule = _solve_step(cur, rhs, max_val, tokens, lexicon)
+                valid_ctx[key] = solved
                 if key in bp_by_key:
                     bp_by_key[key]["constraints"].append(rule)
+            elif t_slot.get("source") == "WIRE_PAYLOAD" and s_slot.get("source") == "LIVE_CONTEXT":
+                # Reverse direction: WIRE_PAYLOAD target compared against LIVE_CONTEXT source
+                s_key = s_slot.get("context_key") or s_alias.lower()
+                w_val = wire_values.get(t_alias, 1)
+                max_val = _max_for_slot(s_slot)
+                solved, rule = _solve_step(int(valid_ctx.get(s_key, 0)), w_val, max_val, tokens, lexicon)
+                valid_ctx[s_key] = solved
+                if s_key in bp_by_key:
+                    bp_by_key[s_key]["constraints"].append(f"{t_alias} {rule}")
 
-    # 3. Synthesize a deterministic drift/breach context by flipping the first LIVE_CONTEXT field
+    # 3. Synthesize a deterministic drift/breach context by mutating the first LIVE_CONTEXT key
     drift_ctx = dict(valid_ctx)
     if blueprint:
         first = blueprint[0]
         k = first["context_key"]
         max_v = first["max_value"]
-        drift_ctx[k] = (int(valid_ctx[k]) ^ max_v) if max_v == 1 else ((int(valid_ctx[k]) + 1) ^ max_v) & max_v
+        cur_v = int(valid_ctx[k])
+        drift_ctx[k] = (cur_v ^ 1) if max_v == 1 else ((cur_v + 1) ^ max_v) & max_v
 
-    return valid_ctx, drift_ctx, blueprint
+    wire_words = _pack_wire_words(slots, wire_values)
+    return valid_ctx, drift_ctx, blueprint, wire_words
 
 
 def generate_all(out_path: pathlib.Path) -> None:
+    lexicon = _load_lexicon()
     tpl_dir = ROOT / "master" / "btlc" / "templates"
     canonical_path = ROOT / "master" / "btlc" / "vectors" / "btlc_vectors.json"
     canonical = json.loads(canonical_path.read_text(encoding="utf-8")) if canonical_path.exists() else {}
@@ -138,7 +241,7 @@ def generate_all(out_path: pathlib.Path) -> None:
     for p in sorted(tpl_dir.glob("*.json")):
         stem = p.stem
         profile = json.loads(p.read_text(encoding="utf-8"))
-        _, drift_ctx, blueprint = synthesize_context(profile)
+        valid_ctx, drift_ctx, blueprint, wire_words = synthesize_context(profile, lexicon)
 
         # Preserve exact canonical vector bytes if already locked in master/btlc/vectors/btlc_vectors.json
         if stem in canonical_profiles:
@@ -149,8 +252,7 @@ def generate_all(out_path: pathlib.Path) -> None:
             profile_vectors[stem] = entry
             continue
 
-        valid_ctx, drift_ctx, blueprint = synthesize_context(profile)
-        token_hex = btlc.issue(profile, valid_ctx)
+        token_hex = btlc.issue(profile, wire_words)
         res = btlc.verify_and_step(token_hex, profile, valid_ctx)
 
         profile_vectors[stem] = {
@@ -159,10 +261,10 @@ def generate_all(out_path: pathlib.Path) -> None:
             "valid_context": valid_ctx,
             "drift_context": drift_ctx,
             "developer_blueprint": blueprint,
-            "expected_valid": bool(res.get("valid", True)),
-            "expected_vm_state": str(res.get("vm_state", "State.FREE")),
-            "expected_polyamoric_state": str(res.get("polyamoric_state", "GREEN_ALL_CLEAR")),
-            "next_token_hex": res.get("next_token_hex", ""),
+            "expected_valid": bool(_field(res, "valid", True)),
+            "expected_vm_state": str(_field(res, "vm_state", "State.FREE")),
+            "expected_polyamoric_state": str(_field(res, "polyamoric_state", "GREEN_ALL_CLEAR")),
+            "next_token_hex": str(_field(res, "next_token_hex", None) or _field(res, "next_token", "")),
         }
 
     bundle = {
