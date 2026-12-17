@@ -225,9 +225,6 @@ def _cmd_sign(args: argparse.Namespace) -> int:
     level = "notice" if audit.valid else "warning"
     details: List[str] = []
     if audit.verified_signers:
-    level = "notice" if audit.valid else "warning"
-    details: List[str] = []
-    if audit.verified_signers:
         details.append(f"Verified signers : {', '.join(audit.verified_signers)} (ring={audit.ring_supplied})")
     if audit.missing_signers:
         details.append(f"Still missing    : {', '.join(audit.missing_signers)} (requires ring={audit.ring_required})")
@@ -240,7 +237,6 @@ def _cmd_sign(args: argparse.Namespace) -> int:
         )
     )
     return audit.exit_code
-
 
 def _cmd_verify_manifest(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
