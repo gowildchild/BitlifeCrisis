@@ -1,4 +1,22 @@
 {
+  "$schema": "https://json-schema.org",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/templates_security/",
+    "filename": "01_network_restrictions.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/templates_security/01_network_restrictions.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "package_name": "bitlifecrisis",
+    "alias": "btlc",
+    "version": "0.1.29",
+    "license": "PolyForm-Noncommercial-1.0.0",
+    "title": "BitlifeCrisis - Custom Profile",
+    "description": "Bitlife Custom PRofile for Network Restrictions",
+    "author": "Gunther Voet",
+    "repository": "https://github.com/gowildchild/BitlifeCrisis"
+  },  
   "profile": "01_network_restrictions",
   "preset": "public",
   "slots": {
