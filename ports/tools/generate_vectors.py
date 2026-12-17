@@ -341,8 +341,10 @@ def generate_all(out_path: pathlib.Path) -> None:
         if stem in canonical_profiles:
             entry = dict(canonical_profiles[stem])
             res = btlc.verify_and_step(entry["token_hex"], profile, entry.get("valid_context", {}))
+            drift_res = btlc.verify_and_step(entry["token_hex"], profile, drift_ctx)
             entry["template_file"] = p.name
             entry["drift_context"] = drift_ctx
+            entry["drift_expected_valid"] = bool(_field(drift_res, "valid", False))
             entry["developer_blueprint"] = blueprint
             entry["expected_valid"] = bool(_field(res, "valid", entry.get("expected_valid", True)))
             entry["expected_vm_state"] = str(_field(res, "vm_state", entry.get("expected_vm_state", "State.FREE")))
@@ -354,12 +356,14 @@ def generate_all(out_path: pathlib.Path) -> None:
 
         token_hex = btlc.issue(profile, wire_words)
         res = btlc.verify_and_step(token_hex, profile, valid_ctx)
+        drift_res = btlc.verify_and_step(token_hex, profile, drift_ctx)
 
         profile_vectors[stem] = {
             "template_file": p.name,
             "token_hex": token_hex,
             "valid_context": valid_ctx,
             "drift_context": drift_ctx,
+            "drift_expected_valid": bool(_field(drift_res, "valid", False)),
             "developer_blueprint": blueprint,
             "expected_valid": bool(_field(res, "valid", True)),
             "expected_vm_state": str(_field(res, "vm_state", "State.FREE")),
@@ -383,3 +387,4 @@ def generate_all(out_path: pathlib.Path) -> None:
 if __name__ == "__main__":
     dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site" / "api" / "vectors" / "btlc_vectors_all.json"
     generate_all(dest)
+
