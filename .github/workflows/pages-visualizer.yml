@@ -41,26 +41,20 @@ jobs:
       - name: Verify JS ABI parity against test vectors
         run: node ports/lang/js/verify_vectors.mjs
 
-      - name: Assemble _site (keep docs/ + auto-build visualizer catalog)
+      - name: Assemble _site (keep docs/ at root + visualizer in /visualizer/)
         run: |
           mkdir -p _site/visualizer/js _site/visualizer/templates _site/visualizer/spec _site/visualizer/vectors
-          mkdir -p _site/js _site/templates _site/spec _site/vectors
           cp -r docs/* _site/ 2>/dev/null || true
-          cp -r ports/public/* _site/ 2>/dev/null || true
           cp -r ports/public/* _site/visualizer/ 2>/dev/null || true
-          cp -r ports/lang/js/* _site/js/ 2>/dev/null || true
           cp -r ports/lang/js/* _site/visualizer/js/ 2>/dev/null || true
-          cp master/btlc/templates/*.json _site/templates/
           cp master/btlc/templates/*.json _site/visualizer/templates/
-          cp master/btlc/vectors/*.json _site/vectors/ 2>/dev/null || true
           cp master/btlc/vectors/*.json _site/visualizer/vectors/ 2>/dev/null || true
-          cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json _site/spec/
           cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json _site/visualizer/spec/
           echo "bitlifecrisis.xsrv.net" > _site/CNAME
           python3 -c '
           import json, pathlib
           templates = []
-          for p in sorted(pathlib.Path("_site/templates").glob("*.json")):
+          for p in sorted(pathlib.Path("_site/visualizer/templates").glob("*.json")):
               data = json.loads(p.read_text(encoding="utf-8"))
               meta = data.get("meta", {})
               templates.append({
@@ -75,7 +69,6 @@ jobs:
                   "pipeline_count": len(data.get("execution_pipelines", []))
               })
           payload = json.dumps({"templates": templates}, indent=2) + "\n"
-          pathlib.Path("_site/catalog.json").write_text(payload, encoding="utf-8")
           pathlib.Path("_site/visualizer/catalog.json").write_text(payload, encoding="utf-8")
           '
 
@@ -83,6 +76,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
+
 
 
   deploy-pages:
