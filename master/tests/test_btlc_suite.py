@@ -1,4 +1,4 @@
-"""  Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+"""  Universal, Stateless, Sub-Milliwatt Bitstream Context Library 
 ┏┓ ╻╺┳╸╻  ╻┏━╸┏━╸   ╭─╴╭─╮╷╭─╮╷╭─╮   (c)2009-2026 by Gunther Voet
 ┣┻┓┃ ┃ ┃  ┃┣╸ ┣╸    │  ├┬╯│╰─╮│╰─╮            All Rights Reserved
 ┗━┛╹ ╹ ┗━╸╹╹  ┗━╸   ╰─╴╵╰╴╵╰─╯╵╰─╯         bitlifecrisis.xsrv.net
