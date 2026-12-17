@@ -346,7 +346,7 @@ def generate_all(out_path: pathlib.Path) -> None:
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
-    print(f"Auto-generated {len(profile_vectors)} moldable profile vectors -> {out_path}")
+    print(f"Auto-generated {len(profile_vectors)} profile vectors -> {out_path}")
 
 if __name__ == "__main__":
     dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site" / "api" / "vectors" / "btlc_vectors_all.json"
