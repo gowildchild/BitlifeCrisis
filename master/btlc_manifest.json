@@ -13,7 +13,7 @@
     "purpose": "BitlifeCrisis multi-zone file manifest",
     "description": "Contains SHA-256 file hashes, build masks, and Ed25519 signatures per zone",
     "version": "0.1.31",
-    "generated_at": 1797542869
+    "generated_at": 1797543073
   },
   "publicKeys": {
     "PVT_PERSONAL": [
@@ -32,23 +32,23 @@
   "manifest": {
     "master": [
       "2b53cea0631dfe6f6cafcec01feb47bf1b3e7c61f9510a4292d69237ea9aae89",
-      "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL",
-      1797542869
+      "UNSIGNED",
+      1797543073
     ],
     "core": [
       "0a5ed5e7bdab8a7b3eaf17c3fef48ae1184a9cc3a8140eb79ea8c41a0fd891bf",
       "UNSIGNED",
-      1797542869
+      1797543073
     ],
     "ports": [
-      "b0839a55048dabf32ebd965c80df6fea254aa731e5d2b2f09e8dcc28bd623316",
+      "41174e8c1eff5152a870e655be669d5483d3fffa3e657f8cc203ea0e6edf6841",
       "PVT_DEVELOPER",
-      1797542869
+      1797543073
     ],
     "dist": [
       "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "UNSIGNED",
-      1797542869
+      1797543073
     ]
   },
   "file_hashes": {
@@ -169,13 +169,13 @@
     "build_perm_mask": "0x1c22",
     "hash": [
       "OK",
-      1797542869,
+      1797543073,
       "2b53cea0631dfe6f6cafcec01feb47bf1b3e7c61f9510a4292d69237ea9aae89"
     ],
     "signed": [
-      255,
-      1797542869,
-      "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL"
+      0,
+      1797543073,
+      "UNSIGNED"
     ]
   },
   "core_file_hashes": {
@@ -237,12 +237,12 @@
     "build_perm_mask": "0x1c22",
     "hash": [
       "OK",
-      1797542869,
+      1797543073,
       "0a5ed5e7bdab8a7b3eaf17c3fef48ae1184a9cc3a8140eb79ea8c41a0fd891bf"
     ],
     "signed": [
       0,
-      1797542869,
+      1797543073,
       "UNSIGNED"
     ]
   },
@@ -251,15 +251,15 @@
     "ports/lang/js/btlc.js": "2b3c2f0e6065523a55deef2e2027c10a18cfba0bd2b68d3d4fdc0281a428ff26",
     "ports/lang/js/verify_vectors.mjs": "9c87769af0fe1923ad7b1b216be2fd5532fcbb2e2bcc944ae26407d3c93ae399",
     "ports/public/btlc.css": "1d533fab5b124812a299266196fd4a2635e1e3594acf1534e2f470d55a52aafd",
-    "ports/public/build_docs.py": "f71791fa47192638119a28410f4906b726f61ea221dd7db6f07149bb6e0f0cae",
+    "ports/public/build_docs.py": "38eeda08b6fd9e1e89cb5a4c20ca90d685acbdc24f920314cfea39790c056e70",
     "ports/public/index.html": "872df90ced61ffea770cb0c6917c798dd27d4d89c49071cf4c4ff56b57ea85b8",
     "ports/tools/generate_vectors.py": "1423bfcddf8e4eb17a24bcfd8a8f8ad675cd40265c53b8403b723f84a1fff4e2"
   },
   "portsPrivateSigned": {
     "PVT_DEVELOPER": {
-      "signed_at": 1797542869,
-      "digest": "b0839a55048dabf32ebd965c80df6fea254aa731e5d2b2f09e8dcc28bd623316",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIM6f8TH58KH9UjGzVrXednvklbosFXibTXHyb\nJgdn4wMqOc4/ehvrmvuVlmyEHiPTOJOIZckLdoNhA/zBtMPgo=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797543073,
+      "digest": "41174e8c1eff5152a870e655be669d5483d3fffa3e657f8cc203ea0e6edf6841",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQAeYPCmUVbBqO0VTKi0JXU/KB8gMpT5sZ9wRWU\nnVYoaRIO1JeN8xEECkhHpr5nyzC3S8YBz5r5JUyxTEZA2OLgo=\n-----END SSH SIGNATURE-----"
     }
   },
   "ports": {
@@ -278,12 +278,12 @@
     "build_perm_mask": "0x1c02",
     "hash": [
       "OK",
-      1797542869,
-      "b0839a55048dabf32ebd965c80df6fea254aa731e5d2b2f09e8dcc28bd623316"
+      1797543073,
+      "41174e8c1eff5152a870e655be669d5483d3fffa3e657f8cc203ea0e6edf6841"
     ],
     "signed": [
       47,
-      1797542869,
+      1797543073,
       "PVT_DEVELOPER"
     ]
   },
@@ -303,12 +303,12 @@
     "build_perm_mask": "0x1c02",
     "hash": [
       "OK",
-      1797542869,
+      1797543073,
       "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     ],
     "signed": [
       0,
-      1797542869,
+      1797543073,
       "UNSIGNED"
     ]
   }
