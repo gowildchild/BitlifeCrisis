@@ -476,10 +476,8 @@ export class BitlifeVM {
         const raw = liveContext[slot.contextKey];
         this.rawContext.set(slot.alias, raw);
         if (typeof raw === "string") {
-          if (/^0x[0-9a-f]+$/i.test(raw)) {
-            this.bank.writeAlias(slot.alias, parseInt(raw, 16));
-          } else if (/^\d+$/.test(raw)) {
-            this.bank.writeAlias(slot.alias, Number(raw));
+          if (/^0x[0-9a-f]+$/i.test(raw) || /^\d+$/.test(raw)) {
+            this.bank.writeAlias(slot.alias, BigInt(raw));
           } else {
             this.bank.writeAlias(slot.alias, sha256Trunc32(raw));
           }
