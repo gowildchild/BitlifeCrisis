@@ -315,7 +315,6 @@ export class PolyCrisisEnvelope {
       }
     }
 
-    // 16-byte header (after "PC1."): >H (2B) + 6B PolySize + >I (4B) + >H (2B) + B (1B) + B (1B)
     const headerLen = 16;
     const bodyWordCount = wireWords.length + orderedTrailer.length;
     const totalLen = headerLen + bodyWordCount * 4 + 4; // +4 CRC32
@@ -333,10 +332,6 @@ export class PolyCrisisEnvelope {
     view.setUint16(12, wireWords.length & 0xffff, false);
     buf[14] = 0x00;
 
-    let modSum = 0;
-    for (let i = 0; i < 15; i++) modSum = (modSum + buf[i]) & 0xff;
-    buf[15] = modSum;
-
     let cursor = headerLen;
     for (const w of wireWords) {
       view.setUint32(cursor, u32(w), false);
@@ -346,6 +341,12 @@ export class PolyCrisisEnvelope {
       view.setUint32(cursor, u32(tw), false);
       cursor += 4;
     }
+
+    // Python parity: MODULO_256 over header_prefix (0..14) + body_and_trailer (16..cursor-1)
+    let modSum = 0;
+    for (let i = 0; i < 15; i++) modSum = (modSum + buf[i]) & 0xff;
+    for (let i = 16; i < cursor; i++) modSum = (modSum + buf[i]) & 0xff;
+    buf[15] = modSum;
 
     const crc = crc32Bytes(buf.subarray(0, cursor));
     view.setUint32(cursor, crc, false);
@@ -362,13 +363,16 @@ export class PolyCrisisEnvelope {
       const magic = view.getUint16(0, false);
       if (magic !== 0x4152) return { valid: false, reason: "INVALID_MAGIC_0x4152" };
 
-      let modSum = 0;
-      for (let i = 0; i < 15; i++) modSum = (modSum + buf[i]) & 0xff;
-      if (modSum !== buf[15]) return { valid: false, reason: "MODULO_256_HEADER_MISMATCH" };
-
+      // 1. Trailing IEEE-802.3 CRC32 check over bytes 0..(length-5)
       const expectedCrc = view.getUint32(buf.length - 4, false);
       const actualCrc = crc32Bytes(buf.subarray(0, buf.length - 4));
       if (expectedCrc !== actualCrc) return { valid: false, reason: "CRC32_CHECKSUM_MISMATCH" };
+
+      // 2. Python parity: MODULO_256 over header_prefix (0..14) + payload_and_trailer (16..length-5)
+      let modSum = 0;
+      for (let i = 0; i < 15; i++) modSum = (modSum + buf[i]) & 0xff;
+      for (let i = 16; i < buf.length - 4; i++) modSum = (modSum + buf[i]) & 0xff;
+      if (modSum !== buf[15]) return { valid: false, reason: "MODULO_256_HEADER_MISMATCH" };
 
       const sizeFlag = buf[2];
       const zones = {
@@ -401,6 +405,7 @@ export class PolyCrisisEnvelope {
     }
   }
 }
+
 
 export class BitlifeVM {
   constructor(profile) {
