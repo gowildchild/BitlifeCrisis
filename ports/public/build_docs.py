@@ -13,6 +13,7 @@ import html
 import json
 import pathlib
 import sys
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MASTER = ROOT / "master"
