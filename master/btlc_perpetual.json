@@ -3,7 +3,8 @@
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/",
-    "filename": "btlc_perpetual.json"
+    "filename": "btlc_perpetual.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_perpetual.json"
   },
   "meta": {
     "prefix": "btlc",
