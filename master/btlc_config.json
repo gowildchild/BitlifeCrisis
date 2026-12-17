@@ -13,45 +13,9 @@
     "version": "0.1.22",
     "license": "PolyForm-Noncommercial-1.0.0",
     "title": "BitlifeCrisis - CONFIG",
-    "description": "Bitlife Crisis global configuration file",
+    "description": "Bitlife Crisis global runtime configuration file",
     "author": "Gunther Voet",
     "repository": "https://github.com/gowildchild/BitlifeCrisis"
-  },
-  "governance": {
-    "ssh_sign_namespace": "btlc-governance-manifest",
-    "publicKeys": {
-      "PVT_PERSONAL": [
-        "Personal",
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKn1/r+k9+T5OJyoIjcrkj0DBmLq//x0/sffNMJNWofK existenz-dev-gv@xsrv.net"
-      ],
-      "PVT_DEVELOPER": [
-        "Developer",
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHTQAOnKU4zaM03kASAKmrsps4ROCx8xMQZ4m12Yo8U existenz-dev-gwc@xsrv.net"
-      ],
-      "PVT_PLATFORM": [
-        "Platform",
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4tfhIlXUXCKvFE/HOwkVFTEIjWknHayefpjqTVAwSs existenz@xsrv.net"
-      ]
-    },
-    "zones": {
-      "master": {
-        "ring_required": 246,
-        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"]
-      },
-      "core": {
-        "ring_required": 55,
-        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER"]
-      },
-      "ports": {
-        "ring_required": 47,
-        "required_signers": ["PVT_DEVELOPER"],
-        "verified_users": ["gowildchild"]
-      },
-      "dist": {
-        "ring_required": 7,
-        "required_signers": ["PVT_PLATFORM"]
-      }
-    }
   },
   "protection_modes": {
     "PUBLIC_SANDBOX": {
