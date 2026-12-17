@@ -32,11 +32,26 @@ def _load_master_specs() -> tuple[dict[str, set[str]], dict[str, int]]:
     lexicon = {cls: set(members.keys()) for cls, members in classes.items() if isinstance(members, dict)}
 
     width_bits: dict[str, int] = {}
-    for name, val in (classes.get("Datasize") or {}).items():
-        if isinstance(val, int) and val > 0:
-            width_bits[name.upper()] = min(32, 1 << (val.bit_length() - 1)) if val > 1 else 1
+    datasize_cls = classes.get("Datasize") or classes.get("DATASIZE") or {}
+    if isinstance(datasize_cls, dict):
+        for name, entry in datasize_cls.items():
+            key = str(name).upper()
+            if isinstance(entry, dict):
+                if isinstance(entry.get("bits"), int):
+                    width_bits[key] = min(32, max(1, int(entry["bits"])))
+                elif isinstance(entry.get("bit_width"), int):
+                    width_bits[key] = min(32, max(1, int(entry["bit_width"])))
+                else:
+                    v = entry.get("value", entry.get("mask", 0))
+                    if isinstance(v, str):
+                        v = int(v, 0)
+                    if isinstance(v, int) and v > 0:
+                        width_bits[key] = min(32, 1 << (v.bit_length() - 1)) if v > 1 else 1
+            else:
+                v = int(entry, 0) if isinstance(entry, str) else entry
+                if isinstance(v, int) and v > 0:
+                    width_bits[key] = min(32, 1 << (v.bit_length() - 1)) if v > 1 else 1
     return lexicon, width_bits
-
 
 def _bits_for_slot(slot: dict, width_bits: dict[str, int]) -> int:
     ds = str(slot.get("datasize", "DOUBLE")).upper()
@@ -44,18 +59,15 @@ def _bits_for_slot(slot: dict, width_bits: dict[str, int]) -> int:
         return width_bits[ds]
     return int(slot.get("bit_width", 32))
 
-
 def _max_for_slot(slot: dict, width_bits: dict[str, int]) -> int:
     bits = min(32, max(1, _bits_for_slot(slot, width_bits)))
     return (1 << bits) - 1
-
 
 def _reg_index(slot: dict) -> int:
     if "register_index" in slot:
         return int(slot["register_index"])
     reg = str(slot.get("register", "R0"))
     return int(reg[1:]) if reg.upper().startswith("R") and reg[1:].isdigit() else 0
-
 
 def _pack_wire_words(slots: list[dict], wire_values: dict[str, int], width_bits: dict[str, int]) -> list[int]:
     """Pack sub-sliced WIRE_PAYLOAD aliases into big-endian 32-bit register words."""
@@ -133,7 +145,6 @@ def _solve_step(
     # 6. Default equality / exact match (IS, EQUAL, SAME, MATCH, EXACT, MOV, LOAD)
     return r_int, f"== {r_int}"
 
-
 def synthesize_context(
     profile: dict,
     lexicon: dict[str, set[str]],
@@ -147,9 +158,7 @@ def synthesize_context(
     pipes = profile.get("pipelines") or profile.get("execution_pipelines") or []
 
     def slot_max(s: dict) -> int:
-        if width_bits:
-            return _max_for_slot(s, width_bits)
-        return _max_for_slot(s)
+        return _max_for_slot(s, width_bits or {})
 
     slot_by_alias = {s["alias"]: s for s in slots if "alias" in s}
     valid_ctx: dict[str, int] = {}
