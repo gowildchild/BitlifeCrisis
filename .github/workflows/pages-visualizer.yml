@@ -1,4 +1,4 @@
-name: Build & Deploy BTLC GitHub Visualizer 
+name: Build & Deploy BTLC GitHub Visualizer
 on:
   push:
     branches: ["main"]
