@@ -18,7 +18,7 @@
   "integrity": {
     "file": "sha256-of-file",
     "meta": "sha256-of-meta",
-    "protocol": "sha256-of-protocol"    
+    "protocol": "sha256-of-protocol"
   },
   "protocol": {
     "companion_protocol": "PolyAmoric",
