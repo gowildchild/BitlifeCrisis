@@ -8,11 +8,11 @@
   },
   "meta": {
     "project": "BitlifeCrisis",
-    "prefix": "btlc",  
+    "prefix": "btlc",
     "name": "PolyCrisis",
     "title": "BitlifeCrisis - PolyCrisis Handshake Protocol",
     "version": "0.1.20",
-    "description": "A polymorphic handshake protocol usable for Bitlife Crisis and other purposes",    
+    "description": "A polymorphic handshake protocol usable for Bitlife Crisis and other purposes",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
