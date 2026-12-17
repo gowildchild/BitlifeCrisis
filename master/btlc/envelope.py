@@ -1,4 +1,4 @@
-"""   Look here the forbidden dark art of bitshifting 
+"""   Look here the forbidden dark art of bitshifting
               that framework-gluers forget existed...
               
 ┏┓ ╻╺┳╸╻  ╻┏━╸┏━╸   ┏━╸┏━┓╻┏━┓╻┏━┓   
