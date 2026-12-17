@@ -36,9 +36,16 @@ if (p.u32_add_wrap !== undefined) {
   check("u32_add_wrap", fmtHex32(0xffffffff + 2), exp);
 }
 if (p.sha256_trunc32_alice !== undefined) {
-  const exp = typeof p.sha256_trunc32_alice === "object" ? p.sha256_trunc32_alice.expected : fmtHex32(p.sha256_trunc32_alice);
-  check("sha256_trunc32_alice", fmtHex32(sha256Trunc32("alice", 0xdeadbeef)), exp);
+  const isObj = typeof p.sha256_trunc32_alice === "object";
+  const exp = isObj ? p.sha256_trunc32_alice.expected : fmtHex32(p.sha256_trunc32_alice);
+  const actual = isObj && p.sha256_trunc32_alice.salt !== undefined
+    ? sha256Trunc32("alice", p.sha256_trunc32_alice.salt)
+    : isObj
+      ? sha256Trunc32("alice", 0xdeadbeef)
+      : sha256Trunc32("alice");
+  check("sha256_trunc32_alice", fmtHex32(actual), exp);
 }
+
 if (p.crc32_esp32 !== undefined) {
   const exp = typeof p.crc32_esp32 === "object" ? p.crc32_esp32.expected : fmtHex32(p.crc32_esp32);
   check("crc32_esp32", fmtHex32(crc32U32("ESP32-S3-EFUSE-00112233")), exp);
@@ -57,8 +64,15 @@ for (const [profileId, vec] of Object.entries(vectors.profile_vectors || {})) {
   check(`${profileId}.valid`, res.valid, vec.expected_valid);
   if (vec.expected_vm_state) check(`${profileId}.vm_state`, res.vm_state, vec.expected_vm_state);
   if (vec.expected_polyamoric_state) check(`${profileId}.polyamoric_state`, res.polyamoric_state, vec.expected_polyamoric_state);
-  if (vec.next_token_hex && res.next_token_hex) {
-    check(`${profileId}.next_token_hex`, res.next_token_hex, vec.next_token_hex);
+
+  const actualNext = res.next_token ?? res.next_token_hex;
+  if (vec.next_token_hex && actualNext) {
+    check(`${profileId}.next_token_hex`, actualNext, vec.next_token_hex);
+  }
+
+  if (vec.drift_context && Object.keys(vec.drift_context).length > 0) {
+    const driftRes = PolyPerpetual.step(vec.token_hex, profile, vec.drift_context);
+    check(`${profileId}.drift_rejected`, driftRes.valid, false);
   }
 }
 
