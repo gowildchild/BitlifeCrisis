@@ -821,7 +821,6 @@ def build_all(out_dir: pathlib.Path) -> None:
 </html>
 """
     (docs_dir / "index.html").write_text(docs_html, encoding="utf-8")
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 
     # 4. sitemap.xml & robots.txt for Google & Bing
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
