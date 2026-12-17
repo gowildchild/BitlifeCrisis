@@ -511,6 +511,38 @@ export class BitlifeVM {
       return true;
     }
 
+    if (tf === "HMAC_SHA256_128") {
+      const oSlot = this.bank.slots.get(oAlias);
+      const rawInput = (oSlot && oSlot.contextKey && oSlot.contextKey in liveContext)
+        ? String(liveContext[oSlot.contextKey])
+        : String(this.bank.readAlias(oAlias));
+      const keyBytes = new Uint8Array(4);
+      new DataView(keyBytes.buffer).setUint32(0, u32(sAlias ? this.bank.readAlias(sAlias) : 0), false);
+      const mac = hmacSha256(keyBytes, new TextEncoder().encode(rawInput));
+      this.bank.writeAlias(tAlias, new DataView(mac.buffer).getUint32(0, false));
+      return true;
+    }
+
+    if (tf === "CRC32") {
+      const oSlot = this.bank.slots.get(oAlias);
+      const rawInput = (oSlot && oSlot.contextKey && oSlot.contextKey in liveContext)
+        ? liveContext[oSlot.contextKey]
+        : (() => {
+            const b = new Uint8Array(4);
+            new DataView(b.buffer).setUint32(0, u32(this.bank.readAlias(oAlias)), false);
+            return b;
+          })();
+      this.bank.writeAlias(tAlias, crc32U32(rawInput));
+      return true;
+    }
+
+    if (tf === "MODULO_256") {
+      const val = u32(this.bank.readAlias(oAlias));
+      const sum = ((val >>> 24) + ((val >>> 16) & 0xff) + ((val >>> 8) & 0xff) + (val & 0xff)) & 0xff;
+      this.bank.writeAlias(tAlias, sum);
+      return true;
+    }
+
     if (tf === "CIDR_AND") {
       const a = BigInt(this.bank.readAlias(oAlias));
       const b = BigInt(this.bank.readAlias(sAlias));
@@ -518,15 +550,64 @@ export class BitlifeVM {
       return true;
     }
 
+    if (tf === "BIT_OR") {
+      const a = BigInt(this.bank.readAlias(oAlias));
+      const b = step.immediate !== undefined ? BigInt(step.immediate) : BigInt(this.bank.readAlias(sAlias));
+      this.bank.writeAlias(tAlias, a | b);
+      return true;
+    }
+
     if (tf === "XOR_MASK") {
       const a = BigInt(this.bank.readAlias(oAlias));
-      const b = BigInt(this.bank.readAlias(sAlias));
+      const b = step.immediate !== undefined ? BigInt(step.immediate) : BigInt(this.bank.readAlias(sAlias));
       this.bank.writeAlias(tAlias, a ^ b);
+      return true;
+    }
+
+    if (tf === "ROTL32") {
+      const v = u32(this.bank.readAlias(oAlias));
+      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
+      this.bank.writeAlias(tAlias, ((v << s) | (v >>> (32 - s))) >>> 0);
+      return true;
+    }
+
+    if (tf === "ROTR32") {
+      const v = u32(this.bank.readAlias(oAlias));
+      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
+      this.bank.writeAlias(tAlias, ((v >>> s) | (v << (32 - s))) >>> 0);
+      return true;
+    }
+
+    if (tf === "SHL") {
+      const v = u32(this.bank.readAlias(oAlias));
+      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
+      this.bank.writeAlias(tAlias, (v << s) >>> 0);
+      return true;
+    }
+
+    if (tf === "SHR") {
+      const v = u32(this.bank.readAlias(oAlias));
+      const s = (step.immediate !== undefined ? Number(step.immediate) : Number(this.bank.readAlias(sAlias))) & 31;
+      this.bank.writeAlias(tAlias, (v >>> s) >>> 0);
       return true;
     }
 
     if (tf === "ADD_ONE") {
       this.bank.writeAlias(tAlias, u32(Number(this.bank.readAlias(oAlias)) + 1));
+      return true;
+    }
+
+    if (tf === "ADD_MOD32") {
+      const a = u32(this.bank.readAlias(oAlias));
+      const b = step.immediate !== undefined ? u32(step.immediate) : u32(this.bank.readAlias(sAlias));
+      this.bank.writeAlias(tAlias, u32(a + b));
+      return true;
+    }
+
+    if (tf === "SUB_MOD32") {
+      const a = u32(this.bank.readAlias(oAlias));
+      const b = step.immediate !== undefined ? u32(step.immediate) : u32(this.bank.readAlias(sAlias));
+      this.bank.writeAlias(tAlias, u32(a - b));
       return true;
     }
 
@@ -543,28 +624,71 @@ export class BitlifeVM {
     const op = lex.Operators || "";
     const cmpOp = lex.Compares || "";
     const evalOp = lex.Evaluation || "";
+    const shiftOp = lex.Shifts || "";
+    const arithOp = lex.Arithmics || "";
 
-    if (lex.Shifts === "AND" && !op && !cmpOp) {
+    // 1. Arithmics mutations when paired with no comparison
+    if (arithOp && !op && !cmpOp) {
+      const a = u32(left);
+      const b = u32(right);
+      if (arithOp === "ADD") { this.bank.writeAlias(tAlias, u32(a + b)); return true; }
+      if (arithOp === "INC" || arithOp === "UP") { this.bank.writeAlias(tAlias, u32(a + 1)); return true; }
+      if (arithOp === "SUB") { this.bank.writeAlias(tAlias, u32(a - b)); return true; }
+      if (arithOp === "DEC" || arithOp === "DOWN") { this.bank.writeAlias(tAlias, u32(a - 1)); return true; }
+      if (arithOp === "MULTIPLY") { this.bank.writeAlias(tAlias, u32(BigInt(a) * BigInt(b))); return true; }
+      if (arithOp === "DIVIDE") { if (b === 0) return false; this.bank.writeAlias(tAlias, Math.floor(a / b) >>> 0); return true; }
+    }
+
+    // 2. Bitwise Shifts & containment masks (fixes 11_bitshift_love Shifts.AND + Operators.IN)
+    if (shiftOp === "AND" || op === "INCLUDES") {
       const masked = u32(left) & u32(right);
       if (evalOp === "ZERO") return masked === 0;
       if (evalOp === "NON") return masked !== 0;
       return masked === u32(right);
     }
-    if (cmpOp === "NOT_EQUAL" || op === "OUT") return left !== right;
-    if (cmpOp === "GREATER") return left > right;
-    if (cmpOp === "LESS") return left < right;
+    if (shiftOp === "XOR") {
+      const xored = (u32(left) ^ u32(right)) >>> 0;
+      if (evalOp === "ZERO") return xored === 0;
+      if (evalOp === "NON") return xored !== 0;
+      this.bank.writeAlias(tAlias, xored);
+      return true;
+    }
+    if (shiftOp === "OR") {
+      const ored = (u32(left) | u32(right)) >>> 0;
+      this.bank.writeAlias(tAlias, ored);
+      return true;
+    }
+    if (shiftOp === "INVERT") {
+      this.bank.writeAlias(tAlias, (~u32(left)) >>> 0);
+      return true;
+    }
+    if (shiftOp === "SHL") {
+      this.bank.writeAlias(tAlias, (u32(left) << (u32(right) & 31)) >>> 0);
+      return true;
+    }
+    if (shiftOp === "SHR") {
+      this.bank.writeAlias(tAlias, (u32(left) >>> (u32(right) & 31)) >>> 0);
+      return true;
+    }
+
+    // 3. Relational Operators, Compares & Evaluation flags
+    if (cmpOp === "NOT_EQUAL" || cmpOp === "APART" || cmpOp === "DIFFERENT" || op === "OUT") return left !== right;
+    if (cmpOp === "GREATER" || evalOp === "HIGHER" || evalOp === "ABOVE") return left > right;
+    if (cmpOp === "LESS" || evalOp === "LOWER" || evalOp === "BELOW") return left < right;
     if (cmpOp === "GREATER_EQUAL") return left >= right;
     if (cmpOp === "LESS_EQUAL") return left <= right;
     if (op === "BIGGER") return evalOp === "EQUAL" ? left >= right : left > right;
     if (op === "LESSER") return evalOp === "EQUAL" ? left <= right : left < right;
-    if (op === "INCLUDES") return (u32(left) & u32(right)) === u32(right);
     if (op === "EXCLUDES") return (u32(left) & u32(right)) === 0;
     if (op === "BETWEEN") {
       const hi = sAlias ? BigInt(this.bank.readAlias(sAlias)) : right;
       return left >= right && left <= hi;
     }
+    if (evalOp === "ZERO") return left === 0n;
+    if (evalOp === "NON") return left !== 0n;
     return left === right;
   }
+
 
   execute(liveContext = {}) {
     const trace = [];
