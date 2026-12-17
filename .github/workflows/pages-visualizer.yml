@@ -1,4 +1,4 @@
-name: Build & Deploy BTLC GitHub Pages Visualizer
+name: Build & Deploy BTLC GitHub Visualizer
 
 on:
   push:
@@ -38,19 +38,27 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Verify JS ABI parity against test vectors
+      - name: Step 1 - Verify JS ABI parity against test vectors
         run: node ports/lang/js/verify_vectors.mjs
 
-      - name: Assemble _site (keep docs/ at root + visualizer in /visualizer/)
+      - name: Step 2a - Assemble root docs base (_site/ + CNAME)
+        run: |
+          mkdir -p _site
+          cp -r docs/* _site/ 2>/dev/null || true
+          echo "bitlifecrisis.xsrv.net" > _site/CNAME
+
+      - name: Step 2b - Auto-generate documentation portal (_site/index.html)
+        run: |
+          python3 ports/public/build_docs.py _site
+
+      - name: Step 3b - Assemble interactive visualizer (_site/visualizer/)
         run: |
           mkdir -p _site/visualizer/js _site/visualizer/templates _site/visualizer/spec _site/visualizer/vectors
-          cp -r docs/* _site/ 2>/dev/null || true
           cp -r ports/public/* _site/visualizer/ 2>/dev/null || true
           cp -r ports/lang/js/* _site/visualizer/js/ 2>/dev/null || true
           cp master/btlc/templates/*.json _site/visualizer/templates/
           cp master/btlc/vectors/*.json _site/visualizer/vectors/ 2>/dev/null || true
           cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json _site/visualizer/spec/
-          echo "bitlifecrisis.xsrv.net" > _site/CNAME
           python3 -c '
           import json, pathlib
           templates = []
@@ -68,16 +76,15 @@ jobs:
                   "register_count": data.get("register_map", {}).get("register_count", 4),
                   "pipeline_count": len(data.get("execution_pipelines", []))
               })
-          payload = json.dumps({"templates": templates}, indent=2) + "\n"
-          pathlib.Path("_site/visualizer/catalog.json").write_text(payload, encoding="utf-8")
+          pathlib.Path("_site/visualizer/catalog.json").write_text(
+              json.dumps({"templates": templates}, indent=2) + "\n", encoding="utf-8"
+          )
           '
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
-
-
 
   deploy-pages:
     environment:
