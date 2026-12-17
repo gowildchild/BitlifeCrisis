@@ -1,4 +1,4 @@
-/** 
+/**
  * BitlifeCrisis (btlc) — Zero-Dependency JavaScript ABI Runtime (v0.1.21+)
  * 1:1 Cross-Language Parity with Python master/btlc/ (PC1 Wire Format & >BBBBI Atoms)
  */
