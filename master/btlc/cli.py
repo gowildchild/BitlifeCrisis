@@ -1,4 +1,4 @@
-"""    Powerful, Economical, Ecological! 
+"""    Powerful, Economical, Ecological!
        The three words your cloud provider hates most
 ┌─────┐  ┌─┐ ┌───────┐ ┌─┐      ┌─┐ ┌──────┐ ┌──────┐
 └─────┘  └─┘ └───────┘ └─┘      └─┘ └──────┘ └──────┘
