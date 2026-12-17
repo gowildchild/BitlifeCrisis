@@ -191,7 +191,7 @@ def build_all(out_dir: pathlib.Path) -> None:
     poly = load_json(MASTER / "btlc_polycrisis.json")
 
     meta_cfg = cfg.get("meta", {})
-    version = meta_cfg.get("version", "0.1.19")
+    version = meta_cfg.get("version", "0.1.21")
     author = meta_cfg.get("author", "Gunther Voet")
     repo_url = meta_cfg.get("repository", "https://github.com/gowildchild/BitlifeCrisis")
 
@@ -300,7 +300,7 @@ def build_all(out_dir: pathlib.Path) -> None:
     og_svg_path = out_dir / "og-preview.svg"
     if not (out_dir / "og-preview.png").exists():
         og_svg_path.write_text(
-            f"""<svg xmlns="http://w3.org" width="1200" height="630" viewBox="0 0 1200 630">
+            f"""<svg xmlns="http://w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0d1117"/>
@@ -337,7 +337,7 @@ def build_all(out_dir: pathlib.Path) -> None:
         "codeRepository": repo_url,
         "programmingLanguage": ["Python", "JavaScript", "Berry", "Lua", "Forth", "C"],
         "author": {"@type": "Person", "name": author},
-        "license": "https://polyformproject.org",
+        "license": "https://polyformproject.org/licenses/noncommercial/1.0.0",
     }, indent=2)
 
     # 1. Root /index.html -> Fully formatted README.md
@@ -422,7 +422,7 @@ def build_all(out_dir: pathlib.Path) -> None:
     # 3. sitemap.xml & robots.txt for Google & Bing
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+<urlset xmlns="http://sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{SITE_URL}/</loc>
     <lastmod>{today}</lastmod>
