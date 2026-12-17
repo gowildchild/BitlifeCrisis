@@ -303,7 +303,7 @@ class visualmixErrorHandler:
 
 
 def _load_governance_policy(repo_root: Optional[Path] = None) -> Dict[str, Any]:
-    """Load governance policy from `master/btlc_config_manifest.json` (fallback `btlc_config.json`)."""
+    """Load governance policy and zones from `master/btlc_config_manifest.json` (fallback `btlc_config.json`)."""
     here = Path(__file__).resolve().parent
     root = (
         Path(repo_root).resolve()
@@ -312,9 +312,11 @@ def _load_governance_policy(repo_root: Optional[Path] = None) -> Dict[str, Any]:
     )
     candidates = [
         root / "master" / "btlc_config_manifest.json",
+        here.parent / "btlc_config_manifest.json",
         here / "btlc_config_manifest.json",
         root / "btlc_config_manifest.json",
         root / "master" / "btlc_config.json",
+        here.parent / "btlc_config.json",
         here / "btlc_config.json",
     ]
     for cfg_path in candidates:
@@ -322,7 +324,11 @@ def _load_governance_policy(repo_root: Optional[Path] = None) -> Dict[str, Any]:
             try:
                 data = json.loads(cfg_path.read_text(encoding="utf-8"))
                 if "governance" in data:
-                    return data["governance"]
+                    policy = dict(data["governance"])
+                    for top_key in ("zones", "publicKeys", "meta"):
+                        if top_key in data and top_key not in policy:
+                            policy[top_key] = data[top_key]
+                    return policy
             except (OSError, json.JSONDecodeError):
                 continue
     raise FileNotFoundError(
@@ -446,6 +452,13 @@ class GovernanceValidator:
             return Path(manifest_path)
         return self.repo_root / self.default_manifest_rel
 
+    def _resolve_zones(self, zone: Optional[str]) -> List[str]:
+        if not zone or str(zone).lower() == "all":
+            return list(self.zones_cfg.keys())
+        zkey = str(zone).lower()
+        self._zone_spec(zkey)
+        return [zkey]
+
     def _zone_spec(self, zone: str) -> Dict[str, Any]:
         zkey = zone.lower()
         if zkey not in self.zones_cfg:
@@ -535,7 +548,7 @@ class GovernanceValidator:
             actor = os.environ.get("GITHUB_ACTOR", "")
             if repo and sha and token and actor in allowed_users:
                 req = urllib.request.Request(
-                    f"https://github.com{repo}/commits/{sha}",
+                    f"https://api.github.com/repos/{repo}/commits/{sha}",
                     headers={
                         "Authorization": f"Bearer {token}",
                         "Accept": "application/vnd.github+json",
@@ -590,7 +603,6 @@ class GovernanceValidator:
             except OSError:
                 continue
         return None
-
     def agent_has_key(self, pubkey_line: str) -> bool:
         if not os.environ.get("SSH_AUTH_SOCK"):
             return False
@@ -648,7 +660,6 @@ class GovernanceValidator:
                 raise RuntimeError(f"ssh-keygen signing failed: {proc.stderr.strip()}")
             return sig_file.read_text(encoding="utf-8").strip()
 
-
     def verify_digest_with_ssh_key(
         self,
         digest_hex: str,
@@ -691,7 +702,7 @@ class GovernanceValidator:
                 check=False,
             )
             return proc.returncode == 0
-	    
+
     def generate_manifest(
         self,
         signer_secret: Optional[str] = None,
@@ -822,11 +833,11 @@ class GovernanceValidator:
     def interactive_sign_manifest(
         self,
         manifest_path: Optional[Path] = None,
-        zone: str = "master",
+        zone: Optional[str] = None,
         key_dir: Optional[Path] = None,
         auto_refresh: bool = True,
     ) -> GovernanceAuditResult:
-        zname = zone.lower()
+        target_zones = self._resolve_zones(zone)
         mpath = self._resolve_manifest_path(manifest_path)
         mpath.parent.mkdir(parents=True, exist_ok=True)
 
@@ -834,61 +845,68 @@ class GovernanceValidator:
             existing = (
                 json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else None
             )
-            fresh = self.generate_manifest(zones=[zname], existing_manifest=existing)
+            fresh = self.generate_manifest(zones=target_zones, existing_manifest=existing)
             mpath.write_text(json.dumps(fresh, indent=2) + "\n", encoding="utf-8")
 
-        audit = self.verify_manifest(manifest_path=mpath, zone=zname)
+        audit = self.verify_manifest(manifest_path=mpath, zone=zone)
         if audit.valid:
             return audit
 
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
         pub_keys = manifest.get("publicKeys", self.public_keys)
 
-        for role in list(audit.missing_signers):
+        zones_by_role: Dict[str, List[str]] = {}
+        for zname in target_zones:
+            z_audit = self._verify_single_zone(mpath, zname)
+            for role in z_audit.missing_signers:
+                zones_by_role.setdefault(role, []).append(zname)
+
+        for role, role_zones in zones_by_role.items():
             label, pubkey_line = pub_keys.get(role, [role, ""])
             principal = pubkey_line.split()[2] if len(pubkey_line.split()) >= 3 else role
+            z_label = ", ".join(role_zones)
 
             discovered = self.find_matching_local_key(pubkey_line, search_dir=key_dir)
             if discovered is not None:
-                print(f"[+] Auto-discovered key for {label} ({principal}) -> {discovered}")
-                self.sign_manifest(
-                    mpath, signer_role=role, private_key_path=discovered, zone=zname
-                )
+                print(f"[+] Auto-discovered key for {label} ({principal}) [{z_label}] -> {discovered}")
+                for zname in role_zones:
+                    self.sign_manifest(
+                        mpath, signer_role=role, private_key_path=discovered, zone=zname
+                    )
                 continue
 
             while True:
                 raw_in = input(
-                    f"[?] Key required for {label} ({principal}) [{role}] — enter private key path (or 'skip'): "
+                    f"[?] Key required for {label} ({principal}) [{role} -> {z_label}] — enter private key path (or 'skip'): "
                 ).strip()
                 if not raw_in or raw_in.lower() == "skip":
                     break
                 key_candidate = Path(raw_in).expanduser()
                 try:
-                    self.sign_manifest(
-                        mpath,
-                        signer_role=role,
-                        private_key_path=key_candidate,
-                        zone=zname,
-                    )
-                    check = self.verify_manifest(manifest_path=mpath, zone=zname)
+                    for zname in role_zones:
+                        self.sign_manifest(
+                            mpath,
+                            signer_role=role,
+                            private_key_path=key_candidate,
+                            zone=zname,
+                        )
+                    check = self._verify_single_zone(mpath, role_zones[0])
                     if role in check.verified_signers:
-                        print(f"[+] Verified & recorded signature for {label} ({principal}).")
+                        print(f"[+] Verified & recorded signature for {label} ({principal}) across [{z_label}].")
                         break
                     print(f"[!] Key {key_candidate} did not match {label} ({principal}). Try again.")
                 except Exception as exc:
                     print(f"[!] Signing error: {exc}. Try again.")
 
-        return self.verify_manifest(manifest_path=mpath, zone=zname)
+        return self.verify_manifest(manifest_path=mpath, zone=zone)
 
-    def verify_manifest(
+    def _verify_single_zone(
         self,
-        manifest_path: Optional[Path] = None,
-        zone: str = "master",
+        mpath: Path,
+        zname: str,
         supplied_ring_mask: Optional[int] = None,
         signer_secret: Optional[str] = None,
     ) -> GovernanceAuditResult:
-        zname = zone.lower()
-        mpath = self._resolve_manifest_path(manifest_path)
         zspec = self._zone_spec(zname)
         req_ring, req_roles = self._zone_requirements(zname)
         expected_build_mask, expected_perm_mask = self._zone_build_masks(zname)
@@ -931,7 +949,7 @@ class GovernanceValidator:
                         f"expected {hex(expected_build_mask)}."
                     ],
                 )
-		
+
         # 2. Scan live files for zname using rules from btlc_config_manifest.json
         _, live_hashes = self._scan_zone_files(zname)
         mismatched = sorted(
@@ -941,15 +959,14 @@ class GovernanceValidator:
         )
         missing = sorted(p for p in recorded_hashes if p not in live_hashes)
         untracked = sorted(p for p in live_hashes if p not in recorded_hashes)
-        # Build per-line diff format: path (M= hash_from_manifest - C= current_hash_of_file)
         mismatched_details: List[str] = [
-            f"{p} (M= {recorded_hashes[p]} - C= {live_hashes[p]})" for p in mismatched
+            f"{p} (M={recorded_hashes[p]} - C={live_hashes[p]})" for p in mismatched
         ]
         mismatched_details.extend(
-            f"{p} (M= {recorded_hashes[p]} - C= MISSING)" for p in missing
+            f"{p} (M={recorded_hashes[p]} - C=N/A)" for p in missing
         )
         mismatched_details.extend(
-            f"{p} (M= UNTRACKED - C= {live_hashes[p]})" for p in untracked
+            f"{p} (M=N/A - C={live_hashes[p]})" for p in untracked
         )
         if mismatched or missing or untracked:
             return GovernanceAuditResult(
@@ -970,7 +987,7 @@ class GovernanceValidator:
                     f"{len(missing)} missing, {len(untracked)} untracked unsigned files."
                 ],
             )
-	    
+
         # 3. Verify canonical root digest for zname
         overall_digest = sha256_canonical_json(live_hashes)
         manifest_digest = manifest.get("manifest", {}).get(zname, [""])[0]
@@ -1062,6 +1079,69 @@ class GovernanceValidator:
             ],
         )
 
+    def verify_manifest(
+        self,
+        manifest_path: Optional[Path] = None,
+        zone: Optional[str] = None,
+        supplied_ring_mask: Optional[int] = None,
+        signer_secret: Optional[str] = None,
+    ) -> GovernanceAuditResult:
+        target_zones = self._resolve_zones(zone)
+        mpath = self._resolve_manifest_path(manifest_path)
+
+        if len(target_zones) == 1:
+            return self._verify_single_zone(
+                mpath,
+                target_zones[0],
+                supplied_ring_mask=supplied_ring_mask,
+                signer_secret=signer_secret,
+            )
+
+        results = [
+            self._verify_single_zone(
+                mpath,
+                z,
+                supplied_ring_mask=supplied_ring_mask,
+                signer_secret=signer_secret,
+            )
+            for z in target_zones
+        ]
+        all_valid = all(r.valid for r in results)
+        all_verified = list(dict.fromkeys(s for r in results for s in r.verified_signers))
+        all_missing = list(dict.fromkeys(s for r in results for s in r.missing_signers))
+        all_mismatched = [f for r in results for f in r.mismatched_files]
+        all_details = [d for r in results for d in r.mismatched_details]
+        all_missing_files = [f for r in results for f in r.missing_files]
+        all_untracked = [f for r in results for f in r.untracked_files]
+        all_messages = [m for r in results for m in r.messages]
+        combined_hashes = {k: v for r in results for k, v in r.section_hashes.items()}
+
+        first_fail = next((r for r in results if not r.valid), None)
+        summary = (
+            f"All zones verified ({', '.join(target_zones)})."
+            if all_valid
+            else first_fail.messages[0]
+        )
+
+        return GovernanceAuditResult(
+            valid=all_valid,
+            state_mask=first_fail.state_mask if first_fail else results[0].state_mask,
+            exit_code=first_fail.exit_code if first_fail else 0,
+            ring_required=max((r.ring_required for r in results), default=0),
+            ring_supplied=min((r.ring_supplied for r in results), default=0),
+            zone=",".join(target_zones),
+            build_mask=0,
+            build_perm_mask=0,
+            verified_signers=all_verified,
+            missing_signers=all_missing,
+            mismatched_files=all_mismatched,
+            mismatched_details=all_details,
+            missing_files=all_missing_files,
+            untracked_files=all_untracked,
+            section_hashes=combined_hashes,
+            messages=[summary, *all_messages],
+        )
+
 
 def generate_manifest(
     repo_root: Optional[Path] = None,
@@ -1073,11 +1153,10 @@ def generate_manifest(
         signer_secret=signer_secret, ring_mask=ring_mask, zones=zones
     )
 
-
 def verify_manifest(
     manifest_path: Optional[Path] = None,
     repo_root: Optional[Path] = None,
-    zone: str = "master",
+    zone: Optional[str] = None,
     supplied_ring_mask: Optional[int] = None,
     signer_secret: Optional[str] = None,
 ) -> GovernanceAuditResult:
