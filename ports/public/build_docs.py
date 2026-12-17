@@ -357,45 +357,150 @@ def build_all(out_dir: pathlib.Path) -> None:
 """
     (out_dir / "index.html").write_text(root_html, encoding="utf-8")
 
+    # Generate /api/openapi.json + Interactive Authentik/SoundCloud-style API Console at /api/index.html
+    openapi_spec = {
+        "openapi": "3.1.0",
+        "info": {
+            "title": "BitlifeCrisis (btlc) Static REST/JSON API",
+            "version": version,
+            "description": base_desc,
+            "contact": {"name": author, "url": repo_url},
+        },
+        "servers": [{"url": SITE_URL, "description": "GitHub Pages CDN"}],
+        "paths": {
+            "/api/catalog.json": {"get": {"summary": "Master template & endpoint catalog", "tags": ["Catalog"]}},
+            "/api/vectors/btlc_vectors_all.json": {"get": {"summary": "Golden vectors & developer blueprints", "tags": ["Vectors"]}},
+            "/api/vectors/btlc_vectors.json": {"get": {"summary": "Canonical cross-language ABI test vectors", "tags": ["Vectors"]}},
+            "/api/spec/btlc_lexicon.json": {"get": {"summary": "31-class orthogonal IntFlag lexicon", "tags": ["Spec"]}},
+            "/api/spec/btlc_polycrisis.json": {"get": {"summary": "PC1 envelope & 48-bit PolySize spec", "tags": ["Spec"]}},
+            "/api/spec/btlc_perpetual.json": {"get": {"summary": "PolyPerpetual kinetic state rules", "tags": ["Spec"]}},
+            "/api/spec/btlc_profile.schema.json": {"get": {"summary": "Unified JSON Profile Schema", "tags": ["Spec"]}},
+            **{
+                f"/api/templates/{item['file']}": {
+                    "get": {"summary": item["title"], "description": item["description"], "tags": ["Templates"]}
+                }
+                for item in catalog_items
+            },
+        },
+    }
+    (api_dir / "openapi.json").write_text(json.dumps(openapi_spec, indent=2) + "\n", encoding="utf-8")
+
+    endpoints = [
+        ("Catalog", "/api/catalog.json", f"Master index of all {len(tpl_cards)} production profiles"),
+        ("Vectors", "/api/vectors/btlc_vectors_all.json", "Auto-generated golden hex vectors & developer blueprints"),
+        ("Vectors", "/api/vectors/btlc_vectors.json", "Canonical cross-language ABI test vectors"),
+        ("Spec", "/api/spec/btlc_lexicon.json", "31-class orthogonal IntFlag lexicon"),
+        ("Spec", "/api/spec/btlc_polycrisis.json", "PC1 binary wire envelope & 48-bit PolySize specification"),
+        ("Spec", "/api/spec/btlc_perpetual.json", "PolyPerpetual & PolyAmoric kinetic state rules"),
+        ("Spec", "/api/spec/btlc_profile.schema.json", "JSON Schema for validating btlc profile definitions"),
+        ("OpenAPI", "/api/openapi.json", "OpenAPI 3.1 machine-readable specification"),
+    ] + [
+        ("Templates", f"/api/templates/{item['file']}", f"{item['title']} ({item['plane']})")
+        for item in catalog_items
+    ]
+
+    endpoint_rows = []
+    for idx, (tag, path, summary) in enumerate(endpoints):
+        endpoint_rows.append(
+            f"""<details class="card" id="ep-{idx}" data-path="{html.escape(path)}">
+              <summary style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;">
+                <span class="badge" style="background:#1f6feb;color:#fff;font-family:monospace;">GET</span>
+                <code style="font-size:.95rem;">{html.escape(path)}</code>
+                <span class="meta-pill">{html.escape(tag)}</span>
+                <span style="color:var(--muted);font-size:.9rem;">{html.escape(summary)}</span>
+              </summary>
+              <div style="margin-top:.85rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+                <button class="tab active" type="button" onclick="runRequest({idx}, '{html.escape(path)}')">&#9654; Try it out</button>
+                <button class="tab" type="button" onclick="copyCurl('{html.escape(path)}', this)">Copy cURL</button>
+                <a class="tab" href="{html.escape(path)}" target="_blank" rel="noopener" style="text-decoration:none;">Open Raw JSON &#8599;</a>
+                <span id="meta-{idx}" style="font-family:monospace;font-size:.82rem;color:var(--muted);margin-left:auto;"></span>
+              </div>
+              <pre id="curl-{idx}" style="margin:.65rem 0 0;font-size:.8rem;opacity:.85;"><code>curl -s "{SITE_URL}{html.escape(path)}"</code></pre>
+              <div id="out-wrap-{idx}" style="display:none;margin-top:.65rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;">
+                  <strong style="font-size:.82rem;color:var(--muted);">RESPONSE BODY</strong>
+                  <button class="tab" type="button" onclick="copyBody({idx}, this)">Copy JSON</button>
+                </div>
+                <pre id="out-{idx}" style="max-height:420px;overflow:auto;margin:0;font-size:.82rem;"><code></code></pre>
+              </div>
+            </details>"""
+        )
+
     api_html = f"""<!doctype html>
 <html lang="en">
 <head>
-{seo_head(f"Static JSON API | BitlifeCrisis (btlc) v{version}", base_desc, "/api/", og_image_url)}
+{seo_head(f"API Explorer | BitlifeCrisis (btlc) v{version}", base_desc, "/api/", og_image_url)}
   <link rel="stylesheet" href="/btlc.css">
 </head>
 <body>
   {nav_bar("api", version)}
-  <article class="article">
-    <h1>Static REST/JSON API (<code>btlc v{html.escape(version)}</code>)</h1>
-    <p>Zero-runtime, CDN-cached machine-readable JSON endpoints (no query parameters required):</p>
-    <div class="mini-card">
-      <h3>Core Index &amp; Test Vectors</h3>
-      <ul>
-        <li><a href="/api/catalog.json"><code>/api/catalog.json</code></a> &mdash; Master index of all {len(tpl_cards)} production profiles</li>
-        <li><a href="/api/vectors/btlc_vectors.json"><code>/api/vectors/btlc_vectors.json</code></a> &mdash; Canonical cross-language hex test vectors</li>
-      </ul>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;">
+    <div>
+      <h1 style="margin:0;">Interactive JSON API Explorer</h1>
+      <p style="color:var(--muted);margin:.25rem 0 0;">
+        Base URL: <code>{SITE_URL}</code> &middot; {len(endpoints)} live endpoints &middot;
+        <a href="/api/openapi.json">OpenAPI 3.1 Spec</a>
+      </p>
     </div>
-    <div class="mini-card">
-      <h3>Protocol &amp; Lexicon Specifications</h3>
-      <ul>
-        <li><a href="/api/spec/btlc_lexicon.json"><code>/api/spec/btlc_lexicon.json</code></a> &mdash; 31-class orthogonal IntFlag lexicon</li>
-        <li><a href="/api/spec/btlc_polycrisis.json"><code>/api/spec/btlc_polycrisis.json</code></a> &mdash; PC1 envelope &amp; 48-bit PolySize specification</li>
-        <li><a href="/api/spec/btlc_perpetual.json"><code>/api/spec/btlc_perpetual.json</code></a> &mdash; PolyPerpetual &amp; PolyAmoric state machine rules</li>
-        <li><a href="/api/spec/btlc_profile.schema.json"><code>/api/spec/btlc_profile.schema.json</code></a> &mdash; Unified JSON Profile Schema</li>
-      </ul>
-    </div>
-    <div class="mini-card">
-      <h3>Individual Profile Templates (<code>/api/templates/</code>)</h3>
-      <ul>
-        {''.join(f'<li><a href="/api/templates/{html.escape(item["file"])}"><code>/api/templates/{html.escape(item["file"])}</code></a> &mdash; {html.escape(item["title"])}</li>' for item in catalog_items)}
-      </ul>
-    </div>
-  </article>
+    <input type="search" style="max-width:320px;" placeholder="Filter endpoints (e.g. templates, bgp, vectors)..."
+           oninput="filterEndpoints(this.value)">
+  </div>
+
+  <div id="endpoint-list">
+    {''.join(endpoint_rows)}
+  </div>
+
+  <script>
+    const responseCache = {{}};
+    async function runRequest(idx, path) {{
+      const metaEl = document.getElementById('meta-' + idx);
+      const wrapEl = document.getElementById('out-wrap-' + idx);
+      const codeEl = document.querySelector('#out-' + idx + ' code');
+      metaEl.textContent = 'Fetching...';
+      wrapEl.style.display = 'block';
+      const t0 = performance.now();
+      try {{
+        const res = await fetch(path);
+        const ms = Math.round(performance.now() - t0);
+        const text = await res.text();
+        let formatted = text;
+        try {{ formatted = JSON.stringify(JSON.parse(text), null, 2); }} catch (_) {{}}
+        responseCache[idx] = formatted;
+        metaEl.textContent = `HTTP ${{res.status}} ${{res.statusText}} · ${{ms}} ms · ${{(text.length / 1024).toFixed(1)}} KB`;
+        metaEl.style.color = res.ok ? '#3fb950' : '#f85149';
+        codeEl.textContent = formatted;
+      }} catch (err) {{
+        metaEl.textContent = 'Network Error';
+        metaEl.style.color = '#f85149';
+        codeEl.textContent = String(err);
+      }}
+    }}
+    function copyCurl(path, btn) {{
+      navigator.clipboard.writeText(`curl -s "{SITE_URL}${{path}}"`);
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 1200);
+    }}
+    function copyBody(idx, btn) {{
+      if (!responseCache[idx]) return;
+      navigator.clipboard.writeText(responseCache[idx]);
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 1200);
+    }}
+    function filterEndpoints(q) {{
+      const needle = q.trim().toLowerCase();
+      document.querySelectorAll('#endpoint-list .card').forEach(card => {{
+        card.style.display = !needle || card.textContent.toLowerCase().includes(needle) ? '' : 'none';
+      }});
+    }}
+  </script>
 </body>
 </html>
 """
     (api_dir / "index.html").write_text(api_html, encoding="utf-8")
 
+    # 3. /docs/index.html -> Auto-generated searchable documentation portal
     # 3. /docs/index.html -> Auto-generated searchable documentation portal
     docs_title = f"Documentation | BitlifeCrisis (btlc) v{version} (Auto-Generated)"
     docs_html = f"""<!doctype html>
@@ -428,13 +533,17 @@ def build_all(out_dir: pathlib.Path) -> None:
 
   <div id="tab-api" class="section">
     <div class="mini-card">
-      <h3>Machine-Readable JSON Endpoints (<code>/api/</code>)</h3>
+      <h3>Machine-Readable JSON Endpoints (<a href="/api/"><code>/api/</code> Interactive Explorer</a>)</h3>
       <ul>
+        <li><a href="/api/"><code>/api/</code></a> &mdash; Interactive REST/JSON API Explorer ("Try it out")</li>
+        <li><a href="/api/openapi.json"><code>/api/openapi.json</code></a> &mdash; OpenAPI 3.1 machine-readable specification</li>
         <li><a href="/api/catalog.json"><code>/api/catalog.json</code></a> &mdash; Index of all {len(tpl_cards)} production profiles</li>
-        <li><a href="/api/vectors/btlc_vectors.json"><code>/api/vectors/btlc_vectors.json</code></a> &mdash; Deterministic cross-language hex test vectors</li>
+        <li><a href="/api/vectors/btlc_vectors_all.json"><code>/api/vectors/btlc_vectors_all.json</code></a> &mdash; Auto-generated golden vectors &amp; developer blueprints</li>
+        <li><a href="/api/vectors/btlc_vectors.json"><code>/api/vectors/btlc_vectors.json</code></a> &mdash; Canonical cross-language hex test vectors</li>
         <li><a href="/api/spec/btlc_lexicon.json"><code>/api/spec/btlc_lexicon.json</code></a> &mdash; 31-class orthogonal IntFlag lexicon</li>
         <li><a href="/api/spec/btlc_polycrisis.json"><code>/api/spec/btlc_polycrisis.json</code></a> &mdash; PC1 envelope &amp; 48-bit PolySize specification</li>
         <li><a href="/api/spec/btlc_perpetual.json"><code>/api/spec/btlc_perpetual.json</code></a> &mdash; PolyPerpetual &amp; PolyAmoric state machine rules</li>
+        <li><a href="/api/spec/btlc_profile.schema.json"><code>/api/spec/btlc_profile.schema.json</code></a> &mdash; Unified JSON Profile Schema</li>
       </ul>
     </div>
   </div>
@@ -481,7 +590,13 @@ def build_all(out_dir: pathlib.Path) -> None:
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>{SITE_URL}/api/catalog.json</loc>
+    <loc>{SITE_URL}/api/</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/api/openapi.json</loc>
     <lastmod>{today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
