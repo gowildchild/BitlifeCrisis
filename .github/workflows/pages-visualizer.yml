@@ -8,6 +8,7 @@ on:
       - "master/btlc/**"
       - "master/btlc_manifest.json"
       - "master/btlc_config_manifest.json"
+      - "master/btlc_config.json"      
       - "docs/**"
       - "master/btlc_lexicon.json"
       - "master/btlc_polycrisis.json"
