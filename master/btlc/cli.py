@@ -16,12 +16,15 @@
 btlc.cli - Zero-dependency Command-Line Interface for BitlifeCrisis (btlc).
 
 Subcommands:
-  btlc summary <profile>                         Print structural, register & >BBBBI bytecode summary
-  btlc inspect <token> [--profile <profile>]     Unpack & inspect PC1 header, trailer, and registers
-  btlc trace <token> <profile> [--context JSON]  Execute token and emit structured step-by-step JSON trace
-  btlc debug <token> <profile> [--context JSON]  Stream real-time human-readable execution trace
-  btlc gen-manifest [--out PATH] [--ring INT]    Generate deterministic btlc_manifest.json with SHA-256 hashes
-  btlc verify-manifest [--manifest PATH]         Verify repo files & ring bitmask against btlc_manifest.json
+  btlc explain <profile>                               Walk through a JSON profile from start to end
+  btlc summary <profile>                               Print structural, register & >BBBBI bytecode summary
+  btlc inspect <token> [--profile <profile>]           Unpack & inspect PC1 header, trailer, and registers
+  btlc trace <token> <profile> [--context JSON]        Execute token and emit structured step-by-step JSON trace
+  btlc debug <token> <profile> [--context JSON]        Stream real-time human-readable execution trace
+  btlc gen-manifest [--zone ZONE] [--out PATH]         Generate/refresh zone hashes & build masks in btlc_manifest.json
+  btlc sign [--zone ZONE] [--key-dir DIR]              Auto-detect ~/.ssh keys and sign required zone roles
+  btlc sign-manifest --role ROLE --key PATH [--zone Z] Non-interactively sign a zone digest with an Ed25519 key
+  btlc verify-manifest [--zone ZONE] [--manifest PATH] Verify zone files, build_masks & ring clearance
 """
 
 from __future__ import annotations
@@ -34,7 +37,6 @@ from typing import Any, Dict, List, Optional
 
 from . import (
     debug,
-    generate_manifest,
     inspect,
     load_profile,
     summary,
@@ -57,6 +59,7 @@ def _cmd_summary(args: argparse.Namespace) -> int:
     res = summary(args.profile, master_secret=args.secret)
     print(json.dumps(res, indent=2))
     return 0
+
 
 def _cmd_explain(args: argparse.Namespace) -> int:
     """Walk through any JSON profile from start to end purely from its JSON declarations."""
@@ -135,6 +138,7 @@ def _cmd_explain(args: argparse.Namespace) -> int:
     print("=" * 78)
     return 0
 
+
 def _cmd_inspect(args: argparse.Namespace) -> int:
     res = inspect(args.token, profile=args.profile, master_secret=args.secret)
     print(json.dumps(res, indent=2))
@@ -156,45 +160,61 @@ def _cmd_debug(args: argparse.Namespace) -> int:
 
 def _cmd_gen_manifest(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
-    manifest = generate_manifest(
-        repo_root=repo_root,
+    validator = GovernanceValidator(repo_root)
+    out_path = Path(args.out) if args.out else validator._resolve_manifest_path(None)
+    existing = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else None
+    target_zones = [args.zone.lower()] if args.zone else None
+
+    manifest = validator.generate_manifest(
         signer_secret=args.secret,
         ring_mask=args.ring,
+        zones=target_zones,
+        existing_manifest=existing,
     )
-    out_path = Path(args.out) if args.out else Path("master/btlc_manifest.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+    zone_label = args.zone.lower() if args.zone else "all configured zones"
+    total_hashed = sum(
+        len(manifest.get(zspec.get("hashes_key", f"{zn}_file_hashes"), {}))
+        for zn, zspec in validator.zones_cfg.items()
+        if not target_zones or zn in target_zones
+    )
     print(
         visualmixErrorHandler.format_notice(
             "notice",
-            f"Generated unsigned manifest -> {out_path} ({len(manifest.get('file_hashes', {}))} files hashed). Sign with `btlc sign-manifest`.",
+            f"Generated manifest ({zone_label}) -> {out_path} ({total_hashed} files hashed). Sign with `btlc sign`.",
         )
     )
     return 0
 
 
-def oldcmd_sign_manifest(args: argparse.Namespace) -> int:
+def _cmd_sign_manifest(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
     validator = GovernanceValidator(repo_root)
-    mpath = Path(args.manifest) if args.manifest else (validator.repo_root / "master" / "btlc_manifest.json")
+    mpath = validator._resolve_manifest_path(Path(args.manifest) if args.manifest else None)
+    zname = args.zone.lower()
     updated = validator.sign_manifest(
         manifest_path=mpath,
         signer_role=args.role,
-        private_key_path=Path(args.key),
+        private_key_path=Path(args.key) if args.key else None,
+        use_agent=args.agent,
+        zone=zname,
     )
-    signed_info = updated.get("master", {}).get("source:core:signed", [0, 0, ""])
+    signed_info = updated.get(zname, {}).get("signed", [0, 0, ""])
     print(
         visualmixErrorHandler.format_notice(
             "notice",
-            f"Signed {mpath} as {args.role.upper()} (achieved ring={signed_info[0]}, signers={signed_info[2]}).",
+            f"Signed {mpath} [{zname}] as {args.role.upper()} (achieved ring={signed_info[0]}, signers={signed_info[2]}).",
         )
     )
     return 0
+
 
 def _cmd_sign(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
     validator = GovernanceValidator(repo_root)
-    mpath = Path(args.manifest) if args.manifest else (validator.repo_root / "master" / "btlc_manifest.json")
+    mpath = validator._resolve_manifest_path(Path(args.manifest) if args.manifest else None)
     key_dir = Path(args.key_dir) if args.key_dir else None
     audit = validator.interactive_sign_manifest(
         manifest_path=mpath,
@@ -202,6 +222,9 @@ def _cmd_sign(args: argparse.Namespace) -> int:
         key_dir=key_dir,
         auto_refresh=not args.no_refresh,
     )
+    level = "notice" if audit.valid else "warning"
+    details: List[str] = []
+    if audit.verified_signers:
     level = "notice" if audit.valid else "warning"
     details: List[str] = []
     if audit.verified_signers:
@@ -237,11 +260,14 @@ def _cmd_verify_manifest(args: argparse.Namespace) -> int:
                     "state_mask": audit.state_mask,
                     "exit_code": audit.exit_code,
                     "zone": audit.zone,
+                    "build_mask": hex(audit.build_mask),
+                    "build_perm_mask": hex(audit.build_perm_mask),
                     "ring_required": audit.ring_required,
                     "ring_supplied": audit.ring_supplied,
                     "verified_signers": audit.verified_signers,
                     "missing_signers": audit.missing_signers,
                     "mismatched_files": audit.mismatched_files,
+                    "mismatched_details": audit.mismatched_details,
                     "missing_files": audit.missing_files,
                     "untracked_files": audit.untracked_files,
                     "messages": audit.messages,
@@ -254,12 +280,8 @@ def _cmd_verify_manifest(args: argparse.Namespace) -> int:
         details: List[str] = []
         if audit.missing_signers:
             details.append(f"Missing signers: {', '.join(audit.missing_signers)}")
-        if audit.untracked_files:
-            details.append(f"Untracked unsigned files: {', '.join(audit.untracked_files)}")
-        if audit.missing_files:
-            details.append(f"Missing files: {', '.join(audit.missing_files)}")
-        if audit.mismatched_files:
-            details.append(f"Modified files: {', '.join(audit.mismatched_files)}")
+        for diff_line in audit.mismatched_details:
+            details.append(f"Changed file   : {diff_line}")
         print(
             visualmixErrorHandler.format_notice(
                 level,
@@ -281,8 +303,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp = sub.add_parser("explain", help="Walk through a JSON profile from start to end")
     p_exp.add_argument("profile", help="Template name (e.g. 09_polyamoric_bgp_life) or path to JSON")
     p_exp.add_argument("--secret", default=None, help="Optional AEAD master secret")
-    p_exp.set_defaults(func=_cmd_explain)  
-  
+    p_exp.set_defaults(func=_cmd_explain)
+
     p_sum = sub.add_parser("summary", help="Print structural & bytecode summary of a profile")
     p_sum.add_argument("profile", help="Template name (e.g. 01_network_restrictions) or path to JSON")
     p_sum.add_argument("--secret", default=None, help="Optional AEAD master secret for key fingerprint")
@@ -308,25 +330,35 @@ def build_parser() -> argparse.ArgumentParser:
     p_dbg.add_argument("--secret", default=None, help="Optional AEAD master secret")
     p_dbg.set_defaults(func=_cmd_debug)
 
-    p_gen = sub.add_parser("gen-manifest", help="Generate btlc_manifest.json with SHA-256 digests")
-    p_gen.add_argument("--out", default="master/btlc_manifest.json", help="Output manifest path")
+    p_gen = sub.add_parser("gen-manifest", help="Generate/refresh btlc_manifest.json from btlc_config_manifest.json")
+    p_gen.add_argument("--zone", default=None, help="Optional single zone to refresh (default: all configured zones)")
+    p_gen.add_argument("--out", default=None, help="Output manifest path (default: governance.manifest_path)")
     p_gen.add_argument("--repo-root", default=None, help="Repository root directory")
     p_gen.add_argument("--ring", type=int, default=246, help="Governance ring bitmask (default: 246)")
     p_gen.add_argument("--secret", default=None, help="Optional HMAC signer secret")
     p_gen.set_defaults(func=_cmd_gen_manifest)
 
-    p_sign = sub.add_parser("sign", help="Refresh manifest, auto-detect ~/.ssh keys, and prompt only for missing keys")
-    p_sign.add_argument("--zone", default="master", help="Governance zone (master, core, ports, dist)")
+    p_sm = sub.add_parser("sign-manifest", help="Non-interactively sign a zone digest with a specific Ed25519 key")
+    p_sm.add_argument("--role", required=True, help="Signer role (PVT_PERSONAL, PVT_DEVELOPER, PVT_PLATFORM)")
+    p_sm.add_argument("--key", default=None, help="Path to Ed25519 private key")
+    p_sm.add_argument("--agent", action="store_true", help="Sign using SSH_AUTH_SOCK agent")
+    p_sm.add_argument("--zone", default="master", help="Governance zone defined in btlc_config_manifest.json")
+    p_sm.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
+    p_sm.add_argument("--repo-root", default=None, help="Repository root directory")
+    p_sm.set_defaults(func=_cmd_sign_manifest)
+
+    p_sign = sub.add_parser("sign", help="Refresh zone manifest, auto-detect ~/.ssh keys, and sign")
+    p_sign.add_argument("--zone", default="master", help="Governance zone defined in btlc_config_manifest.json")
     p_sign.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
     p_sign.add_argument("--key-dir", default=None, help="Directory to scan for SSH keys (default: ~/.ssh)")
     p_sign.add_argument("--repo-root", default=None, help="Repository root directory")
     p_sign.add_argument("--no-refresh", action="store_true", help="Do not re-hash files before signing")
     p_sign.set_defaults(func=_cmd_sign)
-  
-    p_ver = sub.add_parser("verify-manifest", help="Verify files & ring clearance against manifest")
+
+    p_ver = sub.add_parser("verify-manifest", help="Verify zone files, build_masks & ring clearance against manifest")
     p_ver.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
     p_ver.add_argument("--repo-root", default=None, help="Repository root directory")
-    p_ver.add_argument("--zone", default="master", choices=["master", "ports", "dist"], help="Governance zone")
+    p_ver.add_argument("--zone", default="master", help="Governance zone defined in btlc_config_manifest.json")
     p_ver.add_argument("--ring", type=int, default=None, help="Override supplied ring bitmask")
     p_ver.add_argument("--secret", default=None, help="Optional HMAC signer secret")
     p_ver.add_argument("--json", action="store_true", help="Output audit result as JSON")
