@@ -640,7 +640,7 @@ def build_all(out_dir: pathlib.Path) -> None:
       const file = selEl.value;
       if (!file) return;
       const profile = await loadProfile(file);
-      const stem = file.replace(/\.json$/i, "");
+      const stem = file.replace(/\\.json$/i, "");
       const vec = vectorsMap[stem] || vectorsMap[profile.meta?.id];
       nextBtn.style.display = "none";
 
