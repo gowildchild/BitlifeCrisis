@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Zero-dependency site builder for BitlifeCrisis (btlc):
+"""  Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+ ┏┓ ╻╺┳╸╻  ╻┏━╸┏━╸   ╭─╴╭─╮╷╭─╮╷╭─╮   (c)2009-2026 by Gunther Voet
+ ┣┻┓┃ ┃ ┃  ┃┣╸ ┣╸    │  ├┬╯│╰─╮│╰─╮            All Rights Reserved
+ ┗━┛╹ ╹ ┗━╸╹╹  ┗━╸   ╰─╴╵╰╴╵╰─╯╵╰─╯         bitlifecrisis.xsrv.net
+
+Zero-dependency site builder for BitlifeCrisis (btlc):
 - /            -> Richly rendered root README.md landing page
 - /docs/       -> Auto-generated interactive documentation portal
 - /api/        -> Machine-readable static JSON endpoints (catalog, templates, spec, vectors)
