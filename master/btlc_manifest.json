@@ -12,8 +12,8 @@
     "name": "GovernanceManifest",
     "purpose": "BitlifeCrisis multi-zone file manifest",
     "description": "Contains SHA-256 file hashes, build masks, and Ed25519 signatures per zone",
-    "version": "0.1.28",
-    "generated_at": 1797529681
+    "version": "0.1.30",
+    "generated_at": 1797539427
   },
   "publicKeys": {
     "PVT_PERSONAL": [
@@ -31,34 +31,35 @@
   },
   "manifest": {
     "master": [
-      "e434d47860ba952b0f8dc5876c23fb4900863b61662b290e790a8820740ac52d",
+      "bc8984c7e54c1a311706a52a8654e08935d1e9c2baad85af207c0fdffc96aa47",
       "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL",
-      1797529681
+      1797539427
     ],
     "core": [
-      "1327d6ae3e937d8c90d9060e4bdb6c0ea37347f7bb4fc8037b6aa6b1e216d2c4",
-      "UNSIGNED",
-      1797529681
+      "0a5ed5e7bdab8a7b3eaf17c3fef48ae1184a9cc3a8140eb79ea8c41a0fd891bf",
+      "PVT_DEVELOPER,PVT_PERSONAL",
+      1797539427
     ],
     "ports": [
       "df2b4a35c1dda55545770c1bae1682166d0a2d1e82270dbe49e56df6238b83b9",
-      "PVT_DEVELOPER",
-      1797529681
+      "UNSIGNED",
+      1797539427
     ],
     "dist": [
       "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "UNSIGNED",
-      1797529681
+      1797539427
     ]
   },
   "file_hashes": {
     "master/README.md": "4159f1b4e0e181e4984ebd6c7afdbe4a13ee34e4041c24d07c3006fcfacb67ef",
-    "master/btlc_config.json": "6c3182cf5598767d12bb9cd57218e2a57959d90251ce29bdcce3b7751fe6a403",
-    "master/btlc_config_manifest.json": "a91d8fd5748976d8043c8cbcda50e1c99eeaf57988c1f670e576875ee2e79dab",
+    "master/btlc_config.json": "7ae952b803a91dd8a7cc241d4e2ca29329fa501a27a2bae2a5fa9e0740421b9a",
+    "master/btlc_config_manifest.json": "7bddcac83d8d381a561b833275c91ec1ee834592234476faa9a9ca60062628d3",
     "master/btlc_lexicon.json": "bc0e49db662a480c198d0bd3f25d7894a1d857ec79f2902eea1d84ba50995297",
     "master/btlc_perpetual.json": "db46f2af8da904ca776bc85b1171d36b5102428c1b5a8319009646aa250a2e27",
     "master/btlc_polycrisis.json": "c0e965a5fc09dc2d2cb6c37a1b291feaa5fa844f6b0d09017c20db00036b6ba9",
     "master/btlc_profile.schema.json": "f5749e91544f355aba5a84cc37dbe27ed2ed2988efbb9443f06bfc09035d3572",
+    "master/btlc_security.json": "fbc182bc5ec45b42c331236a9be1a7391128900060afb69c77a6e056a84cfc2a",
     "master/pyproject.toml": "aed4c199ea39e2dd7c0597a284d660a4b9340491fabd46587667b8ea4aacf742",
     "master/btlc/__init__.py": "22ec6feb63c8bc557d9212c14d81e58cb3c3e85e212fe3f55b735d9b9933bd4c",
     "master/btlc/chain.py": "39462c1e25bef71d7b83216b8f22d379d55854129559f447d72a2660fd5a7502",
@@ -70,6 +71,8 @@
     "master/btlc/profiler.py": "0c19bb29054a72713bff7589225f5a1723f2664a7f3ee2cd0810cc67271a28bb",
     "master/btlc/qr.py": "405eb73d9236aca405857768628ccd3b693e7722f68e984bc8974b8a511c1bbf",
     "master/btlc/registers.py": "7014f825077fb8d80a7655bb2bb4f750dc487370c6805236a4fe651c6b72401d",
+    "master/btlc/security_custom.py": "96fce11c2c965215a3bc82bb24c8184aa00ea61fb37bef019c9cd8cb403bd0dc",
+    "master/btlc/security_filters.py": "a084db55a275d2642f63bcc98332b01c392985d78cf5247ca054b76523f419c5",
     "master/btlc/state_store.py": "6e4e5c68b3e751b780b0b15a95251c3cec810236fc1ae34138e59b8cc3e44b1d",
     "master/btlc/tracer.py": "6bc123632176b75abd8ae28c81f8d8be20cb34ba455e22ddce26896db24d79ca",
     "master/btlc/vm.py": "d9c96ad539875b9f7bc7b373d075e6d07d14c9a28562180daa7e0839a3568e21",
@@ -88,23 +91,24 @@
     "master/btlc/templates/11_bitshift_love.json": "5993a1cdeb58feacc80001c30520ed47a06de69d237250e50b5da64eaabd5242",
     "master/btlc/templates/12_assistive_cards.json": "92b300c5db67ae6be1cbac22690618616063fc24f835fb9ef54040fe82ba2992",
     "master/btlc/templates/13_assistive_cards_secure.json": "d847aa79c68013ef3c10be2a62d0930e73be5dbcbcc0bf82800ab6b12b1def96",
-    "master/btlc/templates/14_assistive_cards_for_all.json": "62a912063f5d72763c5f9cf7a9339523bc24598fa0ca03eb4ee8b0167041c0bc"
+    "master/btlc/templates/14_assistive_cards_for_all.json": "62a912063f5d72763c5f9cf7a9339523bc24598fa0ca03eb4ee8b0167041c0bc",
+    "master/btlc/templates_security/01_network_restrictions.json": "278af1b19de0c2a756859bbaef9268e50bbd0e493bacb7c60ef5b3a8c890f328"
   },
   "privateSigned": {
     "PVT_PERSONAL": {
-      "signed_at": 1797529681,
-      "digest": "e434d47860ba952b0f8dc5876c23fb4900863b61662b290e790a8820740ac52d",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJdxvEqVyTt6Zv8mxaHdtE6PiUl2AIckDx+6HQ\nN0kbr6O4ldbvjFU4W2MBjX5BHpLjW7UbvWyoC77rYKL7DO5QM=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797539427,
+      "digest": "bc8984c7e54c1a311706a52a8654e08935d1e9c2baad85af207c0fdffc96aa47",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQLNjdyfNO6Bmt0iS+xOxywcN+eU4fKJ1RGYDbL\nKUe4aUheGjoTm5WW7lYVYWPbiRgQYMq+IN99D09SaF/PLuyAE=\n-----END SSH SIGNATURE-----"
     },
     "PVT_DEVELOPER": {
-      "signed_at": 1797529681,
-      "digest": "e434d47860ba952b0f8dc5876c23fb4900863b61662b290e790a8820740ac52d",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMYOOt5dsZr/Bpxp6xk7XVHs9KnIUp9G9glj6U\ntvJ+5qYHS8NNv/6i4TXaD3i2D4s0obaA/9o+trPQPc3TfbmQc=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797539427,
+      "digest": "bc8984c7e54c1a311706a52a8654e08935d1e9c2baad85af207c0fdffc96aa47",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQNGHlya72N60gwm1mQjlsz278YXKRhZIG79ZBb\nCdiWG2TqvVGbbALreQI4M6jhEoPMpq/sbV0UT4KfpqQZSskQw=\n-----END SSH SIGNATURE-----"
     },
     "PVT_PLATFORM": {
-      "signed_at": 1797529681,
-      "digest": "e434d47860ba952b0f8dc5876c23fb4900863b61662b290e790a8820740ac52d",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgni1+EiVdRcIq8UT8c7CRUVMQiN\naScdrJ5+mOpNUDBKwAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQEvZLmd8aas2mqXYoCfiGUxwjVgrn7z8LVQGAM\nNfupoiDAL64TF403ZYDfUQjQNHgNyIaZ1pZEwDeuQiSChBQg0=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797539427,
+      "digest": "bc8984c7e54c1a311706a52a8654e08935d1e9c2baad85af207c0fdffc96aa47",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgni1+EiVdRcIq8UT8c7CRUVMQiN\naScdrJ5+mOpNUDBKwAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQOEzh9HWvi90oTyhf+L8wjwnyeP2wHA4tmkLSE\nuGWABPZDGYwpwUIRi9uxF9Ia9fWb69eEbBYFo9M0OW8vrqDwE=\n-----END SSH SIGNATURE-----"
     }
   },
   "master": {
@@ -117,6 +121,7 @@
         "btlc_perpetual.json",
         "btlc_polycrisis.json",
         "btlc_profile.schema.json",
+        "btlc_security.json",
         "pyproject.toml"
       ],
       "master/btlc": [
@@ -130,6 +135,8 @@
         "profiler.py",
         "qr.py",
         "registers.py",
+        "security_custom.py",
+        "security_filters.py",
         "state_store.py",
         "tracer.py",
         "vm.py"
@@ -153,18 +160,21 @@
         "12_assistive_cards.json",
         "13_assistive_cards_secure.json",
         "14_assistive_cards_for_all.json"
+      ],
+      "master/btlc/templates_security": [
+        "01_network_restrictions.json"
       ]
     },
     "build_mask": "0xf",
     "build_perm_mask": "0x1c22",
     "hash": [
       "OK",
-      1797529681,
-      "e434d47860ba952b0f8dc5876c23fb4900863b61662b290e790a8820740ac52d"
+      1797539427,
+      "bc8984c7e54c1a311706a52a8654e08935d1e9c2baad85af207c0fdffc96aa47"
     ],
     "signed": [
       255,
-      1797529681,
+      1797539427,
       "PVT_PLATFORM,PVT_DEVELOPER,PVT_PERSONAL"
     ]
   },
@@ -179,6 +189,8 @@
     "master/btlc/profiler.py": "0c19bb29054a72713bff7589225f5a1723f2664a7f3ee2cd0810cc67271a28bb",
     "master/btlc/qr.py": "405eb73d9236aca405857768628ccd3b693e7722f68e984bc8974b8a511c1bbf",
     "master/btlc/registers.py": "7014f825077fb8d80a7655bb2bb4f750dc487370c6805236a4fe651c6b72401d",
+    "master/btlc/security_custom.py": "96fce11c2c965215a3bc82bb24c8184aa00ea61fb37bef019c9cd8cb403bd0dc",
+    "master/btlc/security_filters.py": "a084db55a275d2642f63bcc98332b01c392985d78cf5247ca054b76523f419c5",
     "master/btlc/state_store.py": "6e4e5c68b3e751b780b0b15a95251c3cec810236fc1ae34138e59b8cc3e44b1d",
     "master/btlc/tracer.py": "6bc123632176b75abd8ae28c81f8d8be20cb34ba455e22ddce26896db24d79ca",
     "master/btlc/vm.py": "d9c96ad539875b9f7bc7b373d075e6d07d14c9a28562180daa7e0839a3568e21",
@@ -187,14 +199,14 @@
   },
   "corePrivateSigned": {
     "PVT_PERSONAL": {
-      "signed_at": 1797525261,
-      "digest": "1327d6ae3e937d8c90d9060e4bdb6c0ea37347f7bb4fc8037b6aa6b1e216d2c4",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBQHLRJUc2PUUIPW5k1avxmoQdNsBHT1vJJhYN\nCP7vUmhWu4resrGvpfEhGbrKWpaHUdOk5ebyUQDOoeC0X1KwY=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797539427,
+      "digest": "0a5ed5e7bdab8a7b3eaf17c3fef48ae1184a9cc3a8140eb79ea8c41a0fd891bf",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqfX+v6T35Pk4nKgiNyuSPQMGYu\nr//HT+x980wk1ah8oAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQM/afEFYvtVxTWGf/psUjjWGMoKTRStzQl/hmm\nxDjoQGx2ggoubCL/36/vIk2w0W7xJruUfaU3AqpQ9VqSHnzwU=\n-----END SSH SIGNATURE-----"
     },
     "PVT_DEVELOPER": {
-      "signed_at": 1797525261,
-      "digest": "1327d6ae3e937d8c90d9060e4bdb6c0ea37347f7bb4fc8037b6aa6b1e216d2c4",
-      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQInKo1dhgFPdKffSQoGa5A4FSpS07sqFJYrTfE\nN/TVcrTh+PfPAVNthXHTO2/Cq9/ExX/Q0hURmJ2Nz8mQq2aQ0=\n-----END SSH SIGNATURE-----"
+      "signed_at": 1797539427,
+      "digest": "0a5ed5e7bdab8a7b3eaf17c3fef48ae1184a9cc3a8140eb79ea8c41a0fd891bf",
+      "ssh_signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgYdNAA6cpTjNozTeQBIAqauymzh\nE4LHzExBnibXZijxQAAAAYYnRsYy1nb3Zlcm5hbmNlLW1hbmlmZXN0AAAAAAAAAAZzaGE1\nMTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQHNENOZ8X4jmbVXWR9ja4Ep+0Wlj3fWp0mQQ1N\nIIDBTubd0A7W0AQfGPm5531yPJypwyPhB8HHeL/7/FWK1l1w4=\n-----END SSH SIGNATURE-----"
     }
   },
   "core": {
@@ -210,6 +222,8 @@
         "profiler.py",
         "qr.py",
         "registers.py",
+        "security_custom.py",
+        "security_filters.py",
         "state_store.py",
         "tracer.py",
         "vm.py"
@@ -223,13 +237,13 @@
     "build_perm_mask": "0x1c22",
     "hash": [
       "OK",
-      1797529681,
-      "1327d6ae3e937d8c90d9060e4bdb6c0ea37347f7bb4fc8037b6aa6b1e216d2c4"
+      1797539427,
+      "0a5ed5e7bdab8a7b3eaf17c3fef48ae1184a9cc3a8140eb79ea8c41a0fd891bf"
     ],
     "signed": [
-      0,
-      1797529681,
-      "UNSIGNED"
+      111,
+      1797539427,
+      "PVT_DEVELOPER,PVT_PERSONAL"
     ]
   },
   "ports_file_hashes": {
@@ -264,13 +278,13 @@
     "build_perm_mask": "0x1c02",
     "hash": [
       "OK",
-      1797529681,
+      1797539427,
       "df2b4a35c1dda55545770c1bae1682166d0a2d1e82270dbe49e56df6238b83b9"
     ],
     "signed": [
-      47,
-      1797529681,
-      "PVT_DEVELOPER"
+      0,
+      1797539427,
+      "UNSIGNED"
     ]
   },
   "dist_file_hashes": {},
@@ -289,12 +303,12 @@
     "build_perm_mask": "0x1c02",
     "hash": [
       "OK",
-      1797529681,
+      1797539427,
       "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
     ],
     "signed": [
       0,
-      1797529681,
+      1797539427,
       "UNSIGNED"
     ]
   }
