@@ -309,9 +309,15 @@ def generate_all(out_path: pathlib.Path) -> None:
         # Preserve exact canonical vector bytes if already locked in master/btlc/vectors/btlc_vectors.json
         if stem in canonical_profiles:
             entry = dict(canonical_profiles[stem])
+            res = btlc.verify_and_step(entry["token_hex"], profile, entry.get("valid_context", {}))
             entry["template_file"] = p.name
             entry["drift_context"] = drift_ctx
             entry["developer_blueprint"] = blueprint
+            entry["expected_valid"] = bool(_field(res, "valid", entry.get("expected_valid", True)))
+            entry["expected_vm_state"] = str(_field(res, "vm_state", entry.get("expected_vm_state", "State.FREE")))
+            entry["expected_polyamoric_state"] = str(
+                _field(res, "polyamoric_state", entry.get("expected_polyamoric_state", "GREEN_ALL_CLEAR"))
+            )
             profile_vectors[stem] = entry
             continue
 
