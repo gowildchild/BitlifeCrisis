@@ -10,7 +10,7 @@
     "project": "BitlifeCrisis",
     "package_name": "bitlifecrisis",
     "alias": "btlc",
-    "version": "0.1.21",
+    "version": "0.1.22",
     "license": "PolyForm-Noncommercial-1.0.0",
     "title": "BitlifeCrisis - CONFIG",
     "description": "Bitlife Crisis global configuration file",
@@ -43,8 +43,9 @@
         "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER"]
       },
       "ports": {
-        "ring_required": 55,
-        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER"]
+        "ring_required": 47,
+        "required_signers": ["PVT_DEVELOPER"],
+        "verified_users": ["gowildchild"]
       },
       "dist": {
         "ring_required": 7,
