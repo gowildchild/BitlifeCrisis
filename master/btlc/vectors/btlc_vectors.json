@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org",
+  "meta": {
+    "project": "BitlifeCrisis",
+    "version": "0.1.19",
+    "purpose": "Deterministic cross-port hex test vectors for JS, Berry, Lua, Forth, eBPF, Subleq"
+  },
+  "primitives": {
+    "u32_add_wrap": {
+      "a": "0xFFFFFFFF",
+      "b": "0x00000002",
+      "expected": "0x00000001"
+    },
+    "sha256_trunc32_alice": {
+      "input": "alice",
+      "salt": "0xDEADBEEF",
+      "expected": "0xD2088475"
+    },
+    "crc32_esp32": {
+      "input": "ESP32-S3-EFUSE-00112233",
+      "expected": "0xD87F2396"
+    }
+  },
+  "profile_vectors": {
+    "01_network_restrictions": {
+      "token_hex": "PC1.41523f01020301010000000b000500120000fc000a0000010a0000fed2088475deadbeef1122334400000001713fb300a1bb8665",
+      "valid_context": {
+        "connecting_asn": 64512,
+        "connecting_ipv4": 167772202,
+        "username": "alice"
+      },
+      "expected_valid": true,
+      "expected_vm_state": "State.FREE"
+    },
+    "08_submilliwatt_iot_beacon": {
+      "token_hex": "PC1.41523101000200010000104200020001d87f23962df9ffa400640f9b13579bdf0000001a774a7afc",
+      "valid_context": {
+        "device_silicon_id": 3632210838,
+        "last_beacon_step": 99,
+        "telemetry_frame_crc32": 771358628
+      },
+      "expected_valid": true,
+      "expected_vm_state": "State.FREE"
+    },
+    "11_bitshift_love": {
+      "token_hex": "PC1.4152770101030001000040430001003da7f7ffff000000010001fffe002772ff26262208b2710b43",
+      "valid_context": {
+        "existenz_bitmask_32": 2818572287
+      },
+      "expected_valid": true,
+      "expected_polyamoric_state": "GREEN_ALL_CLEAR"
+    },
+    "14_assistive_cards_for_all": {
+      "token_hex": "PC1.41523f010103050100001443000800fb3346ffd101000001000000050000000300000001000000090019875461cde9ff0000000b0001fffe55443322000040010000002062e8d28d",
+      "valid_context": {
+        "schema_id_crc32": 860291025,
+        "urgency_tier": 0,
+        "holder_pin": "caregiver-9482"
+      },
+      "expected_valid": true,
+      "expected_polyamoric_state": "GREEN_ALL_CLEAR"
+    }
+  }
+}
