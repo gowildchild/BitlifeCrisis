@@ -193,22 +193,24 @@ def _cmd_sign_manifest(args: argparse.Namespace) -> int:
     repo_root = Path(args.repo_root).resolve() if args.repo_root else None
     validator = GovernanceValidator(repo_root)
     mpath = validator._resolve_manifest_path(Path(args.manifest) if args.manifest else None)
-    zname = args.zone.lower()
-    updated = validator.sign_manifest(
-        manifest_path=mpath,
-        signer_role=args.role,
-        private_key_path=Path(args.key) if args.key else None,
-        use_agent=args.agent,
-        zone=zname,
-    )
-    signed_info = updated.get(zname, {}).get("signed", [0, 0, ""])
-    print(
-        visualmixErrorHandler.format_notice(
-            "notice",
-            f"Signed {mpath} [{zname}] as {args.role.upper()} (achieved ring={signed_info[0]}, signers={signed_info[2]}).",
+    target_zones = validator._resolve_zones(args.zone)
+    for zname in target_zones:
+        updated = validator.sign_manifest(
+            manifest_path=mpath,
+            signer_role=args.role,
+            private_key_path=Path(args.key) if args.key else None,
+            use_agent=args.agent,
+            zone=zname,
         )
-    )
+        signed_info = updated.get(zname, {}).get("signed", [0, 0, ""])
+        print(
+            visualmixErrorHandler.format_notice(
+                "notice",
+                f"Signed {mpath} [{zname}] as {args.role.upper()} (achieved ring={signed_info[0]}, signers={signed_info[2]}).",
+            )
+        )
     return 0
+
 
 
 def _cmd_sign(args: argparse.Namespace) -> int:
@@ -338,13 +340,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_sm.add_argument("--role", required=True, help="Signer role (PVT_PERSONAL, PVT_DEVELOPER, PVT_PLATFORM)")
     p_sm.add_argument("--key", default=None, help="Path to Ed25519 private key")
     p_sm.add_argument("--agent", action="store_true", help="Sign using SSH_AUTH_SOCK agent")
-    p_sm.add_argument("--zone", default=None, help="Governance zone defined in btlc_config_manifest.json")
+    p_sm.add_argument("--zone", default=None, help="Target zone from btlc_config_manifest.json (default: all configured zones)")
     p_sm.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
     p_sm.add_argument("--repo-root", default=None, help="Repository root directory")
     p_sm.set_defaults(func=_cmd_sign_manifest)
 
     p_sign = sub.add_parser("sign", help="Refresh zone manifest, auto-detect ~/.ssh keys, and sign")
-    p_sign.add_argument("--zone", default="all", help="Target governance zone (default: all configured zones)")
+    p_sign.add_argument("--zone", default=None, help="Target governance zone (default: all configured zones)")
     p_sign.add_argument("--manifest", default=None, help="Path to btlc_manifest.json")
     p_sign.add_argument("--key-dir", default=None, help="Directory to scan for SSH keys (default: ~/.ssh)")
     p_sign.add_argument("--repo-root", default=None, help="Repository root directory")
