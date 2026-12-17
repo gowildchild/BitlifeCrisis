@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master",
+    "filename": "btlc_config_manifest.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_config_manifest.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "package_name": "bitlifecrisis",
+    "alias": "btlc",
+    "version": "0.1.22",
+    "license": "PolyForm-Noncommercial-1.0.0",
+    "title": "BitlifeCrisis - MANIFEST CONFIG",
+    "description": "Declarative repository integrity, zone scan rules and Ed25519 signing policy",
+    "author": "Gunther Voet",
+    "repository": "https://github.com/gowildchild/BitlifeCrisis"
+  },
+  "governance": {
+    "manifest_path": "master/btlc_manifest.json",
+    "ssh_sign_namespace": "btlc-governance-manifest",
+    "base_signing_mask": 15,
+    "chain_bonus_mask": 128,
+    "signer_bits": {
+      "PVT_PLATFORM": 16,
+      "PVT_DEVELOPER": 32,
+      "PVT_PERSONAL": 64
+    },
+    "publicKeys": {
+      "PVT_PERSONAL": [
+        "Personal",
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKn1/r+k9+T5OJyoIjcrkj0DBmLq//x0/sffNMJNWofK existenz-dev-gv@xsrv.net"
+      ],
+      "PVT_DEVELOPER": [
+        "Developer",
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHTQAOnKU4zaM03kASAKmrsps4ROCx8xMQZ4m12Yo8U existenz-dev-gwc@xsrv.net"
+      ],
+      "PVT_PLATFORM": [
+        "Platform",
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4tfhIlXUXCKvFE/HOwkVFTEIjWknHayefpjqTVAwSs existenz@xsrv.net"
+      ]
+    },
+    "zones": {
+      "master": {
+        "ring_required": 246,
+        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER", "PVT_PLATFORM"],
+        "hashes_key": "file_hashes",
+        "signatures_key": "privateSigned",
+        "scan": [
+          { "dir": "master", "glob": "*", "recursive": false, "exclude": ["btlc_manifest.json"] },
+          { "dir": "master/btlc", "glob": "*.py", "recursive": false },
+          { "dir": "master/btlc/addons", "glob": "*.py", "recursive": false },
+          { "dir": "master/btlc/templates", "glob": "*.json", "recursive": false }
+        ]
+      },
+      "core": {
+        "ring_required": 55,
+        "required_signers": ["PVT_PERSONAL", "PVT_DEVELOPER"],
+        "hashes_key": "core_file_hashes",
+        "signatures_key": "corePrivateSigned",
+        "scan": [
+          { "dir": "master/btlc", "glob": "*.py", "recursive": false },
+          { "dir": "master/btlc/addons", "glob": "*.py", "recursive": false }
+        ]
+      },
+      "ports": {
+        "ring_required": 47,
+        "required_signers": ["PVT_DEVELOPER"],
+        "verified_users": ["gowildchild"],
+        "hashes_key": "ports_file_hashes",
+        "signatures_key": "portsPrivateSigned",
+        "scan": [
+          { "dir": "ports", "glob": "*", "recursive": true, "exclude_dirs": ["__pycache__"], "exclude_ext": [".pyc"] }
+        ]
+      },
+      "dist": {
+        "ring_required": 7,
+        "required_signers": ["PVT_PLATFORM"],
+        "hashes_key": "dist_file_hashes",
+        "signatures_key": "distPrivateSigned",
+        "scan": [
+          { "dir": "dist", "glob": "*", "recursive": true }
+        ]
+      }
+    }
+  }
+}
