@@ -54,7 +54,7 @@ def _resolve_version() -> str:
                 return str(ver)
         except (OSError, json.JSONDecodeError):
             pass
-    return "0.1.20"
+    return "0.1.19"
 
 
 __version__ = _resolve_version()
