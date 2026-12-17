@@ -10,9 +10,9 @@
     "project": "BitlifeCrisis",
     "package_name": "bitlifecrisis",
     "alias": "btlc",
-    "version": "0.1.22",
+    "version": "0.1.23",
     "license": "PolyForm-Noncommercial-1.0.0",
-    "title": "BitlifeCrisis - MANIFEST CONFIG",
+    "title": "BitlifeCrisis - MANIFEST Configuration",
     "description": "Declarative repository integrity, zone scan rules and Ed25519 signing policy",
     "author": "Gunther Voet",
     "repository": "https://github.com/gowildchild/BitlifeCrisis"
