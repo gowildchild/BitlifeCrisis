@@ -17,34 +17,36 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "master"))
 
 import btlc  # noqa: E402
-from btlc.cryptographics import sha256_trunc32  # noqa: E402
-
-WIDTH_BITS = {
-    "BOOL": 1,
-    "NIBBLE": 4,
-    "BYTE": 8,
-    "WORD": 16,
-    "DOUBLE": 32,
-    "QWORD_MERGED": 32,
-}
-
+from btlc.cryptographics import crc32_u32, sha256_trunc32, totp_60s_u32, u32  # noqa: E402
 
 def _field(obj: object, name: str, default: object = None) -> object:
     return obj.get(name, default) if isinstance(obj, dict) else getattr(obj, name, default)
 
-
-def _load_lexicon() -> dict[str, set[str]]:
-    """Load all valid ASM routine names dynamically from master/btlc_lexicon.json."""
+def _load_master_specs() -> tuple[dict[str, set[str]], dict[str, int]]:
+    """Load all valid ASM routine names and Datasize bit-widths from master/btlc_lexicon.json."""
     lex_path = ROOT / "master" / "btlc_lexicon.json"
     if not lex_path.exists():
-        return {}
+        return {}, {}
     raw = json.loads(lex_path.read_text(encoding="utf-8"))
     classes = raw.get("classes", raw)
-    return {cls: set(members.keys()) for cls, members in classes.items() if isinstance(members, dict)}
+    lexicon = {cls: set(members.keys()) for cls, members in classes.items() if isinstance(members, dict)}
+
+    width_bits: dict[str, int] = {}
+    for name, val in (classes.get("Datasize") or {}).items():
+        if isinstance(val, int) and val > 0:
+            width_bits[name.upper()] = min(32, 1 << (val.bit_length() - 1)) if val > 1 else 1
+    return lexicon, width_bits
 
 
-def _max_for_slot(slot: dict) -> int:
-    bits = WIDTH_BITS.get(slot.get("datasize", "DOUBLE"), 32)
+def _bits_for_slot(slot: dict, width_bits: dict[str, int]) -> int:
+    ds = str(slot.get("datasize", "DOUBLE")).upper()
+    if ds in width_bits:
+        return width_bits[ds]
+    return int(slot.get("bit_width", 32))
+
+
+def _max_for_slot(slot: dict, width_bits: dict[str, int]) -> int:
+    bits = min(32, max(1, _bits_for_slot(slot, width_bits)))
     return (1 << bits) - 1
 
 
@@ -55,7 +57,7 @@ def _reg_index(slot: dict) -> int:
     return int(reg[1:]) if reg.upper().startswith("R") and reg[1:].isdigit() else 0
 
 
-def _pack_wire_words(slots: list[dict], wire_values: dict[str, int]) -> list[int]:
+def _pack_wire_words(slots: list[dict], wire_values: dict[str, int], width_bits: dict[str, int]) -> list[int]:
     """Pack sub-sliced WIRE_PAYLOAD aliases into big-endian 32-bit register words."""
     wire_slots = [s for s in slots if s.get("source") == "WIRE_PAYLOAD"]
     if not wire_slots:
@@ -65,14 +67,13 @@ def _pack_wire_words(slots: list[dict], wire_values: dict[str, int]) -> list[int
     words = [0] * len(reg_indices)
     for s in wire_slots:
         alias = s.get("alias", "")
-        val = int(wire_values.get(alias, 1)) & _max_for_slot(s)
-        bits = WIDTH_BITS.get(s.get("datasize", "DOUBLE"), 32)
+        val = int(wire_values.get(alias, 1)) & _max_for_slot(s, width_bits)
+        bits = _bits_for_slot(s, width_bits)
         slice_idx = int(s.get("slice_index", s.get("index", 0)))
         shift = slice_idx * bits
         pos = reg_to_pos[_reg_index(s)]
         words[pos] = (words[pos] | (val << shift)) & 0xFFFFFFFF
     return words
-
 
 def _solve_step(
     lhs_val: int,
@@ -133,22 +134,34 @@ def _solve_step(
     return r_int, f"== {r_int}"
 
 
-def synthesize_context(profile: dict, lexicon: dict[str, set[str]]) -> tuple[dict, dict, list[dict], list[int]]:
+def synthesize_context(
+    profile: dict,
+    lexicon: dict[str, set[str]],
+    width_bits: dict[str, int] | None = None,
+) -> tuple[dict, dict, list[dict], list[int]]:
     """Derive valid_context, drift_context, developer blueprint, and packed wire_words."""
+    from btlc.cryptographics import crc32_u32, sha256_trunc32, totp_60s_u32, u32
+
     rm = profile.get("registers") or profile.get("register_map") or {}
     slots = rm.get("slots", [])
     pipes = profile.get("pipelines") or profile.get("execution_pipelines") or []
 
+    def slot_max(s: dict) -> int:
+        if width_bits:
+            return _max_for_slot(s, width_bits)
+        return _max_for_slot(s)
+
     slot_by_alias = {s["alias"]: s for s in slots if "alias" in s}
     valid_ctx: dict[str, int] = {}
     wire_values: dict[str, int] = {}
+    derived_scratch: dict[str, int] = {}
     blueprint: list[dict] = []
 
     # 1. Seed initial slot defaults by source (LIVE_CONTEXT vs WIRE_PAYLOAD)
     for s in slots:
         alias = s.get("alias", "")
         source = s.get("source", "WIRE_PAYLOAD")
-        max_val = _max_for_slot(s)
+        max_val = slot_max(s)
         default_val = int(s["default_value"]) & max_val if s.get("default_value") is not None else min(1, max_val)
 
         if source == "LIVE_CONTEXT":
@@ -168,7 +181,7 @@ def synthesize_context(profile: dict, lexicon: dict[str, set[str]]) -> tuple[dic
 
     bp_by_key = {b["context_key"]: b for b in blueprint}
 
-    # 2. Walk every pipeline & step to satisfy all ASM routines and comparators
+    # 2. Walk every pipeline & step to satisfy transforms, ASM routines, and comparators
     for pipe in pipes:
         mode = pipe.get("group_mode", "CHAIN_ALL")
         steps = pipe.get("steps", [])
@@ -177,20 +190,58 @@ def synthesize_context(profile: dict, lexicon: dict[str, set[str]]) -> tuple[dic
         for step in target_steps:
             t_alias = step.get("target_alias", "")
             s_alias = step.get("source_alias", "")
+            o_alias = step.get("operand_alias", "")
             t_slot = slot_by_alias.get(t_alias, {})
             s_slot = slot_by_alias.get(s_alias, {})
+            o_slot = slot_by_alias.get(o_alias, {})
+
+            # Handle transform steps (SHA256_TRUNC32, TOTP_60S, CRC32, XOR_MASK)
+            tf = str(step.get("transform", "NONE")).upper()
+            if tf != "NONE":
+                in_slot = o_slot if o_alias else t_slot
+                in_alias = o_alias or t_alias
+                in_key = in_slot.get("context_key") or in_alias.lower()
+                raw_in = int(valid_ctx.get(in_key, wire_values.get(in_alias, 1)))
+                salt = wire_values.get(s_alias) if s_alias else None
+
+                if tf == "SHA256_TRUNC32":
+                    derived = sha256_trunc32(u32(raw_in).to_bytes(4, "big"), salt)
+                elif tf == "TOTP_60S":
+                    epoch = int(valid_ctx.get("unix_epoch", raw_in))
+                    seed = int(wire_values.get(s_alias, step.get("immediate") or in_slot.get("default_value") or 0))
+                    derived = totp_60s_u32(u32(seed), u32(epoch))
+                elif tf == "CRC32":
+                    derived = crc32_u32(u32(raw_in).to_bytes(4, "big"))
+                elif tf == "XOR_MASK":
+                    mask = int(step.get("immediate") or wire_values.get(s_alias, 0))
+                    derived = u32(raw_in ^ mask)
+                else:
+                    derived = raw_in
+
+                derived &= slot_max(t_slot)
+                derived_scratch[t_alias] = derived
+                if t_slot.get("source") == "WIRE_PAYLOAD":
+                    wire_values[t_alias] = derived
+                continue
 
             # Collect all lexicon routine tokens declared on the step regardless of key casing
             tokens = {
                 str(v).upper()
                 for k, v in step.items()
-                if k not in ("target_alias", "source_alias", "immediate", "comment", "description", "on_fail")
+                if k not in ("target_alias", "source_alias", "operand_alias", "transform", "immediate", "comment", "description", "on_fail")
                 and isinstance(v, str)
             }
 
             imm = step.get("immediate")
+            if t_alias in derived_scratch and s_slot.get("source") == "WIRE_PAYLOAD":
+                # Sync expected WIRE_PAYLOAD anchor with the transform output computed in an earlier step
+                wire_values[s_alias] = derived_scratch[t_alias] & slot_max(s_slot)
+                continue
+
             if imm is not None:
                 rhs: int | None = int(imm)
+            elif s_alias in derived_scratch:
+                rhs = derived_scratch[s_alias]
             elif s_slot.get("source") == "WIRE_PAYLOAD":
                 rhs = wire_values.get(s_alias, 1)
             elif s_slot.get("source") == "LIVE_CONTEXT":
@@ -201,17 +252,16 @@ def synthesize_context(profile: dict, lexicon: dict[str, set[str]]) -> tuple[dic
 
             if t_slot.get("source") == "LIVE_CONTEXT":
                 key = t_slot.get("context_key") or t_alias.lower()
-                max_val = _max_for_slot(t_slot)
+                max_val = slot_max(t_slot)
                 cur = int(valid_ctx.get(key, 0))
                 solved, rule = _solve_step(cur, rhs, max_val, tokens, lexicon)
                 valid_ctx[key] = solved
                 if key in bp_by_key:
                     bp_by_key[key]["constraints"].append(rule)
             elif t_slot.get("source") == "WIRE_PAYLOAD" and s_slot.get("source") == "LIVE_CONTEXT":
-                # Reverse direction: WIRE_PAYLOAD target compared against LIVE_CONTEXT source
                 s_key = s_slot.get("context_key") or s_alias.lower()
                 w_val = wire_values.get(t_alias, 1)
-                max_val = _max_for_slot(s_slot)
+                max_val = slot_max(s_slot)
                 solved, rule = _solve_step(int(valid_ctx.get(s_key, 0)), w_val, max_val, tokens, lexicon)
                 valid_ctx[s_key] = solved
                 if s_key in bp_by_key:
@@ -226,12 +276,11 @@ def synthesize_context(profile: dict, lexicon: dict[str, set[str]]) -> tuple[dic
         cur_v = int(valid_ctx[k])
         drift_ctx[k] = (cur_v ^ 1) if max_v == 1 else ((cur_v + 1) ^ max_v) & max_v
 
-    wire_words = _pack_wire_words(slots, wire_values)
+    wire_words = _pack_wire_words(slots, wire_values, width_bits or {})
     return valid_ctx, drift_ctx, blueprint, wire_words
 
-
 def generate_all(out_path: pathlib.Path) -> None:
-    lexicon = _load_lexicon()
+    lexicon, width_bits = _load_master_specs()
     tpl_dir = ROOT / "master" / "btlc" / "templates"
     canonical_path = ROOT / "master" / "btlc" / "vectors" / "btlc_vectors.json"
     canonical = json.loads(canonical_path.read_text(encoding="utf-8")) if canonical_path.exists() else {}
@@ -241,7 +290,7 @@ def generate_all(out_path: pathlib.Path) -> None:
     for p in sorted(tpl_dir.glob("*.json")):
         stem = p.stem
         profile = json.loads(p.read_text(encoding="utf-8"))
-        valid_ctx, drift_ctx, blueprint, wire_words = synthesize_context(profile, lexicon)
+        valid_ctx, drift_ctx, blueprint, wire_words = synthesize_context(profile, lexicon, width_bits)
 
         # Preserve exact canonical vector bytes if already locked in master/btlc/vectors/btlc_vectors.json
         if stem in canonical_profiles:
