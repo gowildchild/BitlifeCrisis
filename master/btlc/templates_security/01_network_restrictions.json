@@ -1,0 +1,23 @@
+{
+  "profile": "01_network_restrictions",
+  "preset": "public",
+  "slots": {
+    "CLIENT_IP": {
+      "secrecy": "ALLOW_PUBLIC | ALLOW_STAFF",
+      "special": "SPECIAL_SANITIZE | SPECIAL_VERIFY | SPECIAL_CONVERT",
+      "storage": "STORE_TEMP | STORE_HASH",
+      "default": "192.0.2.10",
+      "payload": "REMOTE_ADDR",
+      "allowed": ["192.0.2.0/24", "198.51.100.42"],
+      "denied": ["192.0.2.99"],
+      "sanitize": "IPV4_STRICT",
+      "verify": "IPV4_CIDR",
+      "perms": "INPUT_READ | INPUT_UPDATE | INPUT_FIELD | SHOW_API | SHOW_VISUALIZER | SHOW_META | SHOW_DEFAULT",
+      "perms_debug": "INPUT_CURRENT | INPUT_REALITY | INPUT_EMULATE",
+      "perms_demo": "INPUT_EMULATE | INPUT_UPDATE | INPUT_REFRESH",
+      "demo_green": "192.0.2.10",
+      "demo_orange": "198.51.100.42",
+      "demo_red": "192.0.2.99"
+    }
+  }
+}
