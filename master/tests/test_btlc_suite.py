@@ -1,5 +1,9 @@
-"""
-BitlifeCrisis (btlc) — Automated Test Suite & Cross-Port Hex Vector Generator
+"""  Universal, Stateless, Sub-Milliwatt Bitstream Context Library
+┏┓ ╻╺┳╸╻  ╻┏━╸┏━╸   ╭─╴╭─╮╷╭─╮╷╭─╮   (c)2009-2026 by Gunther Voet
+┣┻┓┃ ┃ ┃  ┃┣╸ ┣╸    │  ├┬╯│╰─╮│╰─╮            All Rights Reserved
+┗━┛╹ ╹ ┗━╸╹╹  ┗━╸   ╰─╴╵╰╴╵╰─╯╵╰─╯         bitlifecrisis.xsrv.net
+BitlifeCrisis (btlc) Test Suite & Cross-Port Hex Vector Generator
+
 Zero external dependencies (runs via `python3 -m unittest` or `pytest`).
 Exercises all PoC profiles, PolyPerpetual kinetic ratcheting, PolyAmoric GREEN/ORANGE/RED
 state transitions, AEAD tamper deflection, and exports deterministic cross-port hex vectors.
