@@ -1,4 +1,4 @@
-"""                     "Code sharp to rock, 
+"""                     "Code sharp to rock,
   without renting a nuclear power plant!"
 
 ┏┓ ╻╺┳╸╻  ╻┏━╸┏━╸   ┏━╸┏━┓╻┏━┓╻┏━┓   
