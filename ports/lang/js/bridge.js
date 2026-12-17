@@ -1,6 +1,7 @@
 /**
  * BitlifeCrisis (btlc) — Universal Platform-Agnostic Bridge
- * Works identically on GitHub Pages, offline file:// vaults, Django REST APIs, and custom hooks.
+ 
+ * Works identically on GitHub Pages, offline vaults, Django REST APIs, and custom hooks.
  */
 
 import { PolyCrisisEnvelope, PolyPerpetual, BitlifeVM, crc32U32 } from "./btlc.js";
