@@ -1,4 +1,4 @@
-""" 
+"""
 BitlifeCrisis (btlc) - Profile Governance, Visibility & Custom Overlay Resolver
 """
 from __future__ import annotations
