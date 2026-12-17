@@ -1,0 +1,83 @@
+name: Build & Deploy BTLC GitHub Pages Visualizer
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "docs/**"
+      - "master/btlc/templates/**"
+      - "master/btlc/test_vectors/**"
+      - "master/btlc_lexicon.json"
+      - "master/btlc_polycrisis.json"
+      - "master/btlc_perpetual.json"
+      - "ports/lang/js/**"
+      - "ports/public/**"
+      - ".github/workflows/pages-visualizer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Assemble _site (keep docs/ + auto-build visualizer catalog)
+        run: |
+          mkdir -p _site/visualizer/js _site/visualizer/templates _site/visualizer/spec _site/visualizer/vectors
+          cp -r docs/* _site/ 2>/dev/null || true
+          cp -r ports/public/* _site/visualizer/ 2>/dev/null || true
+          cp -r ports/lang/js/* _site/visualizer/js/ 2>/dev/null || true
+          cp master/btlc/templates/*.json _site/visualizer/templates/
+          cp master/btlc/test_vectors/*.json _site/visualizer/vectors/ 2>/dev/null || true
+          cp master/btlc_lexicon.json master/btlc_polycrisis.json master/btlc_perpetual.json _site/visualizer/spec/
+          python3 - << 'EOF'
+          import json, pathlib
+          templates = []
+          for p in sorted(pathlib.Path("_site/visualizer/templates").glob("*.json")):
+              data = json.loads(p.read_text(encoding="utf-8"))
+              meta = data.get("meta", {})
+              templates.append({
+                  "file": p.name,
+                  "id": meta.get("id", p.stem),
+                  "name": meta.get("name", p.stem),
+                  "title": meta.get("title", meta.get("name", p.stem)),
+                  "plane": data.get("protocol", {}).get("plane", "PLANE_INTERNAL"),
+                  "domain": data.get("protocol", {}).get("domain", "general"),
+                  "description": meta.get("description", ""),
+                  "register_count": data.get("register_map", {}).get("register_count", 4),
+                  "pipeline_count": len(data.get("execution_pipelines", []))
+              })
+          pathlib.Path("_site/visualizer/catalog.json").write_text(
+              json.dumps({"templates": templates}, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+  deploy-pages:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build-site
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
