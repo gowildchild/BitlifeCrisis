@@ -501,23 +501,60 @@ class GovernanceValidator:
 
         return root_files, core_files, template_files, file_hashes
 
-    def sign_digest_with_ssh_key(self, digest_hex: str, private_key_path: Path) -> str:
-        """Sign a canonical SHA-256 digest using `ssh-keygen -Y sign` and return armored signature."""
-        key_path = Path(private_key_path).expanduser().resolve()
-        if not key_path.exists():
-            raise FileNotFoundError(f"Private key not found: {key_path}")
+    def agent_has_key(self, pubkey_line: str) -> bool:
+        """Check whether `SSH_AUTH_SOCK` (e.g., SecureCRT / Windows ssh-agent) holds the key."""
+        if not os.environ.get("SSH_AUTH_SOCK"):
+            return False
+        parts = pubkey_line.strip().split()
+        if len(parts) < 2:
+            return False
+        target_blob = f"{parts[0]} {parts[1]}"
+        proc = subprocess.run(
+            ["ssh-add", "-L"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            return False
+        for line in proc.stdout.splitlines():
+            lparts = line.strip().split()
+            if len(lparts) >= 2 and f"{lparts[0]} {lparts[1]}" == target_blob:
+                return True
+        return False
 
+    def sign_digest_with_ssh_key(
+        self,
+        digest_hex: str,
+        private_key_path: Optional[Path] = None,
+        pubkey_line: Optional[str] = None,
+    ) -> str:
+        """
+        Sign a canonical SHA-256 digest using `ssh-keygen -Y sign`.
+        Supports both local private key files AND forwarded SSH agents (`SSH_AUTH_SOCK` / SecureCRT).
+        """
         with tempfile.TemporaryDirectory() as tmpdir:
             payload_file = Path(tmpdir) / "digest.txt"
             sig_file = Path(tmpdir) / "digest.txt.sig"
             payload_file.write_text(digest_hex + "\n", encoding="utf-8")
+
+            if pubkey_line:
+                key_file = Path(tmpdir) / "agent_signer.pub"
+                key_file.write_text(pubkey_line.strip() + "\n", encoding="utf-8")
+            elif private_key_path is not None:
+                key_file = Path(private_key_path).expanduser().resolve()
+                if not key_file.exists():
+                    raise FileNotFoundError(f"Private key not found: {key_file}")
+            else:
+                raise ValueError("Either private_key_path or pubkey_line must be provided.")
+
             proc = subprocess.run(
                 [
                     "ssh-keygen",
                     "-Y",
                     "sign",
                     "-f",
-                    str(key_path),
+                    str(key_file),
                     "-n",
                     self.ssh_namespace,
                     str(payload_file),
@@ -576,6 +613,7 @@ class GovernanceValidator:
                 check=False,
             )
             return proc.returncode == 0
+
 
     def generate_manifest(
         self,
@@ -656,11 +694,13 @@ class GovernanceValidator:
         self,
         manifest_path: Path,
         signer_role: str,
-        private_key_path: Path,
+        private_key_path: Optional[Path] = None,
+        use_agent: bool = False,
     ) -> Dict[str, Any]:
         """
-        Cryptographically sign the current manifest digest with an Ed25519 private key
-        (`PVT_PERSONAL`, `PVT_DEVELOPER`, or `PVT_PLATFORM`) and update the verified ring mask.
+        Cryptographically sign the current manifest digest with an Ed25519 key
+        (`PVT_PERSONAL`, `PVT_DEVELOPER`, or `PVT_PLATFORM`) via local file or SSH agent
+        and update the verified ring mask.
         """
         role = signer_role.upper()
         if role not in self.public_keys:
@@ -671,7 +711,13 @@ class GovernanceValidator:
         mpath = Path(manifest_path)
         manifest = json.loads(mpath.read_text(encoding="utf-8"))
         digest_hex = manifest["manifest"]["master"][0]
-        armored_sig = self.sign_digest_with_ssh_key(digest_hex, private_key_path)
+        pub_keys = manifest.get("publicKeys", self.public_keys)
+        pubkey_line = pub_keys[role][1] if use_agent else None
+        armored_sig = self.sign_digest_with_ssh_key(
+            digest_hex,
+            private_key_path=private_key_path,
+            pubkey_line=pubkey_line,
+        )
 
         now_ts = int(time.time())
         manifest.setdefault("privateSigned", {})[role] = {
@@ -680,8 +726,6 @@ class GovernanceValidator:
             "ssh_signature": armored_sig,
         }
 
-        pub_keys = manifest.get("publicKeys", self.public_keys)
-                
         achieved_mask = int(
             bitlifeGovernSigning.SIGN_MAGIC_STRING
             | bitlifeGovernSigning.SIGN_SHA256_HASH
@@ -717,6 +761,8 @@ class GovernanceValidator:
         ]
         mpath.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         return manifest
+
+                
     def verify_manifest(
         self,
         manifest_path: Optional[Path] = None,
