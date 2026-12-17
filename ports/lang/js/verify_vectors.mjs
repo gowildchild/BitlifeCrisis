@@ -32,6 +32,9 @@ for (const [profileId, vec] of Object.entries(vectors.profile_vectors || {})) {
   const profFile = path.join(masterDir, "btlc/templates", `${profileId}.json`);
   const profile = JSON.parse(fs.readFileSync(profFile, "utf8"));
   const res = PolyPerpetual.step(vec.token_hex, profile, vec.valid_context);
+  if (res.valid !== vec.expected_valid) {
+    console.error(`[TRACE ${profileId}]`, JSON.stringify(res.trace));
+  }
   check(`${profileId}.valid`, res.valid, vec.expected_valid);
   if (vec.expected_vm_state) check(`${profileId}.vm_state`, res.vm_state, vec.expected_vm_state);
   if (vec.expected_polyamoric_state) check(`${profileId}.polyamoric_state`, res.polyamoric_state, vec.expected_polyamoric_state);
