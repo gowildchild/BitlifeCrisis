@@ -43,17 +43,19 @@ from .vm import AtomInstruction, BitlifeAssembler, BitlifeVM, VMExecutionResult
 
 _PKG_DIR = Path(__file__).resolve().parent
 
-
 def _resolve_version() -> str:
-    cfg_path = _PKG_DIR / "btlc_config.json"
-    if cfg_path.exists():
-        try:
-            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-            ver = cfg.get("meta", {}).get("version")
-            if ver:
-                return str(ver)
-        except (OSError, json.JSONDecodeError):
-            pass
+    for cfg_path in (
+        _PKG_DIR / "btlc_config.json",
+        _PKG_DIR.parent / "btlc_config.json",
+    ):
+        if cfg_path.exists():
+            try:
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                ver = cfg.get("meta", {}).get("version")
+                if ver:
+                    return str(ver)
+            except (OSError, json.JSONDecodeError):
+                continue
     return "0.1.18"
 
 
@@ -92,9 +94,6 @@ __all__ = [
     "GovernanceValidator",
     "GovernanceAuditResult", 
 ]
-
-_PKG_DIR = Path(__file__).resolve().parent
-
 
 def load_profile(profile_or_name: Union[str, Path, Dict[str, Any]]) -> Dict[str, Any]:
     """Load a profile dictionary from a dict, file path, or bundled template name (e.g. '01_network_restrictions')."""
