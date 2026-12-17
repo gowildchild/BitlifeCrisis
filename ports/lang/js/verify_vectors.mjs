@@ -5,7 +5,7 @@ import { u32, sha256Trunc32, crc32U32, PolyPerpetual } from "./btlc.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const masterDir = path.resolve(__dirname, "../../../master");
-const vecPath = path.join(masterDir, "btlc/test_vectors/btlc_vectors.json");
+const vecPath = path.join(masterDir, "btlc/vectors/btlc_vectors.json");
 
 const vectors = JSON.parse(fs.readFileSync(vecPath, "utf8"));
 let passed = 0;
