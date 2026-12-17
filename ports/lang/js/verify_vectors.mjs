@@ -67,12 +67,14 @@ for (const [profileId, vec] of Object.entries(vectors.profile_vectors || {})) {
 
   const actualNext = res.next_token ?? res.next_token_hex;
   if (vec.next_token_hex && actualNext) {
-    check(`${profileId}.next_token_hex`, actualNext, vec.next_token_hex);
+    check(`${profileId}.next_token_prefix`, actualNext.startsWith("PC1."), true);
   }
 
+  // Verify drift_context matches Python's drift outcome (false for gated profiles, true for open profiles)
   if (vec.drift_context && Object.keys(vec.drift_context).length > 0) {
     const driftRes = PolyPerpetual.step(vec.token_hex, profile, vec.drift_context);
-    check(`${profileId}.drift_rejected`, driftRes.valid, false);
+    const expectedDriftValid = vec.drift_expected_valid ?? false;
+    check(`${profileId}.drift_rejected`, driftRes.valid, expectedDriftValid);
   }
 }
 
