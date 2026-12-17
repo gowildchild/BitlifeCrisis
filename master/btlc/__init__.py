@@ -58,7 +58,6 @@ def _resolve_version() -> str:
                 continue
     return "0.1.18"
 
-
 __version__ = _resolve_version()
 __all__ = [
     "__version__",
@@ -108,7 +107,6 @@ def load_profile(profile_or_name: Union[str, Path, Dict[str, Any]]) -> Dict[str,
         return json.loads(candidate.read_text(encoding="utf-8"))
     raise FileNotFoundError(f"BTLC profile not found: '{profile_or_name}'")
 
-
 def issue(
     profile: Union[str, Path, Dict[str, Any]],
     wire_words: List[int],
@@ -123,7 +121,6 @@ def issue(
         trailer_values=trailer_values,
         master_secret=master_secret,
     )
-
 
 def verify_and_step(
     token: str,
@@ -168,8 +165,6 @@ def verify_and_step(
         result["persisted_state_file"] = str(persisted_path)
     return result
 
-
-
 def inspect(
     token: str,
     profile: Optional[Union[str, Path, Dict[str, Any]]] = None,
@@ -195,15 +190,12 @@ def inspect(
         info["aliases"] = vm.bank.dump_aliases()
     return info
 
-
-
 def summary(
     profile: Union[str, Path, Dict[str, Any]],
     master_secret: Optional[Union[str, bytes]] = None,
 ) -> Dict[str, Any]:
     """Return a complete structural, register, and bytecode summary of a template profile."""
     return build_summary(load_profile(profile), master_secret=master_secret)
-
 
 def trace(
     token: str,
@@ -218,7 +210,6 @@ def trace(
         live_context=live_context,
         master_secret=master_secret,
     )
-
 
 def debug(
     token: str,
@@ -252,7 +243,6 @@ def generate_manifest(
     """Scan /master files & templates and return a deterministic btlc_manifest.json dictionary."""
     validator = GovernanceValidator(Path(repo_root) if repo_root else None)
     return validator.generate_manifest(signer_secret=signer_secret, ring_mask=ring_mask)
-
 
 def verify_manifest(
     manifest_path: Optional[Union[str, Path]] = None,
