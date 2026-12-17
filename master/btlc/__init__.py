@@ -20,7 +20,7 @@ Public API for drop-in integration into Django, FastAPI, CLI and edge nodes:
   - btlc.trace(token, profile, live_context=..., master_secret=...)
   - btlc.debug(token, profile, live_context=..., master_secret=..., stream=...)
   - btlc.execute_chain(chain_def, tokens_by_role, live_context=..., master_secret=...)
-  - btlc.generate_manifest(repo_root=..., signer_secret=..., ring_mask=...)
+  - btlc.generate_manifest(repo_root=..., signer_secret=..., ring_mask=..., zones=...)
   - btlc.verify_manifest(manifest_path=..., repo_root=..., zone=..., supplied_ring_mask=..., signer_secret=...)
 """
 
@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, TextIO, Union
+
 from .addons import run_profile_addons
 from .chain import ChainExecutionResult, execute_chain, load_chain
 from .envelope import DecodedEnvelope, PolyCrisisEnvelope
@@ -43,10 +44,12 @@ from .vm import AtomInstruction, BitlifeAssembler, BitlifeVM, VMExecutionResult
 
 _PKG_DIR = Path(__file__).resolve().parent
 
+
 def _resolve_version() -> str:
     for cfg_path in (
         _PKG_DIR / "btlc_config.json",
         _PKG_DIR.parent / "btlc_config.json",
+        _PKG_DIR.parent / "btlc_config_manifest.json",
     ):
         if cfg_path.exists():
             try:
@@ -56,7 +59,8 @@ def _resolve_version() -> str:
                     return str(ver)
             except (OSError, json.JSONDecodeError):
                 continue
-    return "0.1.18"
+    return "0.1.21"
+
 
 __version__ = _resolve_version()
 __all__ = [
@@ -94,6 +98,7 @@ __all__ = [
     "GovernanceAuditResult",
 ]
 
+
 def load_profile(profile_or_name: Union[str, Path, Dict[str, Any]]) -> Dict[str, Any]:
     """Load a profile dictionary from a dict, file path, or bundled template name (e.g. '01_network_restrictions')."""
     if isinstance(profile_or_name, dict):
@@ -106,6 +111,7 @@ def load_profile(profile_or_name: Union[str, Path, Dict[str, Any]]) -> Dict[str,
     if candidate.exists():
         return json.loads(candidate.read_text(encoding="utf-8"))
     raise FileNotFoundError(f"BTLC profile not found: '{profile_or_name}'")
+
 
 def issue(
     profile: Union[str, Path, Dict[str, Any]],
@@ -121,6 +127,7 @@ def issue(
         trailer_values=trailer_values,
         master_secret=master_secret,
     )
+
 
 def verify_and_step(
     token: str,
@@ -165,6 +172,7 @@ def verify_and_step(
         result["persisted_state_file"] = str(persisted_path)
     return result
 
+
 def inspect(
     token: str,
     profile: Optional[Union[str, Path, Dict[str, Any]]] = None,
@@ -190,12 +198,14 @@ def inspect(
         info["aliases"] = vm.bank.dump_aliases()
     return info
 
+
 def summary(
     profile: Union[str, Path, Dict[str, Any]],
     master_secret: Optional[Union[str, bytes]] = None,
 ) -> Dict[str, Any]:
     """Return a complete structural, register, and bytecode summary of a template profile."""
     return build_summary(load_profile(profile), master_secret=master_secret)
+
 
 def trace(
     token: str,
@@ -210,6 +220,7 @@ def trace(
         live_context=live_context,
         master_secret=master_secret,
     )
+
 
 def debug(
     token: str,
@@ -235,14 +246,23 @@ def debug(
     res["benchmark"] = bench.to_dict()
     return res
 
+
 def generate_manifest(
     repo_root: Optional[Union[str, Path]] = None,
     signer_secret: Optional[str] = None,
     ring_mask: int = 246,
+    zones: Optional[List[str]] = None,
+    existing_manifest: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Scan /master files & templates and return a deterministic btlc_manifest.json dictionary."""
+    """Scan configured zones and return a deterministic btlc_manifest.json dictionary."""
     validator = GovernanceValidator(Path(repo_root) if repo_root else None)
-    return validator.generate_manifest(signer_secret=signer_secret, ring_mask=ring_mask)
+    return validator.generate_manifest(
+        signer_secret=signer_secret,
+        ring_mask=ring_mask,
+        zones=zones,
+        existing_manifest=existing_manifest,
+    )
+
 
 def verify_manifest(
     manifest_path: Optional[Union[str, Path]] = None,
@@ -251,7 +271,7 @@ def verify_manifest(
     supplied_ring_mask: Optional[int] = None,
     signer_secret: Optional[str] = None,
 ) -> GovernanceAuditResult:
-    """Verify repository file SHA-256 hashes and ring bitmask against btlc_manifest.json."""
+    """Verify repository file SHA-256 hashes, build masks, and ring bitmask against btlc_manifest.json."""
     validator = GovernanceValidator(Path(repo_root) if repo_root else None)
     return validator.verify_manifest(
         manifest_path=Path(manifest_path) if manifest_path else None,
