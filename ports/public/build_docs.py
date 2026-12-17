@@ -358,44 +358,88 @@ def build_all(out_dir: pathlib.Path) -> None:
     (out_dir / "index.html").write_text(root_html, encoding="utf-8")
 
     # Generate /api/openapi.json + Interactive Authentik/SoundCloud-style API Console at /api/index.html
+    # 2. /api/openapi.json + Interactive Authentik/SoundCloud-style API Explorer at /api/index.html
+    def json_summary(path: pathlib.Path, fallback: str = "") -> str:
+        if not path.exists():
+            return fallback
+        data = load_json(path)
+        meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
+        return str(
+            meta.get("description")
+            or data.get("description")
+            or meta.get("title")
+            or data.get("title")
+            or fallback
+        )
+
+    spec_files = [
+        ("Spec", "/api/spec/btlc_lexicon.json", MASTER / "btlc_lexicon.json"),
+        ("Spec", "/api/spec/btlc_polycrisis.json", MASTER / "btlc_polycrisis.json"),
+        ("Spec", "/api/spec/btlc_perpetual.json", MASTER / "btlc_perpetual.json"),
+        ("Spec", "/api/spec/btlc_profile.schema.json", MASTER / "btlc_profile.schema.json"),
+    ]
+    vector_files = [
+        ("Vectors", f"/api/vectors/{vp.name}", vp)
+        for vp in sorted((BTLC_DIR / "vectors").glob("*.json"))
+    ]
+
+    openapi_paths = {
+        "/api/v1/verify": {
+            "post": {
+                "summary": "Verify & Ratchet Step a PC1 Capsule (Client-Side btlc.js ABI Simulation)",
+                "tags": ["Simulation"],
+            }
+        },
+        "/api/catalog.json": {
+            "get": {
+                "summary": f"Master index of {len(tpl_cards)} production profiles (btlc v{version})",
+                "tags": ["Catalog"],
+            }
+        },
+        "/api/openapi.json": {
+            "get": {
+                "summary": "OpenAPI 3.1 machine-readable specification",
+                "tags": ["OpenAPI"],
+            }
+        },
+    }
+    for tag, route, fpath in spec_files + vector_files:
+        if fpath.exists():
+            openapi_paths[route] = {
+                "get": {"summary": json_summary(fpath, fpath.name), "tags": [tag]}
+            }
+    for item in catalog_items:
+        openapi_paths[f"/api/templates/{item['file']}"] = {
+            "get": {
+                "summary": item["title"],
+                "description": item["description"],
+                "tags": ["Templates"],
+            }
+        }
+
     openapi_spec = {
         "openapi": "3.1.0",
         "info": {
-            "title": "BitlifeCrisis (btlc) Static REST/JSON API",
+            "title": "BitlifeCrisis (btlc) REST/JSON & Client-Side Verification API",
             "version": version,
             "description": base_desc,
             "contact": {"name": author, "url": repo_url},
         },
-        "servers": [{"url": SITE_URL, "description": "GitHub Pages CDN"}],
-        "paths": {
-            "/api/catalog.json": {"get": {"summary": "Master template & endpoint catalog", "tags": ["Catalog"]}},
-            "/api/vectors/btlc_vectors_all.json": {"get": {"summary": "Golden vectors & developer blueprints", "tags": ["Vectors"]}},
-            "/api/vectors/btlc_vectors.json": {"get": {"summary": "Canonical cross-language ABI test vectors", "tags": ["Vectors"]}},
-            "/api/spec/btlc_lexicon.json": {"get": {"summary": "31-class orthogonal IntFlag lexicon", "tags": ["Spec"]}},
-            "/api/spec/btlc_polycrisis.json": {"get": {"summary": "PC1 envelope & 48-bit PolySize spec", "tags": ["Spec"]}},
-            "/api/spec/btlc_perpetual.json": {"get": {"summary": "PolyPerpetual kinetic state rules", "tags": ["Spec"]}},
-            "/api/spec/btlc_profile.schema.json": {"get": {"summary": "Unified JSON Profile Schema", "tags": ["Spec"]}},
-            **{
-                f"/api/templates/{item['file']}": {
-                    "get": {"summary": item["title"], "description": item["description"], "tags": ["Templates"]}
-                }
-                for item in catalog_items
-            },
-        },
+        "servers": [{"url": SITE_URL, "description": "GitHub Pages CDN + Client-Side btlc.js ABI Engine"}],
+        "paths": openapi_paths,
     }
     (api_dir / "openapi.json").write_text(json.dumps(openapi_spec, indent=2) + "\n", encoding="utf-8")
 
     endpoints = [
-        ("Catalog", "/api/catalog.json", f"Master index of all {len(tpl_cards)} production profiles"),
-        ("Vectors", "/api/vectors/btlc_vectors_all.json", "Auto-generated golden hex vectors & developer blueprints"),
-        ("Vectors", "/api/vectors/btlc_vectors.json", "Canonical cross-language ABI test vectors"),
-        ("Spec", "/api/spec/btlc_lexicon.json", "31-class orthogonal IntFlag lexicon"),
-        ("Spec", "/api/spec/btlc_polycrisis.json", "PC1 binary wire envelope & 48-bit PolySize specification"),
-        ("Spec", "/api/spec/btlc_perpetual.json", "PolyPerpetual & PolyAmoric kinetic state rules"),
-        ("Spec", "/api/spec/btlc_profile.schema.json", "JSON Schema for validating btlc profile definitions"),
+        ("Catalog", "/api/catalog.json", f"Master index of {len(tpl_cards)} production profiles (btlc v{version})"),
+        *[
+            (tag, route, json_summary(fpath, fpath.name))
+            for tag, route, fpath in vector_files + spec_files
+            if fpath.exists()
+        ],
         ("OpenAPI", "/api/openapi.json", "OpenAPI 3.1 machine-readable specification"),
     ] + [
-        ("Templates", f"/api/templates/{item['file']}", f"{item['title']} ({item['plane']})")
+        ("Templates", f"/api/templates/{item['file']}", item["description"] or f"{item['title']} ({item['plane']})")
         for item in catalog_items
     ]
 
@@ -436,15 +480,60 @@ def build_all(out_dir: pathlib.Path) -> None:
   {nav_bar("api", version)}
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;">
     <div>
-      <h1 style="margin:0;">Interactive JSON API Explorer</h1>
+      <h1 style="margin:0;">Interactive JSON API &amp; Capsule Verification Console</h1>
       <p style="color:var(--muted);margin:.25rem 0 0;">
-        Base URL: <code>{SITE_URL}</code> &middot; {len(endpoints)} live endpoints &middot;
+        Base URL: <code>{SITE_URL}</code> &middot; {len(endpoints)} static endpoints + live <code>btlc.js</code> VM evaluator &middot;
         <a href="/api/openapi.json">OpenAPI 3.1 Spec</a>
       </p>
     </div>
     <input type="search" style="max-width:320px;" placeholder="Filter endpoints (e.g. templates, bgp, vectors)..."
            oninput="filterEndpoints(this.value)">
   </div>
+
+  <!-- Interactive POST /api/v1/verify Client-Side Simulation Card -->
+  <details class="card" open style="border-color:#238636;margin-bottom:1.25rem;">
+    <summary style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;">
+      <span class="badge" style="background:#238636;color:#fff;font-family:monospace;">POST</span>
+      <code style="font-size:.95rem;">/api/v1/verify</code>
+      <span class="meta-pill">Live btlc.js ABI Simulation</span>
+      <span style="color:var(--muted);font-size:.9rem;">Verify &amp; ratchet-step any current or future PC1 capsule in-browser</span>
+    </summary>
+
+    <div style="margin-top:1rem;display:grid;gap:.75rem;">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+        <label for="sim-template" style="font-size:.82rem;color:var(--muted);">Profile:</label>
+        <select id="sim-template" style="flex:1;min-width:240px;padding:.45rem .6rem;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--border);"></select>
+        <button class="tab" type="button" id="sim-load-valid">Load Valid Vector</button>
+        <button class="tab" type="button" id="sim-load-drift">Load Drift Vector</button>
+        <button class="tab" type="button" id="sim-issue-fresh">Issue Fresh PC1</button>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem;">
+          <label for="sim-token" style="font-size:.8rem;color:var(--muted);"><code>token_hex</code> (PC1 Binary Wire Envelope)</label>
+          <button class="tab" type="button" id="sim-use-next" style="display:none;font-size:.75rem;">&#8635; Load Returned <code>next_token</code></button>
+        </div>
+        <textarea id="sim-token" rows="2" style="width:100%;font-family:monospace;font-size:.82rem;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:.5rem;" placeholder="PC1.4152..."></textarea>
+      </div>
+
+      <div>
+        <label for="sim-context" style="font-size:.8rem;color:var(--muted);display:block;margin-bottom:.25rem;"><code>live_context</code> (JSON Environmental &amp; Telemetry Inputs)</label>
+        <textarea id="sim-context" rows="4" style="width:100%;font-family:monospace;font-size:.82rem;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:.5rem;">{{}}</textarea>
+      </div>
+
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+        <button class="tab active" type="button" id="sim-run" style="background:#238636;border-color:#238636;color:#fff;">&#9654; Execute Verify &amp; Ratchet Step</button>
+        <button class="tab" type="button" id="sim-copy-req">Copy JSON Payload</button>
+        <button class="tab" type="button" id="sim-copy-res" style="display:none;">Copy Response</button>
+        <span id="sim-status" style="font-family:monospace;font-size:.84rem;margin-left:auto;"></span>
+      </div>
+
+      <div id="sim-out-wrap" style="display:none;">
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:.25rem;"><strong>SIMULATED API RESPONSE (<code>PolyPerpetual.step</code>)</strong></div>
+        <pre id="sim-out" style="max-height:440px;overflow:auto;margin:0;font-size:.82rem;"><code></code></pre>
+      </div>
+    </div>
+  </details>
 
   <div id="endpoint-list">
     {''.join(endpoint_rows)}
@@ -495,12 +584,179 @@ def build_all(out_dir: pathlib.Path) -> None:
       }});
     }}
   </script>
+
+  <script type="module">
+    import {{ PolyCrisisEnvelope, PolyPerpetual }} from "/visualizer/js/btlc.js";
+
+    const selEl = document.getElementById("sim-template");
+    const tokEl = document.getElementById("sim-token");
+    const ctxEl = document.getElementById("sim-context");
+    const statusEl = document.getElementById("sim-status");
+    const outWrap = document.getElementById("sim-out-wrap");
+    const outCode = document.querySelector("#sim-out code");
+    const nextBtn = document.getElementById("sim-use-next");
+    const copyResBtn = document.getElementById("sim-copy-res");
+
+    const profileCache = new Map();
+    let vectorsMap = {{}};
+    let lastNextToken = null;
+    let lastResponseJson = "";
+
+    function getSlots(profile) {{
+      return profile?.registers?.slots || profile?.register_map?.slots || [];
+    }}
+
+    async function loadProfile(file) {{
+      if (!profileCache.has(file)) {{
+        const res = await fetch(`/api/templates/${{file}}`);
+        profileCache.set(file, await res.json());
+      }}
+      return profileCache.get(file);
+    }}
+
+    function issueFreshFor(profile) {{
+      const slots = getSlots(profile);
+      const wireCount = new Set(
+        slots
+          .filter((s) => s.source === "WIRE_PAYLOAD")
+          .map((s) => s.register || `R${{s.register_index ?? 0}}`)
+      ).size || 2;
+      const words = new Array(wireCount).fill(0);
+      const scale = profile.ratchet_and_state?.counter_scale || 65536;
+      return PolyCrisisEnvelope.pack(profile, words, {{
+        NONCE_32: 1,
+        MONOTONIC_COUNTER: (1 << 16) | ((scale - 2) & 0xffff),
+        ROLLING_SALT_32: 0x13579bdf,
+      }});
+    }}
+
+    async function populatePreset(mode = "valid") {{
+      const file = selEl.value;
+      if (!file) return;
+      const profile = await loadProfile(file);
+      const stem = file.replace(/\.json$/i, "");
+      const vec = vectorsMap[stem] || vectorsMap[profile.meta?.id];
+      nextBtn.style.display = "none";
+
+      if (mode === "drift" && vec?.drift_context) {{
+        tokEl.value = vec.token_hex;
+        ctxEl.value = JSON.stringify(vec.drift_context, null, 2);
+      }} else if (mode === "valid" && vec) {{
+        tokEl.value = vec.token_hex;
+        ctxEl.value = JSON.stringify(vec.valid_context || {{}}, null, 2);
+      }} else {{
+        tokEl.value = issueFreshFor(profile);
+        ctxEl.value = JSON.stringify({{}}, null, 2);
+      }}
+    }}
+
+    async function runSimulation() {{
+      const file = selEl.value;
+      if (!file) return;
+      const profile = await loadProfile(file);
+      let liveContext = {{}};
+      try {{
+        liveContext = JSON.parse(ctxEl.value || "{{}}");
+      }} catch (e) {{
+        statusEl.textContent = "Invalid Context JSON";
+        statusEl.style.color = "#f85149";
+        return;
+      }}
+
+      const t0 = performance.now();
+      const res = PolyPerpetual.step(tokEl.value.trim(), profile, liveContext);
+      const us = Math.round((performance.now() - t0) * 1000);
+
+      const payload = {{
+        template: file,
+        valid: res.valid,
+        vm_state: res.vm_state,
+        polyamoric_state: res.polyamoric_state,
+        action_code: res.action_code,
+        triggered_branch: res.triggered_branch || null,
+        next_token: res.next_token || null,
+        registers: res.registers,
+        aliases: res.aliases,
+        trace: res.trace,
+      }};
+
+      lastResponseJson = JSON.stringify(payload, null, 2);
+      outWrap.style.display = "block";
+      outCode.textContent = lastResponseJson;
+      copyResBtn.style.display = "inline-block";
+
+      statusEl.textContent = `${{res.valid ? "200 FREE" : "403 DEFLECT"}} · ${{res.polyamoric_state}} (${{res.vm_state}}) · ${{us}} µs`;
+      statusEl.style.color = res.valid ? "#3fb950" : (res.polyamoric_state === "ORANGE_DRIFT_WARN" ? "#fd7e14" : "#f85149");
+
+      if (res.next_token) {{
+        lastNextToken = res.next_token;
+        nextBtn.style.display = "inline-block";
+      }} else {{
+        lastNextToken = null;
+        nextBtn.style.display = "none";
+      }}
+    }}
+
+    document.getElementById("sim-load-valid").onclick = () => populatePreset("valid").then(runSimulation);
+    document.getElementById("sim-load-drift").onclick = () => populatePreset("drift").then(runSimulation);
+    document.getElementById("sim-issue-fresh").onclick = () => populatePreset("fresh");
+    document.getElementById("sim-run").onclick = runSimulation;
+    nextBtn.onclick = () => {{
+      if (lastNextToken) {{
+        tokEl.value = lastNextToken;
+        runSimulation();
+      }}
+    }};
+    document.getElementById("sim-copy-req").onclick = (e) => {{
+      const req = JSON.stringify({{ template: selEl.value, token_hex: tokEl.value.trim(), live_context: JSON.parse(ctxEl.value || "{{}}") }}, null, 2);
+      navigator.clipboard.writeText(req);
+      const orig = e.target.textContent;
+      e.target.textContent = "Copied!";
+      setTimeout(() => e.target.textContent = orig, 1200);
+    }};
+    copyResBtn.onclick = (e) => {{
+      if (!lastResponseJson) return;
+      navigator.clipboard.writeText(lastResponseJson);
+      const orig = e.target.textContent;
+      e.target.textContent = "Copied!";
+      setTimeout(() => e.target.textContent = orig, 1200);
+    }};
+    selEl.onchange = () => populatePreset("valid").then(runSimulation);
+
+    (async () => {{
+      const [catRes, vecAllRes] = await Promise.all([
+        fetch("/api/catalog.json"),
+        fetch("/api/vectors/btlc_vectors_all.json").catch(() => null),
+      ]);
+      const catalog = await catRes.json();
+      if (vecAllRes && vecAllRes.ok) {{
+        const vecData = await vecAllRes.json();
+        vectorsMap = vecData.profile_vectors || {{}};
+      }} else {{
+        const fallback = await fetch("/api/vectors/btlc_vectors.json").catch(() => null);
+        if (fallback && fallback.ok) {{
+          const fbData = await fallback.json();
+          vectorsMap = fbData.profile_vectors || {{}};
+        }}
+      }}
+
+      for (const item of catalog.templates || []) {{
+        const opt = document.createElement("option");
+        opt.value = item.file;
+        opt.textContent = `${{item.file}} — ${{item.title || item.name}}`;
+        selEl.appendChild(opt);
+      }}
+      if (selEl.options.length > 0) {{
+        await populatePreset("valid");
+        await runSimulation();
+      }}
+    }})();
+  </script>
 </body>
 </html>
 """
     (api_dir / "index.html").write_text(api_html, encoding="utf-8")
 
-    # 3. /docs/index.html -> Auto-generated searchable documentation portal
     # 3. /docs/index.html -> Auto-generated searchable documentation portal
     docs_title = f"Documentation | BitlifeCrisis (btlc) v{version} (Auto-Generated)"
     docs_html = f"""<!doctype html>
@@ -535,15 +791,8 @@ def build_all(out_dir: pathlib.Path) -> None:
     <div class="mini-card">
       <h3>Machine-Readable JSON Endpoints (<a href="/api/"><code>/api/</code> Interactive Explorer</a>)</h3>
       <ul>
-        <li><a href="/api/"><code>/api/</code></a> &mdash; Interactive REST/JSON API Explorer ("Try it out")</li>
-        <li><a href="/api/openapi.json"><code>/api/openapi.json</code></a> &mdash; OpenAPI 3.1 machine-readable specification</li>
-        <li><a href="/api/catalog.json"><code>/api/catalog.json</code></a> &mdash; Index of all {len(tpl_cards)} production profiles</li>
-        <li><a href="/api/vectors/btlc_vectors_all.json"><code>/api/vectors/btlc_vectors_all.json</code></a> &mdash; Auto-generated golden vectors &amp; developer blueprints</li>
-        <li><a href="/api/vectors/btlc_vectors.json"><code>/api/vectors/btlc_vectors.json</code></a> &mdash; Canonical cross-language hex test vectors</li>
-        <li><a href="/api/spec/btlc_lexicon.json"><code>/api/spec/btlc_lexicon.json</code></a> &mdash; 31-class orthogonal IntFlag lexicon</li>
-        <li><a href="/api/spec/btlc_polycrisis.json"><code>/api/spec/btlc_polycrisis.json</code></a> &mdash; PC1 envelope &amp; 48-bit PolySize specification</li>
-        <li><a href="/api/spec/btlc_perpetual.json"><code>/api/spec/btlc_perpetual.json</code></a> &mdash; PolyPerpetual &amp; PolyAmoric state machine rules</li>
-        <li><a href="/api/spec/btlc_profile.schema.json"><code>/api/spec/btlc_profile.schema.json</code></a> &mdash; Unified JSON Profile Schema</li>
+        <li><a href="/api/"><code>/api/</code></a> &mdash; Interactive REST/JSON API &amp; Capsule Verification Console</li>
+        {''.join(f'<li><a href="{html.escape(p)}"><code>{html.escape(p)}</code></a> &mdash; {html.escape(s)}</li>' for tag, p, s in endpoints if tag != "Templates")}
       </ul>
     </div>
   </div>
@@ -566,6 +815,7 @@ def build_all(out_dir: pathlib.Path) -> None:
 </html>
 """
     (docs_dir / "index.html").write_text(docs_html, encoding="utf-8")
+
 
     # 4. sitemap.xml & robots.txt for Google & Bing
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
