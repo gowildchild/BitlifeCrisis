@@ -1,10 +1,16 @@
 {
   "$schema": "https://json-schema.org",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc",
+    "filename": "btlc_manifest.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_manifest.json"
+  },  
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",
     "name": "GovernanceManifest",
-    "version": "0.1.0",
+    "version": "0.1.20",
     "generated_at": 1797287646
   },
   "master": {
