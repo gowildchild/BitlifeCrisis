@@ -64,7 +64,8 @@
           { "dir": "master", "glob": "*", "recursive": false, "exclude": ["btlc_manifest.json"] },
           { "dir": "master/btlc", "glob": "*.py", "recursive": false },
           { "dir": "master/btlc/addons", "glob": "*.py", "recursive": false },
-          { "dir": "master/btlc/templates", "glob": "*.json", "recursive": false }
+          { "dir": "master/btlc/templates", "glob": "*.json", "recursive": false },
+          { "dir": "master/btlc/templates_security", "glob": "*.json", "recursive": false }
         ]
       },
       "core": {
