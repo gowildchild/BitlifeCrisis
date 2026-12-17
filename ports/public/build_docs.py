@@ -32,14 +32,25 @@ def inline_md(text: str) -> str:
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
     return s
 
+ASCII_CHARS = set("█▄▀░▒▓│├└─┬┴┼╔╗╚╝═║")
+
+def is_ascii_art_or_tree(line: str) -> bool:
+    """Detect unfenced ASCII banners or box-drawing directory trees."""
+    if any(ch in line for ch in ASCII_CHARS):
+        return True
+    if line.startswith(("BitlifeCrisis/", "master/", "ports/")) and ("──" in line or "#" in line):
+        return True
+    return False
 
 def render_markdown(md: str) -> str:
-    """Zero-dependency Markdown-to-HTML renderer supporting headings, fences, lists, tables, and hr."""
+    """Zero-dependency Markdown-to-HTML renderer with auto-pre detection for ASCII art & trees."""
     lines = md.splitlines()
     out: list[str] = []
     in_code = False
     code_buf: list[str] = []
     in_ul = False
+    in_ascii = False
+    ascii_buf: list[str] = []
 
     def close_ul() -> None:
         nonlocal in_ul
@@ -47,9 +58,20 @@ def render_markdown(md: str) -> str:
             out.append("</ul>")
             in_ul = False
 
+    def close_ascii() -> None:
+        nonlocal in_ascii, ascii_buf
+        if in_ascii:
+            while ascii_buf and not ascii_buf[-1].strip():
+                ascii_buf.pop()
+            if ascii_buf:
+                out.append(f'<pre class="ascii-block"><code>{html.escape(chr(10).join(ascii_buf))}</code></pre>')
+            in_ascii = False
+            ascii_buf = []
+
     for line in lines:
         if line.strip().startswith("```"):
             close_ul()
+            close_ascii()
             if not in_code:
                 in_code = True
                 code_buf = []
@@ -60,6 +82,13 @@ def render_markdown(md: str) -> str:
         if in_code:
             code_buf.append(line)
             continue
+
+        if is_ascii_art_or_tree(line) or (in_ascii and line.strip() == ""):
+            close_ul()
+            in_ascii = True
+            ascii_buf.append(line)
+            continue
+        close_ascii()
 
         stripped = line.strip()
         if not stripped:
@@ -85,6 +114,7 @@ def render_markdown(md: str) -> str:
         out.append(f"<p>{inline_md(stripped)}</p>")
 
     close_ul()
+    close_ascii()
     return "\n".join(out)
 
 def seo_head(title: str, desc: str, canonical_path: str, og_image_url: str, json_ld: str = "") -> str:
@@ -137,44 +167,12 @@ def nav_bar(active: str, version: str) -> str:
     </div>
   </nav>"""
 
-
-BASE_CSS = """
-    :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --green:#198754; --accent:#58a6ff; }
-    * { box-sizing:border-box; }
-    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; max-width:1160px; margin:0 auto; padding:1.25rem; line-height:1.6; }
-    .topnav { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:0.9rem 1.25rem; margin-bottom:1.5rem; }
-    .nav-links { display:flex; flex-wrap:wrap; gap:0.5rem; }
-    .nav-link { color:var(--text); text-decoration:none; padding:0.4rem 0.8rem; border-radius:8px; border:1px solid transparent; font-size:0.9rem; font-weight:600; }
-    .nav-link:hover { border-color:var(--border); background:#21262d; }
-    .nav-link.active { background:#1f6feb26; border-color:var(--accent); color:var(--accent); }
-    .article { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1.75rem 2rem; }
-    .article h1, .article h2, .article h3 { border-bottom:1px solid var(--border); padding-bottom:0.35rem; margin-top:1.5rem; }
-    .article a { color:var(--accent); }
-    .article code { background:#0d1117; padding:0.15rem 0.4rem; border-radius:5px; font-size:0.88em; }
-    .article pre { background:#0d1117; border:1px solid var(--border); border-radius:10px; padding:1rem; overflow-x:auto; font-size:0.86rem; line-height:1.45; }
-    .article pre code { background:transparent; padding:0; }
-    .article hr { border:0; border-top:1px solid var(--border); margin:1.5rem 0; }
-    .tabs { display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
-    .tab { background:var(--panel); color:var(--text); border:1px solid var(--border); padding:0.45rem 0.9rem; border-radius:8px; cursor:pointer; font-weight:600; }
-    .tab.active { border-color:var(--accent); color:var(--accent); }
-    .section { display:none; }
-    .section.active { display:block; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem; margin-bottom:0.75rem; }
-    summary { cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; }
-    .badge { background:#1f6feb33; color:var(--accent); border:1px solid #1f6feb66; padding:0.1rem 0.45rem; border-radius:6px; font-size:0.78rem; }
-    .meta-pill { margin-left:auto; color:var(--muted); font-size:0.82rem; }
-    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:0.75rem; }
-    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:0.9rem; }
-    .mini-card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:0.85rem; }
-    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
-    th, td { text-align:left; padding:0.35rem 0.5rem; border-bottom:1px solid var(--border); }
-    th { color:var(--muted); }
-    input[type=search] { width:100%; max-width:420px; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:0.5rem 0.75rem; margin-bottom:1rem; }
-"""
-
-
 def build_all(out_dir: pathlib.Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
+    css_src = ROOT / "ports" / "public" / "btlc.css"
+    if css_src.exists():
+        (out_dir / "btlc.css").write_text(css_src.read_text(encoding="utf-8"), encoding="utf-8")
+
     docs_dir = out_dir / "docs"
     api_dir = out_dir / "api"
     docs_dir.mkdir(parents=True, exist_ok=True)
@@ -342,7 +340,7 @@ def build_all(out_dir: pathlib.Path) -> None:
 <html lang="en">
 <head>
 {seo_head(f"BitlifeCrisis (btlc) v{version} — Sub-Milliwatt Bitstream Context & Token VM", base_desc, "/", og_image_url, json_ld)}
-  <style>{BASE_CSS}</style>
+  <link rel="stylesheet" href="/btlc.css">
 </head>
 <body>
   {nav_bar("home", version)}
@@ -360,7 +358,7 @@ def build_all(out_dir: pathlib.Path) -> None:
 <html lang="en">
 <head>
 {seo_head(docs_title, base_desc, "/docs/", og_image_url)}
-  <style>{BASE_CSS}</style>
+  <link rel="stylesheet" href="/btlc.css">
 </head>
 <body>
   {nav_bar("docs", version)}
