@@ -1,0 +1,484 @@
+{
+  "$schema": "./btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc_optimizer.json",
+    "filename": "btlc_optimizer.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_optimizer.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "category": "lexicon",
+    "id": "btlc_optimizer",
+    "version": "0.1.40",
+    "title": "Single-Cycle Fusion Optimalization",
+    "name": "Single-Cycle Instruction Fusion (Twins, Triplets & Quadra)",
+    "description": "Fuses 2-op (twins), 3-op (triplets) and 4-op (quadra) lexicon patterns into single-cycle >BBBBI macro-atoms for zero-overhead execution.",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "twins": {
+    "SHR_AND": {
+      "pattern": ["shr", "and"],
+      "grp": "bitfield",
+      "expr": "(src >> sh) & msk",
+      "cycles": 1,
+      "inf": "Extract arbitrary bitfield or sub-slice (NIBBLE/BYTE/WORD) in one barrel-shift cycle"
+    },
+    "SHL_OR": {
+      "pattern": ["shl", "or"],
+      "grp": "bitfield",
+      "expr": "dst |= (val << sh)",
+      "cycles": 1,
+      "inf": "Shift and merge bits into target register without clearing existing flags"
+    },
+    "SHL_AND": {
+      "pattern": ["shl", "and"],
+      "grp": "bitfield",
+      "expr": "(src << sh) & msk",
+      "cycles": 1,
+      "inf": "Left-shift and mask overflow bits cleanly to target width"
+    },
+    "AND_OR": {
+      "pattern": ["and", "or"],
+      "grp": "bitfield",
+      "expr": "(dst & ~msk) | val",
+      "cycles": 1,
+      "inf": "Atomic masked bitfield replace (clear target bits and insert new bits)"
+    },
+    "AND_NOT": {
+      "pattern": ["and", "not"],
+      "grp": "bitwise",
+      "expr": "dst & ~msk",
+      "cycles": 1,
+      "inf": "Bitwise clear (BIC): clear specific mask bits in one instruction"
+    },
+    "XOR_ROL": {
+      "pattern": ["xor", "rol"],
+      "grp": "crypto",
+      "expr": "rol(dst ^ src, sh)",
+      "cycles": 1,
+      "inf": "ARX half-round: XOR mix followed by circular left rotation"
+    },
+    "XOR_ROR": {
+      "pattern": ["xor", "ror"],
+      "grp": "crypto",
+      "expr": "ror(dst ^ src, sh)",
+      "cycles": 1,
+      "inf": "ARX inverse half-round: XOR mix followed by circular right rotation"
+    },
+    "ADD_ROL": {
+      "pattern": ["sum", "rol"],
+      "grp": "crypto",
+      "expr": "rol((dst + src) & 0xFFFFFFFF, sh)",
+      "cycles": 1,
+      "inf": "32-bit modular addition followed by circular rotation"
+    },
+    "ADD_XOR": {
+      "pattern": ["sum", "xor"],
+      "grp": "crypto",
+      "expr": "((dst + src) & 0xFFFFFFFF) ^ msk",
+      "cycles": 1,
+      "inf": "Modular addition folded into XOR state"
+    },
+    "AND_EQ": {
+      "pattern": ["and", "eq"],
+      "grp": "gate",
+      "expr": "(src & msk) == val",
+      "cycles": 1,
+      "inf": "Masked flag or CIDR subnet prefix equality check"
+    },
+    "AND_NE": {
+      "pattern": ["and", "ne"],
+      "grp": "gate",
+      "expr": "(src & msk) != val",
+      "cycles": 1,
+      "inf": "Masked flag mismatch or forbidden-bit detector"
+    },
+    "XOR_EQ": {
+      "pattern": ["xor", "eq"],
+      "grp": "gate",
+      "expr": "(src ^ val) == 0",
+      "cycles": 1,
+      "inf": "Constant-time equality check (timing-attack resistant)"
+    },
+    "XOR_NE": {
+      "pattern": ["xor", "ne"],
+      "grp": "gate",
+      "expr": "(src ^ val) != 0",
+      "cycles": 1,
+      "inf": "Constant-time inequality check"
+    },
+    "AIC_LT": {
+      "pattern": ["aic", "lt"],
+      "grp": "counter",
+      "expr": "(++dst) < lim",
+      "cycles": 1,
+      "inf": "Increment counter by +1 and verify below ceiling limit"
+    },
+    "AIC_LE": {
+      "pattern": ["aic", "le"],
+      "grp": "counter",
+      "expr": "(++dst) <= lim",
+      "cycles": 1,
+      "inf": "Increment counter by +1 and verify within inclusive limit"
+    },
+    "ADC_GT": {
+      "pattern": ["adc", "gt"],
+      "grp": "counter",
+      "expr": "(--dst) > 0",
+      "cycles": 1,
+      "inf": "Decrement countdown counter by -1 and check remaining steps"
+    },
+    "ADC_EQ": {
+      "pattern": ["adc", "eq"],
+      "grp": "counter",
+      "expr": "(--dst) == 0",
+      "cycles": 1,
+      "inf": "Decrement countdown counter and trigger on zero expiry"
+    },
+    "AIC_MOD": {
+      "pattern": ["aic", "mod"],
+      "grp": "counter",
+      "expr": "(dst + 1) & (lim - 1)",
+      "cycles": 1,
+      "inf": "Power-of-2 ring counter increment with branchless wrap-around"
+    },
+    "SUM_EQ": {
+      "pattern": ["sum", "eq"],
+      "grp": "equilibrium",
+      "expr": "(src + dst) == lim",
+      "cycles": 1,
+      "inf": "Stateless counter equilibrium check (counter_up + counter_down == Scale - 1)"
+    },
+    "AMT_ADD": {
+      "pattern": ["amt", "sum"],
+      "grp": "math",
+      "expr": "(dst << 1) + src",
+      "cycles": 1,
+      "inf": "Shift-and-add (LEA idiom): double accumulator and add offset"
+    },
+    "CPY_CLR": {
+      "pattern": ["cpy", "clr"],
+      "grp": "memory",
+      "expr": "dst = src; src = 0",
+      "cycles": 1,
+      "inf": "Atomic destructive move: transfer register value and zero-wipe source"
+    },
+    "MOV_MEM": {
+      "pattern": ["mov", "mem"],
+      "grp": "memory",
+      "expr": "dst = src; latch(dst)",
+      "cycles": 1,
+      "inf": "Load register and immediately commit to persistent ratchet slot"
+    },
+    "CLR_MEM": {
+      "pattern": ["clr", "mem"],
+      "grp": "memory",
+      "expr": "dst = 0; latch(dst)",
+      "cycles": 1,
+      "inf": "Zero-wipe register and seal cleared state in ratchet slot"
+    },
+    "EQ_ACC": {
+      "pattern": ["eq", "acc"],
+      "grp": "verdict",
+      "expr": "if (src == val) State.FREE",
+      "cycles": 1,
+      "inf": "Compare equality and immediately resolve GREEN_ALL_CLEAR"
+    },
+    "NE_CRI": {
+      "pattern": ["ne", "cri"],
+      "grp": "verdict",
+      "expr": "if (src != val) State.DEFLECT",
+      "cycles": 1,
+      "inf": "Compare mismatch and silently deflect into honey-snare"
+    },
+    "GT_DRP": {
+      "pattern": ["gt", "drp"],
+      "grp": "verdict",
+      "expr": "if (src > lim) State.DROP",
+      "cycles": 1,
+      "inf": "Threshold ceiling check with immediate silent packet drop"
+    }
+  },
+  "triplets": {
+    "SHR_AND_EQ": {
+      "pattern": ["shr", "and", "eq"],
+      "grp": "bitfield",
+      "expr": "((src >> sh) & msk) == val",
+      "cycles": 1,
+      "inf": "Extract sub-slice (NIBBLE/BYTE/WORD) and test equality in a single dispatch"
+    },
+    "SHR_AND_NE": {
+      "pattern": ["shr", "and", "ne"],
+      "grp": "bitfield",
+      "expr": "((src >> sh) & msk) != val",
+      "cycles": 1,
+      "inf": "Extract sub-slice and detect mismatch in one cycle"
+    },
+    "SHR_AND_OR": {
+      "pattern": ["shr", "and", "or"],
+      "grp": "bitfield",
+      "expr": "dst |= ((src >> sh) & msk)",
+      "cycles": 1,
+      "inf": "Extract bitfield from source and merge directly into destination register"
+    },
+    "AND_SHL_OR": {
+      "pattern": ["and", "shl", "or"],
+      "grp": "bitfield",
+      "expr": "dst |= ((src & msk) << sh)",
+      "cycles": 1,
+      "inf": "Mask incoming value, shift to target lane and pack into destination register"
+    },
+    "AND_EQ_ACC": {
+      "pattern": ["and", "eq", "acc"],
+      "grp": "gate",
+      "expr": "if ((src & msk) == val) State.FREE",
+      "cycles": 1,
+      "inf": "One-atom CIDR/flag gate: verify masked match and immediately grant GREEN_ALL_CLEAR"
+    },
+    "AND_NE_CRI": {
+      "pattern": ["and", "ne", "cri"],
+      "grp": "gate",
+      "expr": "if ((src & msk) != val) State.DEFLECT",
+      "cycles": 1,
+      "inf": "One-atom zero-trust trap: trip honey-snare deflection on any masked bit mismatch"
+    },
+    "AND_NE_DRP": {
+      "pattern": ["and", "ne", "drp"],
+      "grp": "gate",
+      "expr": "if ((src & msk) != val) State.DROP",
+      "cycles": 1,
+      "inf": "One-atom eBPF/XDP packet filter: drop non-matching CIDR or protocol flag immediately"
+    },
+    "AND_EQ_DNY": {
+      "pattern": ["and", "eq", "dny"],
+      "grp": "gate",
+      "expr": "if ((src & msk) == val) State.BLOCK",
+      "cycles": 1,
+      "inf": "Blocklist / threat-tag match (`ACC_ATK_*`) with immediate silent block"
+    },
+    "XOR_EQ_ACC": {
+      "pattern": ["xor", "eq", "acc"],
+      "grp": "crypto",
+      "expr": "if ((src ^ val) == 0) State.FREE",
+      "cycles": 1,
+      "inf": "Constant-time token/MAC match resolving directly to GREEN_ALL_CLEAR"
+    },
+    "XOR_NE_CRI": {
+      "pattern": ["xor", "ne", "cri"],
+      "grp": "crypto",
+      "expr": "if ((src ^ val) != 0) State.DEFLECT",
+      "cycles": 1,
+      "inf": "Constant-time MAC/nonce mismatch deflecting silently into honey-snare"
+    },
+    "XOR_ROL_XOR": {
+      "pattern": ["xor", "rol", "xor"],
+      "grp": "crypto",
+      "expr": "dst = rol(dst ^ a, sh) ^ b",
+      "cycles": 1,
+      "inf": "Full ARX diffusion step: XOR-inject, rotate left and fold round key"
+    },
+    "ADD_XOR_ROL": {
+      "pattern": ["sum", "xor", "rol"],
+      "grp": "crypto",
+      "expr": "dst = rol(((dst + a) & 0xFFFFFFFF) ^ b, sh)",
+      "cycles": 1,
+      "inf": "ChaCha/SipHash ARX quarter-step: modular add, XOR fold and rotate"
+    },
+    "AIC_MOD_MEM": {
+      "pattern": ["aic", "mod", "mem"],
+      "grp": "ratchet",
+      "expr": "dst = (dst + 1) & (lim - 1); latch(dst)",
+      "cycles": 1,
+      "inf": "Advance PolyPerpetual power-of-2 ring counter and persist ratcheted state"
+    },
+    "AIC_LT_MEM": {
+      "pattern": ["aic", "lt", "mem"],
+      "grp": "ratchet",
+      "expr": "if ((++dst) < lim) latch(dst)",
+      "cycles": 1,
+      "inf": "Increment bounded session/step counter, verify ceiling and commit state"
+    },
+    "AIC_GT_WRN": {
+      "pattern": ["aic", "gt", "wrn"],
+      "grp": "ratchet",
+      "expr": "if ((++dst) > lim) State.WARNING",
+      "cycles": 1,
+      "inf": "Increment drift/retry counter and emit ORANGE_DRIFT_WARN when threshold exceeded"
+    },
+    "ADC_EQ_STP": {
+      "pattern": ["adc", "eq", "stp"],
+      "grp": "ratchet",
+      "expr": "if ((--dst) == 0) State.STOP",
+      "cycles": 1,
+      "inf": "Decrement remaining TTL/step budget and halt cleanly when budget reaches zero"
+    },
+    "SUM_NE_CRI": {
+      "pattern": ["sum", "ne", "cri"],
+      "grp": "equilibrium",
+      "expr": "if ((src + dst) != lim) State.DEFLECT",
+      "cycles": 1,
+      "inf": "Stateless counter equilibrium guard: deflect if counter_up + counter_down != Scale - 1"
+    },
+    "CPY_CLR_MEM": {
+      "pattern": ["cpy", "clr", "mem"],
+      "grp": "memory",
+      "expr": "dst = src; src = 0; latch(dst)",
+      "cycles": 1,
+      "inf": "Ephemeral secret handoff: move value, wipe source register and seal destination"
+    },
+    "MOV_DSP_AIC": {
+      "pattern": ["mov", "dsp", "aic"],
+      "grp": "ui",
+      "expr": "dst = val; display(dst); ++step",
+      "cycles": 1,
+      "inf": "Assistive card / stage frame step: load frame, render UI state and advance cursor"
+    }
+  },
+  "quadra": {
+    "SHR_AND_EQ_ACC": {
+      "pattern": ["shr", "and", "eq", "acc"],
+      "grp": "bitfield",
+      "expr": "if (((src >> sh) & msk) == val) State.FREE",
+      "cycles": 1,
+      "inf": "Extract sub-slice (NIBBLE/BYTE/WORD), match exact value and resolve GREEN_ALL_CLEAR in one atom"
+    },
+    "SHR_AND_NE_CRI": {
+      "pattern": ["shr", "and", "ne", "cri"],
+      "grp": "bitfield",
+      "expr": "if (((src >> sh) & msk) != val) State.DEFLECT",
+      "cycles": 1,
+      "inf": "Extract sub-slice and silently deflect into honey-snare on any bit mismatch"
+    },
+    "SHR_AND_NE_DRP": {
+      "pattern": ["shr", "and", "ne", "drp"],
+      "grp": "bitfield",
+      "expr": "if (((src >> sh) & msk) != val) State.DROP",
+      "cycles": 1,
+      "inf": "Extract packet header slice (TTL/protocol/ASN tag) and drop immediately on mismatch"
+    },
+    "SHR_AND_SHL_OR": {
+      "pattern": ["shr", "and", "shl", "or"],
+      "grp": "bitfield",
+      "expr": "dst |= (((src >> sh_in) & msk) << sh_out)",
+      "cycles": 1,
+      "inf": "Bitfield lane transplant: extract slice from src and insert into different bit lane of dst"
+    },
+    "AND_NOT_OR_MEM": {
+      "pattern": ["and", "not", "or", "mem"],
+      "grp": "bitfield",
+      "expr": "dst = (dst & ~msk) | val; latch(dst)",
+      "cycles": 1,
+      "inf": "Atomic masked flag update and immediate commit to persistent ratchet slot"
+    },
+    "XOR_EQ_AIC_MEM": {
+      "pattern": ["xor", "eq", "aic", "mem"],
+      "grp": "handshake",
+      "expr": "if ((src ^ val) == 0) { ++cnt; latch(cnt); }",
+      "cycles": 1,
+      "inf": "Constant-time token verification fused with PolyPerpetual ratchet advance and commit"
+    },
+    "XOR_NE_AIC_WRN": {
+      "pattern": ["xor", "ne", "aic", "wrn"],
+      "grp": "handshake",
+      "expr": "if ((src ^ val) != 0) { ++drift; State.WARNING; }",
+      "cycles": 1,
+      "inf": "Constant-time mismatch detector that increments drift counter and emits ORANGE_DRIFT_WARN"
+    },
+    "SUM_XOR_ROL_XOR": {
+      "pattern": ["sum", "xor", "rol", "xor"],
+      "grp": "crypto",
+      "expr": "dst = rol((dst + a) & 0xFFFFFFFF, sh) ^ b",
+      "cycles": 1,
+      "inf": "Complete ARX cryptographic round (modular add, key XOR, barrel rotate, feedback XOR)"
+    },
+    "AND_EQ_AIC_ACC": {
+      "pattern": ["and", "eq", "aic", "acc"],
+      "grp": "gate",
+      "expr": "if ((src & msk) == val) { ++cnt; State.FREE; }",
+      "cycles": 1,
+      "inf": "CIDR/IntFlag policy match fused with pass-counter increment and GREEN_ALL_CLEAR grant"
+    },
+    "AND_NE_AIC_CRI": {
+      "pattern": ["and", "ne", "aic", "cri"],
+      "grp": "gate",
+      "expr": "if ((src & msk) != val) { ++snare_hits; State.DEFLECT; }",
+      "cycles": 1,
+      "inf": "Zero-trust perimeter trap: log snare hit counter and deflect into honey-snare in one cycle"
+    },
+    "SUM_EQ_AIC_MEM": {
+      "pattern": ["sum", "eq", "aic", "mem"],
+      "grp": "equilibrium",
+      "expr": "if ((up + down) == lim) { ++up; latch(up); }",
+      "cycles": 1,
+      "inf": "Verify stateless counter equilibrium (up + down == Scale - 1), advance ratchet and seal"
+    },
+    "CPY_CLR_XOR_MEM": {
+      "pattern": ["cpy", "clr", "xor", "mem"],
+      "grp": "memory",
+      "expr": "dst ^= src; src = 0; latch(dst)",
+      "cycles": 1,
+      "inf": "Zero-residue entropy fold: XOR ephemeral secret into accumulator, wipe source and latch"
+    },
+    "KEY_EQ_MOV_DSP": {
+      "pattern": ["key", "eq", "mov", "dsp"],
+      "grp": "ui",
+      "expr": "if (key == expected) { dst = frame; display(dst); }",
+      "cycles": 1,
+      "inf": "Interactive button/card trigger: validate key input, load next stage frame and render UI"
+    }
+  },
+  "cinqo": {
+    "SUM_EQ_AIC_MEM_ACC": {
+      "pattern": ["sum", "eq", "aic", "mem", "acc"],
+      "grp": "equilibrium",
+      "expr": "if ((up + down) == lim) { ++up; latch(up); State.FREE; }",
+      "cycles": 1,
+      "inf": "Complete stateless equilibrium handshake: verify (up + down == Scale - 1), advance counter, commit ratchet and grant GREEN_ALL_CLEAR"
+    },
+    "SHR_AND_EQ_AIC_ACC": {
+      "pattern": ["shr", "and", "eq", "aic", "acc"],
+      "grp": "bitfield",
+      "expr": "if (((src >> sh) & msk) == val) { ++cnt; State.FREE; }",
+      "cycles": 1,
+      "inf": "Extract sub-slice (NIBBLE/BYTE/WORD), match policy value, increment pass counter and resolve GREEN_ALL_CLEAR"
+    },
+    "SHR_AND_NE_AIC_CRI": {
+      "pattern": ["shr", "and", "ne", "aic", "cri"],
+      "grp": "bitfield",
+      "expr": "if (((src >> sh) & msk) != val) { ++snare; State.DEFLECT; }",
+      "cycles": 1,
+      "inf": "Extract sub-slice, detect tampering, increment snare counter and silently deflect into honey-snare"
+    },
+    "XOR_EQ_AIC_MEM_ACC": {
+      "pattern": ["xor", "eq", "aic", "mem", "acc"],
+      "grp": "handshake",
+      "expr": "if ((src ^ val) == 0) { ++cnt; latch(cnt); State.FREE; }",
+      "cycles": 1,
+      "inf": "Full constant-time token verification: match MAC/nonce, ratchet PolyPerpetual counter, latch state and grant access"
+    },
+    "AND_NE_AIC_WRN_MEM": {
+      "pattern": ["and", "ne", "aic", "wrn", "mem"],
+      "grp": "gate",
+      "expr": "if ((src & msk) != val) { ++drift; latch(drift); State.WARNING; }",
+      "cycles": 1,
+      "inf": "Non-fatal drift detector: increment drift counter, persist warning state and emit ORANGE_DRIFT_WARN"
+    },
+    "KEY_EQ_AIC_MOV_DSP": {
+      "pattern": ["key", "eq", "aic", "mov", "dsp"],
+      "grp": "ui",
+      "expr": "if (key == expected) { ++step; dst = frame; display(dst); }",
+      "cycles": 1,
+      "inf": "Complete assistive-card / UI cycle: validate key press, advance step counter, load next frame and render display"
+    },
+    "CPY_CLR_XOR_ROL_MEM": {
+      "pattern": ["cpy", "clr", "xor", "rol", "mem"],
+      "grp": "crypto",
+      "expr": "dst = rol(dst ^ src, sh); src = 0; latch(dst)",
+      "cycles": 1,
+      "inf": "Zero-residue ARX key-schedule step: fold ephemeral secret, rotate state, wipe source and latch"
+    }
+  }
+}
