@@ -4,7 +4,9 @@
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/btlc_security.json",
     "filename": "btlc_security.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_security.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_security.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json"       
   },
   "meta": {
     "project": "BitlifeCrisis",
@@ -14,10 +16,18 @@
     "version": "0.1.40",
     "title": "Profile Security",
     "name": "Profile Customizing and Security",
-    "description": "Zero-hardcoded Input Governance, Sanitization, Demo Presets & Secrecy Visibility Specification for BitlifeCrisis.",
+    "info": "Zero-hardcoded Input Governance, Sanitization, Demo Presets & Secrecy Visibility Specification for BitlifeCrisis.",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
+  "integrity": {
+    "attestation": {
+      "envelope": "future_placeholder",
+      "payload":  "future_placeholder",
+      "sha256":   "future_placeholder",
+      "bundle":   "future_placeholder"
+    }
+  },  
   "protocol": {
     "override_possible": true,
     "override_method": ["ARGS", "CONFIG", "INDIVIDUAL"],
