@@ -24,10 +24,10 @@
   }, 
   "integrity": {
     "attestation": {
-      "envelope": "sha256 hash-of-schema + file + meta",
-      "payload":  "sha256 hash-of-remaining blocks exclusive integrity block",
-      "sha256":   "sha256 hash of sha256 hash integrity.attestation.envelope + sha256 hash integrity.attestation.payload",
-      "bundle":   "trunc32 of integrity.attestation.sha256"
+      "envelope": "future_placeholder",
+      "payload":  "future_placeholder",
+      "sha256":   "future_placeholder",
+      "bundle":   "future_placeholder"
     }
   },
   "protection_modes": {
