@@ -4,24 +4,29 @@
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/btlc/templates/",
     "filename": "00_feature_set.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/00_feature_set.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc/templates/00_feature_set.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json" 
   },
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",
     "id": "00_feature_set",
-    "version": "0.1.31",
+    "category": "template",
+    "version": "0.1.40",
     "title": "PoC 00 — Universal Lexicon Reference",
     "name": "Complete Feature Set (All 31 Lexicon Classes & Members)",
-    "description": "Reference profile exercising every class and member across alu_logic_8bit, lifecycle_permissions_8bit, spatio_temporal_policy_16bit, datatypes_metadata_16bit, and networking_telemetry_32bit.",
+    "info": "Reference profile exercising every class and member across alu_logic_8bit, lifecycle_permissions_8bit, spatio_temporal_policy_16bit, datatypes_metadata_16bit, and networking_telemetry_32bit.",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
   "integrity": {
-    "file": "sha256-of-file",
-    "meta": "sha256-of-meta",
-    "protocol": "sha256-of-protocol",
-    "envelope": "sha256-of-envelope"
+    "attestation": {
+      "envelope": "future_placeholder",
+      "payload":  "future_placeholder",
+      "sha256":   "future_placeholder",
+      "bundle":   "future_placeholder"
+    }
   },
   "protocol": {
     "plane": "PLANE_HYBRID",
