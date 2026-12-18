@@ -2,20 +2,33 @@
   "$schema": "https://json-schema.org",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
-    "path": "/tree/main/master",
+    "path": "/tree/main/master/",
     "filename": "btlc_config.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_config.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_config.json",
+    "integrity": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_config_manifest.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
     "package_name": "bitlifecrisis",
-    "alias": "btlc",
-    "version": "0.1.32",
-    "license": "PolyForm-Noncommercial-1.0.0",
+    "prefix": "btlc",
+    "category": "config",
+    "id": "btlc_config",
+    "version": "0.1.40",
     "title": "BitlifeCrisis - Configuration",
-    "description": "Bitlife Crisis global runtime configuration file",
+    "name": "BitlifeCrisis main configuration file",
+    "info": "Bitlife Crisis global runtime configuration fil",
     "author": "Gunther Voet",
-    "repository": "https://github.com/gowildchild/BitlifeCrisis"
+    "license": "PolyForm-Noncommercial-1.0.0"
+  }, 
+  "integrity": {
+    "attestation": {
+      "envelope": "sha256 hash-of-schema + file + meta",
+      "payload":  "sha256 hash-of-remaining blocks exclusive integrity block",
+      "sha256":   "sha256 hash of sha256 hash integrity.attestation.envelope + sha256 hash integrity.attestation.payload",
+      "bundle":   "trunc32 of integrity.attestation.sha256"
+    }
   },
   "protection_modes": {
     "PUBLIC_SANDBOX": {
