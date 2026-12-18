@@ -448,43 +448,181 @@ def _pdf_escape(text: str) -> str:
     return ascii_text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
+def _wrap_text(text: str, max_chars: int) -> list[str]:
+    if len(text) <= max_chars:
+        return [text]
+    words = text.split(" ")
+    wrapped: list[str] = []
+    cur = ""
+    for w in words:
+        if len(cur) + len(w) + 1 <= max_chars:
+            cur = f"{cur} {w}".strip()
+        else:
+            if cur:
+                wrapped.append(cur)
+            while len(w) > max_chars:
+                wrapped.append(w[:max_chars])
+                w = w[max_chars:]
+            cur = w
+    if cur:
+        wrapped.append(cur)
+    return wrapped or [""]
+
+
 def export_simple_pdf(markdown_text: str, pdf_path: Path) -> None:
     """
-    Zero-dependency PDF 1.4 writer using built-in Helvetica & Helvetica-Bold fonts.
-    Converts Markdown lines into paginated A4/Letter text pages without external packages.
+    Zero-dependency PDF 1.4 renderer with real aligned table columns,
+    shaded table headers, horizontal section rules, and clean typography.
     """
-    raw_lines: list[tuple[str, bool, int]] = []
-    for line in markdown_text.splitlines():
-        stripped = line.strip()
-        if not stripped or stripped == "---":
-            raw_lines.append(("", False, 10))
-            continue
-        if stripped.startswith("# "):
-            raw_lines.append((stripped[2:], True, 15))
-        elif stripped.startswith("## "):
-            raw_lines.append((stripped[3:], True, 12))
-        elif stripped.startswith("### "):
-            raw_lines.append((stripped[4:], True, 10))
-        else:
-            clean = stripped.replace("`", "").replace("**", "")
-            while len(clean) > 95:
-                raw_lines.append((clean[:95], False, 9))
-                clean = "  " + clean[95:]
-            raw_lines.append((clean, False, 9))
+    # Each render op: (kind, payload)
+    # kind: "h1" | "h2" | "h3" | "hr" | "blank" | "bullet" | "table_header" | "table_row"
+    ops: list[tuple[str, Any]] = []
+    table_buf: list[list[str]] = []
 
-    pages: list[list[tuple[str, bool, int]]] = []
-    current_page: list[tuple[str, bool, int]] = []
-    y_cursor = 790
-    for item in raw_lines:
-        step = item[2] + 5
-        if y_cursor - step < 50:
-            pages.append(current_page)
-            current_page = []
-            y_cursor = 790
-        current_page.append(item)
-        y_cursor -= step
-    if current_page:
-        pages.append(current_page)
+    def flush_table() -> None:
+        nonlocal table_buf
+        if not table_buf:
+            return
+        # Filter out Markdown alignment rows like | :--- | :--- |
+        rows = [
+            r for r in table_buf
+            if not all(set(cell.strip()) <= {":", "-", " "} for cell in r)
+        ]
+        if rows:
+            ops.append(("table_header", rows[0]))
+            for r in rows[1:]:
+                ops.append(("table_row", r))
+            ops.append(("blank", None))
+        table_buf = []
+
+    for raw_line in markdown_text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("|") and line.endswith("|"):
+            cells = [c.strip().replace("`", "").replace("**", "") for c in line[1:-1].split("|")]
+            table_buf.append(cells)
+            continue
+        flush_table()
+
+        if not line:
+            ops.append(("blank", None))
+        elif line == "---":
+            ops.append(("hr", None))
+        elif line.startswith("# "):
+            ops.append(("h1", line[2:].replace("`", "")))
+        elif line.startswith("## "):
+            ops.append(("h2", line[3:].replace("`", "")))
+        elif line.startswith("### "):
+            ops.append(("h3", line[4:].replace("`", "")))
+        elif line.startswith("- "):
+            ops.append(("bullet", line[2:].replace("`", "").replace("**", "")))
+        else:
+            ops.append(("text", line.replace("`", "").replace("**", "")))
+    flush_table()
+
+    # Page geometry (A4: 595 x 842 pt)
+    margin_x = 40
+    usable_w = 515
+    top_y = 785
+    bottom_y = 48
+
+    pages: list[list[str]] = []
+    cmds: list[str] = []
+    y = top_y
+
+    def new_page() -> None:
+        nonlocal cmds, y
+        if cmds:
+            pages.append(cmds)
+        cmds = []
+        y = top_y
+
+    def ensure_space(needed: float) -> None:
+        if y - needed < bottom_y:
+            new_page()
+
+    def col_layout(num_cols: int) -> list[tuple[float, float]]:
+        if num_cols <= 1:
+            return [(margin_x, usable_w)]
+        if num_cols == 2:
+            weights = [0.28, 0.72]
+        elif num_cols == 3:
+            weights = [0.22, 0.28, 0.50]
+        elif num_cols == 4:
+            weights = [0.20, 0.25, 0.15, 0.40]
+        else:
+            weights = [0.18, 0.14, 0.18, 0.16, 0.34][:num_cols]
+            if len(weights) < num_cols:
+                weights = [1.0 / num_cols] * num_cols
+        cols: list[tuple[float, float]] = []
+        cx = float(margin_x)
+        for w in weights:
+            cw = usable_w * w
+            cols.append((cx, cw))
+            cx += cw
+        return cols
+
+    for kind, payload in ops:
+        if kind == "blank":
+            y -= 6
+        elif kind == "hr":
+            ensure_space(12)
+            cmds.append(f"0.75 G 0.6 w {margin_x} {y} m {margin_x + usable_w} {y} l S 0 G")
+            y -= 10
+        elif kind == "h1":
+            ensure_space(28)
+            cmds.append(f"0.12 0.16 0.24 rg {margin_x} {y - 4} {usable_w} 22 re f")
+            cmds.append(f"1 1 1 rg BT /F2 13 Tf {margin_x + 8} {y + 3} Td ({_pdf_escape(payload)}) Tj ET 0 g")
+            y -= 28
+        elif kind == "h2":
+            ensure_space(22)
+            cmds.append(f"0.92 0.94 0.97 rg {margin_x} {y - 3} {usable_w} 17 re f")
+            cmds.append(f"0.10 0.15 0.25 rg BT /F2 10.5 Tf {margin_x + 6} {y + 2} Td ({_pdf_escape(payload)}) Tj ET 0 g")
+            y -= 21
+        elif kind == "h3":
+            ensure_space(16)
+            cmds.append(f"0.15 0.25 0.45 rg BT /F2 9.5 Tf {margin_x} {y} Td ({_pdf_escape(payload)}) Tj ET 0 g")
+            y -= 14
+        elif kind in ("bullet", "text"):
+            prefix = "• " if kind == "bullet" else ""
+            wrapped = _wrap_text(prefix + payload, 96)
+            ensure_space(len(wrapped) * 11 + 3)
+            for idx, wline in enumerate(wrapped):
+                indent = margin_x + (8 if idx > 0 and kind == "bullet" else 0)
+                cmds.append(f"BT /F1 8.5 Tf {indent} {y} Td ({_pdf_escape(wline)}) Tj ET")
+                y -= 11
+            y -= 2
+        elif kind in ("table_header", "table_row"):
+            cells: list[str] = payload
+            cols = col_layout(len(cells))
+            wrapped_cols: list[list[str]] = []
+            max_lines = 1
+            for c_idx, cell_text in enumerate(cells):
+                _, cw = cols[c_idx]
+                max_chars = max(8, int((cw - 8) / 4.8))
+                lines_c = _wrap_text(cell_text, max_chars)
+                wrapped_cols.append(lines_c)
+                max_lines = max(max_lines, len(lines_c))
+
+            row_h = max_lines * 10 + 5
+            ensure_space(row_h + 2)
+
+            if kind == "table_header":
+                cmds.append(f"0.88 0.91 0.95 rg {margin_x} {y - row_h + 4} {usable_w} {row_h} re f 0 g")
+                font_id = "/F2"
+            else:
+                cmds.append(f"0.85 G 0.4 w {margin_x} {y - row_h + 4} m {margin_x + usable_w} {y - row_h + 4} l S 0 G")
+                font_id = "/F1"
+
+            for c_idx, lines_c in enumerate(wrapped_cols):
+                cx, _ = cols[c_idx]
+                cell_font = "/F3" if (kind == "table_row" and c_idx == 0) else font_id
+                for l_idx, txt in enumerate(lines_c):
+                    ty = y - 6 - (l_idx * 10)
+                    cmds.append(f"BT {cell_font} 8 Tf {cx + 4:.1f} {ty:.1f} Td ({_pdf_escape(txt)}) Tj ET")
+            y -= row_h
+
+    if cmds:
+        pages.append(cmds)
 
     objects: list[bytes] = []
 
@@ -497,29 +635,22 @@ def export_simple_pdf(markdown_text: str, pdf_path: Path) -> None:
     pages_id = add_obj("<< /Type /Pages /Kids [] /Count 0 >>")
     font_reg_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     font_bold_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>")
+    font_mono_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>")
 
     page_ids: list[int] = []
-    for p_idx, page_lines in enumerate(pages, start=1):
-        stream_cmds = [
-            "BT",
-            "/F1 8 Tf",
-            "400 25 Td",
-            f"(BitlifeCrisis Reference - Page {p_idx}/{len(pages)}) Tj",
-            "ET",
+    for p_idx, page_cmds in enumerate(pages, start=1):
+        header_footer = [
+            f"0.5 G BT /F1 7.5 Tf {margin_x} 815 Td (BitlifeCrisis Language & Lexicon Reference) Tj ET",
+            f"BT /F1 7.5 Tf 485 815 Td (Page {p_idx} of {len(pages)}) Tj ET 0 G",
+            f"0.8 G 0.5 w {margin_x} 810 m {margin_x + usable_w} 810 l S 0 G",
         ]
-        y = 790
-        for text, is_bold, size in page_lines:
-            if text:
-                font_tag = "/F2" if is_bold else "/F1"
-                stream_cmds.append(f"BT {font_tag} {size} Tf 45 {y} Td ({_pdf_escape(text)}) Tj ET")
-            y -= size + 5
-        stream_bytes = "\n".join(stream_cmds).encode("latin-1")
+        stream_bytes = "\n".join(header_footer + page_cmds).encode("latin-1")
         content_id = add_obj(
             f"<< /Length {len(stream_bytes)} >>\nstream\n".encode("latin-1") + stream_bytes + b"\nendstream"
         )
         page_id = add_obj(
             f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 595 842] "
-            f"/Resources << /Font << /F1 {font_reg_id} 0 R /F2 {font_bold_id} 0 R >> >> "
+            f"/Resources << /Font << /F1 {font_reg_id} 0 R /F2 {font_bold_id} 0 R /F3 {font_mono_id} 0 R >> >> "
             f"/Contents {content_id} 0 R >>"
         )
         page_ids.append(page_id)
@@ -547,6 +678,7 @@ def export_simple_pdf(markdown_text: str, pdf_path: Path) -> None:
         )
     )
     pdf_path.write_bytes(pdf_out)
+
 
 
 def main() -> int:
