@@ -4,23 +4,27 @@
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/",
     "filename": "btlc_profile.schema.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_profile.schema.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_profile.schema.json"  
   },
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",
+    "category": "schema",
     "$id": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
-    "name": "Profile Schema",
+    "version": "0.1.40",
     "title": "BitlifeCrisis - Profile Schema",
-    "version": "0.1.27",
-    "description": "Binds arbitrary register counts, aliases, instructions and pipelines",
+    "name": "Profile Schema",
+    "info": "Binds arbitrary register counts, aliases, instructions and pipelines",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
   "integrity": {
-    "file": "sha256-of-file",
-    "meta": "sha256-of-meta",
-    "protocol": "sha256-of-protocol"
+    "attestation": {
+      "envelope": "future_placeholder",
+      "payload":  "future_placeholder",
+      "sha256":   "future_placeholder",
+      "bundle":   "future_placeholder"
+    }
   },
   "protocol": {
     "type": "object"
@@ -39,14 +43,14 @@
       "required": ["id", "name", "version", "plane", "description"],
       "properties": {
         "id": { "type": "string", "pattern": "^[0-9]{2}_[a-z0-9_]+$" },
-        "name": { "type": "string" },
         "version": { "type": "string" },
+        "name": { "type": "string" },
         "plane": { "type": "string", "enum": ["PLANE_INTERNAL", "PLANE_EXTERNAL", "PLANE_HYBRID", "PLANE_OFFLINE_LOCAL"] },
         "domain": { "type": "string", "description": "e.g. network_security, oauth2_edge, bgp_polyamoric, automautist_assist, visualmix" },
-        "description": { "type": "string" },
+        "info": { "type": "string" },
         "visual_semantics": {
           "type": "object",
-          "description": "Color & human-readable badge mapping for VisualMIX Bitshift Love and AutoMAutist Assist Cards",
+          "info": "Color & human-readable badge mapping for VisualMIX Bitshift Love and AutoMAutist Assist Cards",
           "additionalProperties": {
             "type": "object",
             "properties": {
