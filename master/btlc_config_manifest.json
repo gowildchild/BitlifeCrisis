@@ -2,31 +2,34 @@
   "$schema": "https://json-schema.org",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
-    "path": "/tree/main/master",
+    "path": "/tree/main/master/",
     "filename": "btlc_config_manifest.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_config_manifest.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_config_manifest.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json"    
   },
   "meta": {
     "project": "BitlifeCrisis",
     "package_name": "bitlifecrisis",
-    "alias": "btlc",
-    "version": "0.1.31",
-    "license": "PolyForm-Noncommercial-1.0.0",
-    "title": "BitlifeCrisis - MANIFEST Configuration",
-    "description": "Declarative repository integrity, zone scan rules and Ed25519 signing policy",
+    "prefix": "btlc",
+    "category": "config",
+    "id": "btlc_config_manifest",
+    "version": "0.1.40",
+    "title": "BitlifeCrisis Integrity Config",
+    "name": "BitlifeCrisis Integrity MANIFEST configuration file",
+    "info": "Declarative repository integrity, zone scan rules and Ed25519 signing policy",
     "author": "Gunther Voet",
-    "repository": "https://github.com/gowildchild/BitlifeCrisis"
+    "license": "PolyForm-Noncommercial-1.0.0"
+  }, 
+  "integrity": {
+    "attestation": {
+      "envelope": "future_placeholder",
+      "payload":  "future_placeholder",
+      "sha256":   "future_placeholder",
+      "bundle":   "future_placeholder"
+    }
   },
-  "governance": {
-    "manifest_path": "master/btlc_manifest.json",
-    "ssh_sign_namespace": "btlc-governance-manifest",
-    "base_signing_mask": 15,
-    "chain_bonus_mask": 128,
-    "signer_bits": {
-      "PVT_PLATFORM": 16,
-      "PVT_DEVELOPER": 32,
-      "PVT_PERSONAL": 64
-    },
+  "parameters": {
     "publicKeys": {
       "PVT_PERSONAL": [
         "Personal",
@@ -40,7 +43,34 @@
         "Platform",
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ4tfhIlXUXCKvFE/HOwkVFTEIjWknHayefpjqTVAwSs existenz@xsrv.net"
       ]
+    },    
+    "base_signing_mask": 15,
+    "chain_bonus_mask": 128,
+    "signer_bits": {
+      "PVT_PLATFORM": 16,
+      "PVT_DEVELOPER": 32,
+      "PVT_PERSONAL": 64
+    }    
+  },
+  "attestation": {
+    "manifest_path": "master/btlc_manifest_integrity.json",
+    "ssh_sign_namespace": "btlc-attestation-manifest",
+    "scope": {
+      "sign_envelope": ["$schema", "file", "meta"],
+      "sign_exclude":  ["integrity"],
+      "sign_payload":  ["*"],
+      "sign_chain":    ["sign_envelope", "sign_payload"]
     },
+    "integrity": {
+      "envelope": "sha256(sign_envelope)",
+      "payload":  "sha256(sign_payload)",
+      "sha256":   "sha256(sign_chain)",
+      "bundle":   "trunc32(sign_chain)"
+    }
+  },
+  "governance": {
+    "manifest_path": "master/btlc_manifest.json",
+    "ssh_sign_namespace": "btlc-governance-manifest",
     "zones": {
       "master": {
         "ring_required": 246,
@@ -61,7 +91,7 @@
           "CRUD_MANIFEST"
         ],
         "scan": [
-          { "dir": "master", "glob": "*", "recursive": false, "exclude": ["btlc_manifest.json"] },
+          { "dir": "master", "glob": "*", "recursive": false, "exclude": ["btlc_manifest.json","btlc_manifest_integrity.json"] },
           { "dir": "master/btlc", "glob": "*.py", "recursive": false },
           { "dir": "master/btlc/addons", "glob": "*.py", "recursive": false },
           { "dir": "master/btlc/templates", "glob": "*.json", "recursive": false },
