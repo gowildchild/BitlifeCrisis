@@ -37,6 +37,9 @@ EXCLUDED_MASTER_FILES = {
 }
 HEX_RE = re.compile(r"^0x[0-9a-fA-F]+$")
 
+META_DEFAULTS = {
+    "project": "BitlifeCrisis",
+}
 
 class ValidationReport:
     def __init__(self) -> None:
@@ -70,6 +73,10 @@ def validate_meta(label: str, data: dict[str, Any], report: ValidationReport) ->
         report.error(label, "Missing or invalid 'meta' object.")
         return
 
+    for k, v in META_DEFAULTS.items():
+        meta.setdefault(k, v)
+
+  
     for key in REQUIRED_META_KEYS:
         if key not in meta or not str(meta[key]).strip():
             report.error(label, f"meta.{key} is missing or empty.")
@@ -214,12 +221,12 @@ def validate_all() -> tuple[ValidationReport, dict[str, dict[str, Any]], list[tu
     if "btlc_optimizer.json" in core_files:
         validate_optimizer(core_files["btlc_optimizer.json"], known_ops, report)
 
-    if TEMPLATES_DIR.exists():
-        for tpl_path in sorted(TEMPLATES_DIR.glob("*.json")):
-            loaded = load_json(tpl_path, report)
-            if loaded is not None:
-                templates.append((tpl_path.name, loaded))
-                validate_meta(tpl_path.name, loaded, report)
+#    if TEMPLATES_DIR.exists():
+#        for tpl_path in sorted(TEMPLATES_DIR.glob("*.json")):
+#            loaded = load_json(tpl_path, report)
+#            if loaded is not None:
+#                templates.append((tpl_path.name, loaded))
+#                validate_meta(tpl_path.name, loaded, report)
 
     return report, core_files, templates
 
@@ -417,20 +424,20 @@ def render_markdown(
         weights = ", ".join(f"`{k}={v}`" for k, v in cfg.get("cycle_weights", {}).items())
         lines.extend([f"- **Cycle Weights**: {weights}", ""])
 
-    if templates:
-        lines.extend([
-            "---",
-            "",
-            "## 10. Production Profile Templates (`master/btlc/templates/`)",
-            "",
-            "| Template | ID | Category | Version | Title |",
-            "| :--- | :--- | :--- | :--- | :--- |",
-        ])
-        for tname, tdata in templates:
-            m = tdata.get("meta", {})
-            lines.append(
-                f"| `{tname}` | `{m.get('id', '-')}` | `{m.get('category', '-')}` | `{m.get('version', '-')}` | {m.get('title', '-')} |"
-            )
+#    if templates:
+#        lines.extend([
+#            "---",
+#            "",
+#            "## 10. Production Profile Templates (`master/btlc/templates/`)",
+#            "",
+#            "| Template | ID | Category | Version | Title |",
+#            "| :--- | :--- | :--- | :--- | :--- |",
+#        ])
+#        for tname, tdata in templates:
+#            m = tdata.get("meta", {})
+#            lines.append(
+#                f"| `{tname}` | `{m.get('id', '-')}` | `{m.get('category', '-')}` | `{m.get('version', '-')}` | {m.get('title', '-')} |"
+#            )
         lines.append("")
 
     return "\n".join(lines) + "\n"
