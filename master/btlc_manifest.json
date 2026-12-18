@@ -2,17 +2,18 @@
   "$schema": "https://json-schema.org",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
-    "path": "/tree/main/master",
+    "path": "/tree/main/master/",
     "filename": "btlc_manifest.json",
     "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_manifest.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",
+    "category": "integrity",
     "name": "GovernanceManifest",
     "purpose": "BitlifeCrisis multi-zone file manifest",
-    "description": "Contains SHA-256 file hashes, build masks, and Ed25519 signatures per zone",
-    "version": "0.1.32",
+    "info": "Contains SHA-256 file hashes, build masks, and Ed25519 signatures per zone",
+    "version": "0.1.40",
     "generated_at": 1797545191
   },
   "publicKeys": {
