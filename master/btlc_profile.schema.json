@@ -4,12 +4,14 @@
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/",
     "filename": "btlc_profile.schema.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_profile.schema.json"  
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_profile.schema.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",
-    "category": "schema",
+    "category": "core",
     "$id": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_profile.schema.json",
     "version": "0.1.40",
     "title": "BitlifeCrisis - Profile Schema",
