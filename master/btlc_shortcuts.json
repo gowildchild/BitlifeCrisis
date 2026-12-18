@@ -2,9 +2,10 @@
   "$schema": "./btlc_profile.schema.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
-    "path": "/tree/main/master/btlc_shortcuts.json",
+    "path": "/tree/main/master/",
     "filename": "btlc_shortcuts.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_shortcuts.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_shortcuts.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
