@@ -1,5 +1,5 @@
 {
-  "$schema": "../../btlc_profile.schema.json",
+  "$schema": "./btlc_profile.schema.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/btlc_security.json",
@@ -9,9 +9,9 @@
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",
+    "category": "security",
     "id": "btlc_security",
-    "version": "0.1.30",
-    "version_min": "0.1.30",
+    "version": "0.1.40",
     "title": "Profile Security",
     "name": "Profile Customizing and Security",
     "description": "Zero-hardcoded Input Governance, Sanitization, Demo Presets & Secrecy Visibility Specification for BitlifeCrisis.",
@@ -24,7 +24,6 @@
     "override_by": ["SYSTEM", "ADMIN", "STAFF"],
     "defaults": true
   },
-  "spec": "btlc_security",
   "feature_secrecy": {
     "ALLOW_NONE":    { "bit": -1, "mask": "0x00000000", "rank": 0 },
     "ALLOW_PUBLIC":  { "bit": 0,  "mask": "0x00000001", "rank": 1 },
