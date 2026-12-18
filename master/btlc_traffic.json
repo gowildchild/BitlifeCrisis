@@ -11,7 +11,7 @@
     "prefix": "btlc",
     "category": "security",
     "id": "btlc_traffic",
-    "version": "0.1.30",
+    "version": "0.1.40",
     "title": "Network Security Access",
     "name": "Network Security Actions & Access specifications",
     "description": "Security Actions and Access Specifications",
