@@ -590,12 +590,12 @@ def export_simple_pdf(markdown_text: str, pdf_path: Path, version: str = "0.1.41
             y -= 10
         elif kind == "h1":
             ensure_space(28)
-            cmds.append(f"0.12 0.16 0.24 rg {margin_x} {y - 4} {usable_w} 25 re f") # was 22
+            cmds.append(f"0.12 0.16 0.24 rg {margin_x} {y - 4} {usable_w} 23 re f") # was 22
             cmds.append(f"1 1 1 rg BT /F2 13 Tf {margin_x + 8} {y + 3} Td ({_pdf_escape(payload)}) Tj ET 0 g")
             y -= 28
         elif kind == "h2":
             ensure_space(22)
-            cmds.append(f"0.92 0.94 0.97 rg {margin_x} {y - 3} {usable_w} 20 re f") # was 17
+            cmds.append(f"0.92 0.94 0.97 rg {margin_x} {y - 3} {usable_w} 18 re f") # was 17
             cmds.append(f"0.10 0.15 0.25 rg BT /F2 10.5 Tf {margin_x + 6} {y + 2} Td ({_pdf_escape(payload)}) Tj ET 0 g")
             y -= 21
         elif kind == "h3":
@@ -610,7 +610,7 @@ def export_simple_pdf(markdown_text: str, pdf_path: Path, version: str = "0.1.41
             for idx, wline in enumerate(wrapped):
                 indent = margin_x + (8 if idx > 0 and kind == "bullet" else 0)
 #                cmds.append(f"BT /F1 8.5 Tf {indent} {y} Td ({_pdf_escape(wline)}) Tj ET")
-                cmds.append(f"BT /F1 12 Tf {indent} {y} Td ({_pdf_escape(wline)}) Tj ET")
+                cmds.append(f"BT /F1 10 Tf {indent} {y} Td ({_pdf_escape(wline)}) Tj ET")
                 y -= 11
             y -= 2
         elif kind in ("table_header", "table_row"):
