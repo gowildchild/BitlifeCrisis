@@ -1,4 +1,4 @@
-{
+{ 
   "$schema": "./btlc_profile.schema.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
