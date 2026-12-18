@@ -4,7 +4,9 @@
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
     "path": "/tree/main/master/btlc_optimizer.json",
     "filename": "btlc_optimizer.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_optimizer.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_optimizer.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json"     
   },
   "meta": {
     "project": "BitlifeCrisis",
@@ -14,7 +16,7 @@
     "version": "0.1.40",
     "title": "Single-Cycle Fusion Optimalization",
     "name": "Single-Cycle Instruction Fusion (Twins, Triplets & Quadra)",
-    "description": "Fuses 2-op (twins), 3-op (triplets) and 4-op (quadra) lexicon patterns into single-cycle >BBBBI macro-atoms for zero-overhead execution.",
+    "info": "Fuses 2-op (twins), 3-op (triplets) and 4-op (quadra) lexicon patterns into single-cycle >BBBBI macro-atoms for zero-overhead execution.",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
