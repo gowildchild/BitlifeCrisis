@@ -93,7 +93,7 @@
     "master/btlc/vm.py": "d9c96ad539875b9f7bc7b373d075e6d07d14c9a28562180daa7e0839a3568e21",
     "master/btlc/addons/__init__.py": "862f2712f808eb496efd27e377278da720f5d4aa4b4159282b14d641aed21f46",
     "master/btlc/addons/ip_asn.py": "99354ee07f6c95e8980305910d7528a09bb9e6fff66afda887a18677b19b1c2a",
-    "master/btlc/templates/00_feature_set.json": "6b4fa9a84b9af518cc8f19216b88ef7d42ada7a9086595733dcdb1037ef926bd",
+    "master/btlc/templates/FF_feature_set.json": "6b4fa9a84b9af518cc8f19216b88ef7d42ada7a9086595733dcdb1037ef926bd",
     "master/btlc/templates/01_network_restrictions.json": "e5b8bb699123fdd16bdcd5f27793b0677d03531746a21ce70afeab0302d22754",
     "master/btlc/templates/02_otp_restrictions.json": "4875b7b702474d1cea1b7117cf3556ff9b54fbfdeb0d3ed6ffbecb71a145f5b3",
     "master/btlc/templates/03_counter_review.json": "74a9a8ab7ce803d3eb3c1bd7a2ab90e70e5876b47a55061ab75158f4d4d51177",
@@ -165,7 +165,7 @@
         "ip_asn.py"
       ],
       "master/btlc/templates": [
-        "00_feature_set.json",
+        "FF_feature_set.json",
         "01_network_restrictions.json",
         "02_otp_restrictions.json",
         "03_counter_review.json",
