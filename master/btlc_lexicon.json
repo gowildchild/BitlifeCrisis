@@ -1,25 +1,22 @@
 {
-  "$schema": "https://json-schema.org",
+  "$schema": "./btlc_profile.schema.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
-    "path": "/tree/main/master/",
+    "path": "/tree/main/master/btlc_lexicon.json",
     "filename": "btlc_lexicon.json",
     "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_lexicon.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
     "prefix": "btlc",
-    "name": "Lexicon",
-    "title": "BitlifeCrisis - Lexicon",
-    "version": "0.1.20",
-    "description": "Bitlife Crisis Universal Lexicon!",
+    "category": "lexicon",
+    "id": "btlc_lexicon",
+    "version": "0.1.40",
+    "title": "BTLC Universal Lexicon",
+    "name": "Bitlife Crisis Universal Lexicon!",
+    "info": "Full universal lexicon in universal format.",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
-  },
-  "integrity": {
-    "file": "sha256-of-file",
-    "meta": "sha256-of-meta",
-    "protocol": "sha256-of-protocol"
   },
   "protocol": {
     "endianness": "big",
