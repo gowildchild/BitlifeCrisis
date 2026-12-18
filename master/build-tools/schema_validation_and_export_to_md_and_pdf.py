@@ -203,6 +203,10 @@ def validate_all() -> tuple[ValidationReport, dict[str, dict[str, Any]], list[tu
     if "btlc_lexicon.json" in core_files:
         validate_lexicon(core_files["btlc_lexicon.json"], report)
 
+    for nested_fname in ("btlc_perpetual.json", "btlc_polycrisis.json"):
+        if nested_fname in core_files:
+            validate_nested_bitmasks(nested_fname, core_files[nested_fname], report)
+
     known_ops: set[str] = set()
     if "btlc_shortcuts.json" in core_files:
         known_ops = validate_shortcuts(core_files["btlc_shortcuts.json"], report)
@@ -257,11 +261,8 @@ def render_markdown(
         sub_slices = reg_abi.get("sub_slices", {})
         if sub_slices:
             lines.extend([
-        reg_abi = lexicon.get("register_abi", {})
-        sub_slices = reg_abi.get("sub_slices", {})
-        if sub_slices:
-            lines.extend([
                 "### Register Sub-Slices (`register_abi.sub_slices`)",
+
                 "",
                 "| Slice | Width (Bits) | Mask | Max Slices per 32-Bit Reg |",
                 "| :--- | :--- | :--- | :--- |",
@@ -408,11 +409,19 @@ def render_markdown(
             lines.append(f"- **`{sec}`**: {pairs}")
         lines.append("")
   
+    cfg = core_files.get("btlc_config.json")
+    if cfg:
+        lines.extend(["---", "", "## 9. Runtime Protection Modes & Cycle Weights (`btlc_config.json`)", ""])
+        for mode, mspec in cfg.get("protection_modes", {}).items():
+            lines.append(f"- **`{mode}`** (ring `{mspec.get('ring_level', '-')}`): {mspec.get('description', '-')}")
+        weights = ", ".join(f"`{k}={v}`" for k, v in cfg.get("cycle_weights", {}).items())
+        lines.extend([f"- **Cycle Weights**: {weights}", ""])
+
     if templates:
         lines.extend([
             "---",
             "",
-            "## 6. Production Profile Templates (`master/btlc/templates/`)",
+            "## 10. Production Profile Templates (`master/btlc/templates/`)",
             "",
             "| Template | ID | Category | Version | Title |",
             "| :--- | :--- | :--- | :--- | :--- |",
