@@ -2,9 +2,11 @@
   "$schema": "./btlc_profile.schema.json",
   "file": {
     "repo": "https://github.com/gowildchild/BitlifeCrisis",
-    "path": "/tree/main/master/btlc_lexicon.json",
+    "path": "/tree/main/master/",
     "filename": "btlc_lexicon.json",
-    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_lexicon.json"
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_lexicon.json",
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json"
   },
   "meta": {
     "project": "BitlifeCrisis",
@@ -17,6 +19,14 @@
     "info": "Full universal lexicon in universal format.",
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "integrity": {
+    "attestation": {
+      "envelope": "future_placeholder",
+      "payload":  "future_placeholder",
+      "sha256":   "future_placeholder",
+      "bundle":   "future_placeholder"
+    }
   },
   "protocol": {
     "endianness": "big",
