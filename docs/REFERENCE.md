@@ -1,6 +1,6 @@
 # BitlifeCrisis (`btlc`) Language & Lexicon Reference
 
-- **Generated:** 2026-12-18 20:42
+- **Generated:** 2026-12-18 20:51
 - **Files Audited:** 9
 - **Validation Status:** PASS (0 errors)
 - **License:** PolyForm Noncommercial License 1.0.0 — Copyright (c) 2009–2026 Gunther Voet
