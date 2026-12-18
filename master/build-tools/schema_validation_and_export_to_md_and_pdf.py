@@ -41,6 +41,20 @@ META_DEFAULTS = {
     "project": "BitlifeCrisis",
 }
 
+UNICODE_TO_ASCII = {
+    "\u2014": "--",   # em-dash —
+    "\u2013": "-",    # en-dash –
+    "\u2022": "*",    # bullet •
+    "\u2192": "->",   # right arrow →
+    "\u2190": "<-",   # left arrow ←
+    "\u2018": "'",    # left single quote ‘
+    "\u2019": "'",    # right single quote ’
+    "\u201c": '"',    # left double quote “
+    "\u201d": '"',    # right double quote ”
+    "\u2026": "...",  # ellipsis …
+    "\u00a0": " ",    # non-breaking space
+}
+
 class ValidationReport:
     def __init__(self) -> None:
         self.errors: list[str] = []
@@ -443,7 +457,13 @@ def render_markdown(
     return "\n".join(lines) + "\n"
 
 
+#def _pdf_escape(text: str) -> str:
+#    ascii_text = text.encode("latin-1", errors="replace").decode("latin-1")
+#    return ascii_text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+
 def _pdf_escape(text: str) -> str:
+    for src, dst in UNICODE_TO_ASCII.items():
+        text = text.replace(src, dst)
     ascii_text = text.encode("latin-1", errors="replace").decode("latin-1")
     return ascii_text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
@@ -469,7 +489,7 @@ def _wrap_text(text: str, max_chars: int) -> list[str]:
     return wrapped or [""]
 
 
-def export_simple_pdf(markdown_text: str, pdf_path: Path) -> None:
+def export_simple_pdf(markdown_text: str, pdf_path: Path, version: str = "0.1.41") -> None:
     """
     Zero-dependency PDF 1.4 renderer with real aligned table columns,
     shaded table headers, horizontal section rules, and clean typography.
@@ -570,12 +590,12 @@ def export_simple_pdf(markdown_text: str, pdf_path: Path) -> None:
             y -= 10
         elif kind == "h1":
             ensure_space(28)
-            cmds.append(f"0.12 0.16 0.24 rg {margin_x} {y - 4} {usable_w} 22 re f")
+            cmds.append(f"0.12 0.16 0.24 rg {margin_x} {y - 4} {usable_w} 25 re f") # was 22
             cmds.append(f"1 1 1 rg BT /F2 13 Tf {margin_x + 8} {y + 3} Td ({_pdf_escape(payload)}) Tj ET 0 g")
             y -= 28
         elif kind == "h2":
             ensure_space(22)
-            cmds.append(f"0.92 0.94 0.97 rg {margin_x} {y - 3} {usable_w} 17 re f")
+            cmds.append(f"0.92 0.94 0.97 rg {margin_x} {y - 3} {usable_w} 20 re f") # was 17
             cmds.append(f"0.10 0.15 0.25 rg BT /F2 10.5 Tf {margin_x + 6} {y + 2} Td ({_pdf_escape(payload)}) Tj ET 0 g")
             y -= 21
         elif kind == "h3":
@@ -583,12 +603,14 @@ def export_simple_pdf(markdown_text: str, pdf_path: Path) -> None:
             cmds.append(f"0.15 0.25 0.45 rg BT /F2 9.5 Tf {margin_x} {y} Td ({_pdf_escape(payload)}) Tj ET 0 g")
             y -= 14
         elif kind in ("bullet", "text"):
-            prefix = "• " if kind == "bullet" else ""
+#            prefix = "• " if kind == "bullet" else ""
+            prefix = "- " if kind == "bullet" else ""
             wrapped = _wrap_text(prefix + payload, 96)
             ensure_space(len(wrapped) * 11 + 3)
             for idx, wline in enumerate(wrapped):
                 indent = margin_x + (8 if idx > 0 and kind == "bullet" else 0)
-                cmds.append(f"BT /F1 8.5 Tf {indent} {y} Td ({_pdf_escape(wline)}) Tj ET")
+#                cmds.append(f"BT /F1 8.5 Tf {indent} {y} Td ({_pdf_escape(wline)}) Tj ET")
+                cmds.append(f"BT /F1 12 Tf {indent} {y} Td ({_pdf_escape(wline)}) Tj ET")
                 y -= 11
             y -= 2
         elif kind in ("table_header", "table_row"):
@@ -636,7 +658,57 @@ def export_simple_pdf(markdown_text: str, pdf_path: Path) -> None:
     font_reg_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     font_bold_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>")
     font_mono_id = add_obj("<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>")
+  
 
+    gen_date = _dt.datetime.now().strftime("%Y-%m-%d")
+    cover_cmds = [
+        # Deep slate background band across upper-middle of cover page
+        "0.12 0.16 0.24 rg 0 430 595 230 re f",
+        # Subtle accent bar
+        "0.00 0.72 0.58 rg 60 430 475 4 re f",
+        # Main Project Title
+        f"1 1 1 rg BT /F2 28 Tf 60 585 Td ({_pdf_escape('Bitlife Crisis (btlc)')}) Tj ET",
+        # Subtitle
+        f"0.82 0.87 0.95 rg BT /F1 14 Tf 60 555 Td ({_pdf_escape('Sub-milliwatt Language, Bitstream Lexicon & Protocol Reference')}) Tj ET",
+        # Version badge
+        f"0.00 0.90 0.72 rg BT /F3 12 Tf 60 515 Td ({_pdf_escape(f'Version {version}')}) Tj ET",
+        # Author & License footer block on cover
+        f"0.15 0.20 0.28 rg BT /F2 13 Tf 60 360 Td ({_pdf_escape('Author: Gunther Voet')}) Tj ET",
+        f"0.35 0.40 0.48 rg BT /F1 10 Tf 60 338 Td ({_pdf_escape(f'Generated: {gen_date}  |  License: PolyForm-Noncommercial-1.0.0')}) Tj ET 0 g",
+    ]
+
+    all_pages = [cover_cmds] + pages
+    page_ids: list[int] = []
+    for p_idx, page_lines in enumerate(all_pages, start=1):
+        if p_idx == 1:
+            stream_cmds = page_lines
+        else:
+            header_footer = [
+                f"0.5 G BT /F1 7.5 Tf {margin_x} 815 Td (BitlifeCrisis Language & Lexicon Reference - v{version}) Tj ET",
+                f"BT /F1 7.5 Tf 485 815 Td (Page {p_idx - 1} of {len(all_pages) - 1}) Tj ET 0 G",
+                f"0.8 G 0.5 w {margin_x} 810 m {margin_x + usable_w} 810 l S 0 G",
+            ]
+            stream_cmds = header_footer + page_lines
+
+        stream_bytes = "\n".join(stream_cmds).encode("latin-1")
+        content_id = add_obj(
+            f"<< /Length {len(stream_bytes)} >>\nstream\n".encode("latin-1") + stream_bytes + b"\nendstream"
+        )
+        page_id = add_obj(
+            f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 595 842] "
+            f"/Resources << /Font << /F1 {font_reg_id} 0 R /F2 {font_bold_id} 0 R /F3 {font_mono_id} 0 R >> >> "
+            f"/Contents {content_id} 0 R >>"
+        )
+        page_ids.append(page_id)
+
+
+  
+
+
+
+
+
+  
     page_ids: list[int] = []
     for p_idx, page_cmds in enumerate(pages, start=1):
         header_footer = [
