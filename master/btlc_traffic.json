@@ -1,0 +1,193 @@
+{
+  "$schema": "./btlc_profile.schema.json",
+  "file": {
+    "repo": "https://github.com/gowildchild/BitlifeCrisis",
+    "path": "/tree/main/master/btlc_traffic.json",
+    "filename": "btlc_traffic.json",
+    "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_traffic.json"
+  },
+  "meta": {
+    "project": "BitlifeCrisis",
+    "prefix": "btlc",
+    "category": "security",
+    "id": "btlc_traffic",
+    "version": "0.1.30",
+    "title": "Network Security Access",
+    "name": "Network Security Actions & Access specifications",
+    "description": "Security Actions and Access Specifications",
+    "author": "Gunther Voet",
+    "license": "PolyForm-Noncommercial-1.0.0"
+  },
+  "traffic_action": {
+    "ACA_NONE":      { "bit": -1, "mask": "0x00000000", "grp": "deny"    },
+    "ACA_BLOCK":     { "bit": 0,  "mask": "0x00000001", "grp": "deny"    },
+    "ACA_REJECT":    { "bit": 1,  "mask": "0x00000002", "grp": "deny"    },
+    "ACA_DEFLECT":   { "bit": 2,  "mask": "0x00000004", "grp": "monitor" },
+    "ACA_HONEYPOT":  { "bit": 3,  "mask": "0x00000008", "grp": "monitor" },
+    "ACA_BLACKLIST": { "bit": 4,  "mask": "0x00000010", "grp": "list"    },
+    "ACA_SPAMLIST":  { "bit": 5,  "mask": "0x00000020", "grp": "list"    },
+    "ACA_MINIMAL":   { "bit": 11, "mask": "0x00000800", "grp": "limit"   },
+    "ACA_LIMIT":     { "bit": 12, "mask": "0x00001000", "grp": "limit"   },
+    "ACA_GREYLIST":  { "bit": 13, "mask": "0x00002000", "grp": "limit"   },
+    "ACA_ALLOW":     { "bit": 15, "mask": "0x00008000", "grp": "accept"  },
+    "ACA_FORWARD":   { "bit": 16, "mask": "0x00010000", "grp": "accept"  },
+    "ACA_RETURN":    { "bit": 17, "mask": "0x00020000", "grp": "accept"  },
+    "ACA_WHITELIST": { "bit": 18, "mask": "0x00040000", "grp": "accept"  }
+  },
+  "traffic_trust": {
+    "TRUST_NONE":     { "bit": -1, "mask": "0x00000000", "rank": 0 },
+    "TRUST_ZERO":     { "bit": 0,  "mask": "0x00000001", "rank": 0 },
+    "TRUST_LIMITED":  { "bit": 1,  "mask": "0x00000002", "rank": 1 },
+    "TRUST_GUEST":    { "bit": 2,  "mask": "0x00000004", "rank": 1 },
+    "TRUST_OUTSIDER": { "bit": 3,  "mask": "0x00000008", "rank": 1 },
+    "TRUST_INSIDER":  { "bit": 4,  "mask": "0x00000010", "rank": 2 },
+    "TRUST_KNOWN":    { "bit": 5,  "mask": "0x00000020", "rank": 2 },
+    "TRUST_COLLEGA":  { "bit": 6,  "mask": "0x00000040", "rank": 2 },
+    "TRUST_FRIEND":   { "bit": 7,  "mask": "0x00000080", "rank": 3 },
+    "TRUST_FAMILY":   { "bit": 8,  "mask": "0x00000100", "rank": 4 },
+    "TRUST_STAFF":    { "bit": 9,  "mask": "0x00000200", "rank": 8 },
+    "TRUST_ADMIN":    { "bit": 10, "mask": "0x00000400", "rank": 9 }
+  },
+  "traffic_extra": {
+    "ACE_NONE":         { "bit": -1, "mask": "0x00000000", "inf": "No special rule" },
+    "ACE_LOG":          { "bit": 0,  "mask": "0x00000001", "inf": "Extra Logging To Logfile" },
+    "ACE_SYSLOG":       { "bit": 1,  "mask": "0x00000002", "inf": "Extra Logging To Syslog" },
+    "ACE_WEBHOOK":      { "bit": 2,  "mask": "0x00000004", "inf": "Notification Through Webhook" },
+    "ACE_NOTIFY":       { "bit": 3,  "mask": "0x00000008", "inf": "Notification Through Message" },
+    "ACE_MONITOR":      { "bit": 4,  "mask": "0x00000010", "inf": "Extra Monitoring" },
+    "ACE_LIMIT":        { "bit": 5,  "mask": "0x00000020", "inf": "Limit Host" },
+    "ACE_STORE_RW":     { "bit": 7,  "mask": "0x00000080", "inf": "Read/Write Media" },
+    "ACE_STORE_WORM":   { "bit": 8,  "mask": "0x00000100", "inf": "Write/Once Read/Many Media" },
+    "ACE_TEMPORARY":    { "bit": 11, "mask": "0x00000800", "inf": "Temporary Time" },
+    "ACE_EXPIRE":       { "bit": 12, "mask": "0x00001000", "inf": "Expires" },
+    "ACE_PERMANENT":    { "bit": 13, "mask": "0x00002000", "inf": "Permanent Entry" },
+    "ACE_LOCAL":        { "bit": 15, "mask": "0x00008000", "inf": "Local Traffic" },
+    "ACE_REMOTE":       { "bit": 16, "mask": "0x00010000", "inf": "Remote Traffic" },
+    "ACE_INTRANET":     { "bit": 17, "mask": "0x00020000", "inf": "Intranet Traffic" },
+    "ACE_INTERNET":     { "bit": 18, "mask": "0x00040000", "inf": "Internet Traffic" }
+  },
+  "traffic_type": {
+    "ACT_NONE":         { "bit": -1, "mask": "0x00000000", "inf": "Not stored" },
+    "ACT_PING":         { "bit": 0,  "mask": "0x00000001", "inf": "ICMP Proto" },
+    "ACT_IPV4":         { "bit": 1,  "mask": "0x00000002", "inf": "IP v4" },
+    "ACT_IPV6":         { "bit": 2,  "mask": "0x00000004", "inf": "IP v6" },
+    "ACT_WAN1":         { "bit": 3,  "mask": "0x00000008", "inf": "WAN1" },
+    "ACT_WAN2":         { "bit": 4,  "mask": "0x00000010", "inf": "WAN2" },
+    "ACT_HONEY":        { "bit": 5,  "mask": "0x00000020", "inf": "Honeypot" },
+    "ACT_LANDING":      { "bit": 6,  "mask": "0x00000040", "inf": "Landing Page" },
+    "ACT_DASH":         { "bit": 7,  "mask": "0x00000080", "inf": "Dashboard" },
+    "ACT_IDP":          { "bit": 8,  "mask": "0x00000100", "inf": "IDP" },
+    "ACT_NGINX":        { "bit": 9,  "mask": "0x00000200", "inf": "NGINX" },
+    "ACT_STORAGE":      { "bit": 10, "mask": "0x00000400", "inf": "STORAGE" },
+    "ACT_BORDER":       { "bit": 11, "mask": "0x00000800", "inf": "Border Router" },
+    "ACT_PUBLIC":       { "bit": 12, "mask": "0x00001000", "inf": "Public Access" },
+    "ACT_PRIVATE":      { "bit": 13, "mask": "0x00002000", "inf": "Private Access" },
+    "ACT_ALL":          { "bit": 15, "mask": "0x00008000", "inf": "All" }    
+  },
+  "traffic_tags": {
+    "ACC_NONE":           { "bit": -1, "mask": "0x00000000", "grp": "zero-trust" },
+    "ACC_NEW":            { "bit": 0,  "mask": "0x00000001", "grp": "zero-trust" },
+    "ACC_UNKNOWN":        { "bit": 1,  "mask": "0x00000002", "grp": "zero-trust" },
+    "ACC_ACTOR":          { "bit": 2,  "mask": "0x00000004", "grp": "zero-trust" },
+    "ACC_TELEMETRY":      { "bit": 3,  "mask": "0x00000008", "grp": "vector" },
+    "ACC_BGP":            { "bit": 4,  "mask": "0x00000010", "grp": "vector" },
+    "ACC_RISK":           { "bit": 5,  "mask": "0x00000020", "grp": "vector" },
+    "ACC_MULTI":          { "bit": 6,  "mask": "0x00000040", "grp": "vector" },
+    "ACC_INT_AUTO":       { "bit": 8,  "mask": "0x00000100", "grp": "intent" },
+    "ACC_INT_HUMAN":      { "bit": 9,  "mask": "0x00000200", "grp": "intent" },
+    "ACC_INT_SCRIPTED":   { "bit": 10, "mask": "0x00000400", "grp": "intent" },
+    "ACC_INT_SCAN":       { "bit": 11, "mask": "0x00000800", "grp": "intent" },
+    "ACC_INT_AUTOMATED":  { "bit": 12, "mask": "0x00001000", "grp": "intent" },
+    "ACC_INT_MALWARE":    { "bit": 13, "mask": "0x00002000", "grp": "risk" },
+    "ACC_INT_0DAY":       { "bit": 14, "mask": "0x00004000", "grp": "risk" },
+    "ACC_INT_HARVEST":    { "bit": 15, "mask": "0x00008000", "grp": "risk" },
+    "ACC_ATK_LOCAL":      { "bit": 16, "mask": "0x00010000", "grp": "target" },
+    "ACC_ATK_GLOBAL":     { "bit": 17, "mask": "0x00020000", "grp": "target" },
+    "ACC_IS_RANDOM":      { "bit": 18, "mask": "0x00040000", "grp": "target" },
+    "ACC_IS_PERSONAL":    { "bit": 19, "mask": "0x00080000", "grp": "target" },
+    "ACC_IS_STALKER":     { "bit": 20, "mask": "0x00100000", "grp": "target" },
+    "ACC_IS_SPECIFIC":    { "bit": 21, "mask": "0x00200000", "grp": "target" },
+    "ACC_LIST_CIARMY":    { "bit": 22, "mask": "0x00400000", "grp": "listed" },
+    "ACC_LIST_CINS":      { "bit": 23, "mask": "0x00800000", "grp": "listed" }
+  },
+  "traffic_presets": {
+    "default": {
+      "action":   "ACA_BLOCK",
+      "trust":    "TRUST_NONE | TRUST_ZERO",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NEW | ACC_UNKNOWN | ACC_ACTOR | ACC_RISK"
+    },
+    "unknown": {
+      "action":   "ACA_BLOCK",
+      "trust":    "TRUST_NONE | TRUST_ZERO",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NEW | ACC_UNKNOWN | ACC_ACTOR | ACC_RISK"
+    },
+    "tagged": {
+      "action":   "ACA_DEFLECT | ACA_HONEYPOT | ACA_MINIMAL | ACA_LIMIT",
+      "trust":    "TRUST_NONE | TRUST_ZERO | TRUST_LIMITED",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NEW | ACC_UNKNOWN | ACC_ACTOR | ACC_RISK"
+    },
+    "honeytrap": {
+      "action":   "ACA_DEFLECT | ACA_HONEYPOT | ACA_MINIMAL | ACA_LIMIT",
+      "trust":    "TRUST_NONE | TRUST_ZERO | TRUST_LIMITED",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NEW | ACC_UNKNOWN | ACC_ACTOR | ACC_RISK"
+    },
+    "guest": {
+      "action":   "ACA_MINIMAL | ACA_LIMIT | ACA_GREYLIST",
+      "trust":    "TRUST_LIMITED | TRUST_GUEST | TRUST_OUTSIDER",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NEW | ACC_UNKNOWN | ACC_ACTOR | ACC_RISK"
+    },
+    "user": {
+      "action":   "ACA_MINIMAL | ACA_LIMIT | ACA_ALLOW | ACA_FORWARD",
+      "trust":    "TRUST_LIMITED | TRUST_GUEST | TRUST_OUTSIDER | TRUST_FRIEND | TRUST_COLLEGA",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NONE"
+    },
+    "staff": {
+      "action":   "ACA_MINIMAL | ACA_LIMIT | ACA_ALLOW | ACA_FORWARD | ACA_RETURN",
+      "trust":    "TRUST_INSIDER | TRUST_COLLEGA | TRUST_FAMILY | TRUST_STAFF",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NONE"
+    },
+    "admin": {
+      "action":   "ACA_MINIMAL | ACA_LIMIT | ACA_ALLOW | ACA_FORWARD | ACA_RETURN | ACA_WHITELIST",
+      "trust":    "TRUST_INSIDER | TRUST_COLLEGA | TRUST_FAMILY | TRUST_STAFF",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NONE"
+    }, 
+    "system": {
+      "action":   "ACA_MINIMAL | ACA_LIMIT | ACA_ALLOW | ACA_FORWARD | ACA_RETURN | ACA_WHITELIST",
+      "trust":    "TRUST_INSIDER | TRUST_COLLEGA | TRUST_FAMILY | TRUST_STAFF",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NONE"
+    },
+    "m2m": {
+      "action":   "ACA_MINIMAL | ACA_LIMIT | ACA_ALLOW | ACA_FORWARD | ACA_RETURN | ACA_WHITELIST | ACA_GREYLIST",
+      "trust":    "TRUST_OUTSIDER | TRUST_GUEST | TRUST_LIMITED",
+      "extra":    "ACE_LOG | ACE_SYSLOG | ACE_WEBHOOK | ACE_NOTIFY" ,
+      "type":     "ACT_ALL",
+      "tags":     "ACC_NONE"
+    }    
+  },
+  "networks": {
+    "LON":        { "net": "127.0.0.1/32" },
+    "HOME":       { "net": "192.168.0.0/24" },
+    "VPN":        { "net": "192.168.1.0/24" }
+  },  
+  "systems": {
+    "LO":          { "ip": "127.0.0.1" }
+  }  
+}
