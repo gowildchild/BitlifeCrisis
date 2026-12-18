@@ -325,6 +325,9 @@ def _load_governance_policy(repo_root: Optional[Path] = None) -> Dict[str, Any]:
                 data = json.loads(cfg_path.read_text(encoding="utf-8"))
                 if "governance" in data:
                     policy = dict(data["governance"])
+                    if isinstance(data.get("parameters"), dict):
+                        for k, v in data["parameters"].items():
+                            policy.setdefault(k, v)
                     for top_key in ("zones", "publicKeys", "meta"):
                         if top_key in data and top_key not in policy:
                             policy[top_key] = data[top_key]
@@ -334,6 +337,7 @@ def _load_governance_policy(repo_root: Optional[Path] = None) -> Dict[str, Any]:
     raise FileNotFoundError(
         "btlc_config_manifest.json with 'governance' policy not found in master/."
     )
+
 
 
 def _resolve_intflag(flag_cls: type[IntFlag], spec: Any) -> int:
@@ -721,16 +725,20 @@ class GovernanceValidator:
             "$schema": "https://json-schema.org",
             "file": {
                 "repo": "https://github.com/gowildchild/BitlifeCrisis",
-                "path": "/tree/main/master",
+                "path": "/tree/main/master/",
                 "filename": "btlc_manifest.json",
                 "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_manifest.json",
+                "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+                "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json" 
             },
             "meta": {
                 "project": "BitlifeCrisis",
                 "prefix": "btlc",
+                "category": "integrity",
+                "id": "btlc_manifest",
                 "name": "GovernanceManifest",
-                "purpose": "BitlifeCrisis multi-zone file manifest",
-                "description": "Contains SHA-256 file hashes, build masks, and Ed25519 signatures per zone",
+                "title": "BitlifeCrisis multi-zone file manifest",
+                "info": "Contains SHA-256 file hashes, build masks and Ed25519 signatures per zone",
                 "version": __version__,
                 "generated_at": now_ts,
             },
