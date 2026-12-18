@@ -15,7 +15,7 @@
     "prefix": "btlc",
     "category": "config",
     "id": "btlc_config",
-    "version": "0.1.40",
+    "version": "0.1.41",
     "title": "BitlifeCrisis - Configuration",
     "name": "BitlifeCrisis main configuration file",
     "info": "Bitlife Crisis global runtime configuration fil",
