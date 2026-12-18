@@ -5,7 +5,8 @@
     "path": "/tree/main/master/",
     "filename": "btlc_traffic.json",
     "raw": "https://raw.githubusercontent.com/gowildchild/BitlifeCrisis/refs/heads/main/master/btlc_traffic.json",
-    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json"
+    "governance": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest.json",
+    "attestation": "https://github.com/gowildchild/BitlifeCrisis/tree/main/master/btlc_manifest_integrity.json"  
   },
   "meta": {
     "project": "BitlifeCrisis",
@@ -19,6 +20,14 @@
     "author": "Gunther Voet",
     "license": "PolyForm-Noncommercial-1.0.0"
   },
+  "integrity": {
+    "attestation": {
+      "envelope": "future_placeholder",
+      "payload":  "future_placeholder",
+      "sha256":   "future_placeholder",
+      "bundle":   "future_placeholder"
+    }
+  },  
   "traffic_action": {
     "ACA_NONE":      { "bit": -1, "mask": "0x00000000", "grp": "deny"    },
     "ACA_BLOCK":     { "bit": 0,  "mask": "0x00000001", "grp": "deny"    },
