@@ -742,6 +742,14 @@ class GovernanceValidator:
                 "version": __version__,
                 "generated_at": now_ts,
             },
+            "integrity": {
+              "attestation": {
+                "envelope": "future_placeholder",
+                "payload":  "future_placeholder",
+                "sha256":   "future_placeholder",
+                "bundle":   "future_placeholder"
+              }
+            },
             "publicKeys": {k: list(v) for k, v in self.public_keys.items()},
             "manifest": dict(base.get("manifest", {})),
         }
