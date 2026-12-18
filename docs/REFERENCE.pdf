@@ -35,14 +35,14 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference - v0.1.41) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 1 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-0.12 0.16 0.24 rg 40 781 515 25 re f
+0.12 0.16 0.24 rg 40 781 515 23 re f
 1 1 1 rg BT /F2 13 Tf 48 788 Td (BitlifeCrisis \(btlc\) Language & Lexicon Reference) Tj ET 0 g
-BT /F1 12 Tf 40 751 Td (- Generated: 2026-12-18 18:50) Tj ET
-BT /F1 12 Tf 40 738 Td (- Files Audited: 9) Tj ET
-BT /F1 12 Tf 40 725 Td (- Validation Status: PASS \(0 errors\)) Tj ET
-BT /F1 12 Tf 40 712 Td (- License: PolyForm Noncommercial License 1.0.0 -- Copyright \(c\) 2009-2026 Gunther Voet) Tj ET
+BT /F1 10 Tf 40 751 Td (- Generated: 2026-12-18 18:53) Tj ET
+BT /F1 10 Tf 40 738 Td (- Files Audited: 9) Tj ET
+BT /F1 10 Tf 40 725 Td (- Validation Status: PASS \(0 errors\)) Tj ET
+BT /F1 10 Tf 40 712 Td (- License: PolyForm Noncommercial License 1.0.0 -- Copyright \(c\) 2009-2026 Gunther Voet) Tj ET
 0.75 G 0.6 w 40 693 m 555 693 l S 0 G
-0.92 0.94 0.97 rg 40 674 515 20 re f
+0.92 0.94 0.97 rg 40 674 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 679 Td (1. Core Lexicon & Governance Modules) Tj ET 0 g
 0.88 0.91 0.95 rg 40 639 515 15 re f 0 g
 BT /F2 8 Tf 44.0 644.0 Td (File) Tj ET
@@ -113,7 +113,7 @@ BT /F1 8 Tf 208.8 449.0 Td (btlc_traffic) Tj ET
 BT /F1 8 Tf 301.5 449.0 Td (0.1.40) Tj ET
 BT /F1 8 Tf 383.9 449.0 Td (Network Security Access) Tj ET
 0.75 G 0.6 w 40 428 m 555 428 l S 0 G
-0.92 0.94 0.97 rg 40 409 515 20 re f
+0.92 0.94 0.97 rg 40 409 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 414 Td (2. Universal Bitstream Lexicon & Register ABI \(btlc_lexicon.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 385 Td (Register Sub-Slices \(register_abi.sub_slices\)) Tj ET 0 g
 0.88 0.91 0.95 rg 40 354 515 15 re f 0 g
@@ -210,54 +210,54 @@ BT /F1 8 Tf 188.2 734.0 Td (addon_binding_a) Tj ET
 BT /F3 8 Tf 44.0 719.0 Td (R15) Tj ET
 BT /F1 8 Tf 188.2 719.0 Td (addon_binding_b) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 698 Td (ALU & Logic Flags \(8-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 678 Td (- Operators: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MIN=4 \(0x4\), MAX=8 \(0x8\), IN=16) Tj ET
-BT /F1 12 Tf 48 667 Td (\(0x10\), OUT=32 \(0x20\), INCLUDES=64 \(0x40\), EXCLUDES=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 654 Td (- Compares: NONE=0 \(0x0\), EQUAL=1 \(0x1\), APART=2 \(0x2\), SIMILAR=4 \(0x4\), DIFFERENT=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 643 Td (EVER=16 \(0x10\), NEVER=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 630 Td (- Shifts: NONE=0 \(0x0\), OR=1 \(0x1\), AND=2 \(0x2\), IS=4 \(0x4\), NOT=8 \(0x8\), XOR=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 619 Td (INVERT=32 \(0x20\), SHL=64 \(0x40\), SHR=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 606 Td (- Arithmics: NONE=0 \(0x0\), ADD=1 \(0x1\), INC=2 \(0x2\), SUB=4 \(0x4\), DEC=8 \(0x8\), UP=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 595 Td (DOWN=32 \(0x20\), MULTIPLY=64 \(0x40\), DIVIDE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 582 Td (- Evaluation: NONE=0 \(0x0\), LOWER=1 \(0x1\), HIGHER=2 \(0x2\), EQUAL=4 \(0x4\), ABOVE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 571 Td (BELOW=16 \(0x10\), ZERO=32 \(0x20\), NON=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 558 Td (- Execution: NONE=0 \(0x0\), JUMP=1 \(0x1\), RETURN=2 \(0x2\), GET=4 \(0x4\), PUT=8 \(0x8\), CALL=16) Tj ET
-BT /F1 12 Tf 48 547 Td (\(0x10\), RET=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 534 Td (- Memory: NONE=0 \(0x0\), NOP=1 \(0x1\), DROP=2 \(0x2\), ALLOC=4 \(0x4\), DEALLOC=8 \(0x8\), PUSH=16) Tj ET
-BT /F1 12 Tf 48 523 Td (\(0x10\), POP=32 \(0x20\), INGEST=64 \(0x40\), REMOVE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 510 Td (- Validate: NOP=0 \(0x0\), CMP=1 \(0x1\), NOT=2 \(0x2\)) Tj ET
+BT /F1 10 Tf 40 678 Td (- Operators: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MIN=4 \(0x4\), MAX=8 \(0x8\), IN=16) Tj ET
+BT /F1 10 Tf 48 667 Td (\(0x10\), OUT=32 \(0x20\), INCLUDES=64 \(0x40\), EXCLUDES=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 654 Td (- Compares: NONE=0 \(0x0\), EQUAL=1 \(0x1\), APART=2 \(0x2\), SIMILAR=4 \(0x4\), DIFFERENT=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 643 Td (EVER=16 \(0x10\), NEVER=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 630 Td (- Shifts: NONE=0 \(0x0\), OR=1 \(0x1\), AND=2 \(0x2\), IS=4 \(0x4\), NOT=8 \(0x8\), XOR=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 619 Td (INVERT=32 \(0x20\), SHL=64 \(0x40\), SHR=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 606 Td (- Arithmics: NONE=0 \(0x0\), ADD=1 \(0x1\), INC=2 \(0x2\), SUB=4 \(0x4\), DEC=8 \(0x8\), UP=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 595 Td (DOWN=32 \(0x20\), MULTIPLY=64 \(0x40\), DIVIDE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 582 Td (- Evaluation: NONE=0 \(0x0\), LOWER=1 \(0x1\), HIGHER=2 \(0x2\), EQUAL=4 \(0x4\), ABOVE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 571 Td (BELOW=16 \(0x10\), ZERO=32 \(0x20\), NON=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 558 Td (- Execution: NONE=0 \(0x0\), JUMP=1 \(0x1\), RETURN=2 \(0x2\), GET=4 \(0x4\), PUT=8 \(0x8\), CALL=16) Tj ET
+BT /F1 10 Tf 48 547 Td (\(0x10\), RET=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 534 Td (- Memory: NONE=0 \(0x0\), NOP=1 \(0x1\), DROP=2 \(0x2\), ALLOC=4 \(0x4\), DEALLOC=8 \(0x8\), PUSH=16) Tj ET
+BT /F1 10 Tf 48 523 Td (\(0x10\), POP=32 \(0x20\), INGEST=64 \(0x40\), REMOVE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 510 Td (- Validate: NOP=0 \(0x0\), CMP=1 \(0x1\), NOT=2 \(0x2\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 491 Td (Lifecycle & Permissions Flags \(8-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 471 Td (- Grants: NONE=0 \(0x0\), NO=1 \(0x1\), YES=2 \(0x2\), REJECT=4 \(0x4\), ACCEPT=8 \(0x8\), DROP=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 460 Td (TAKE=32 \(0x20\), DENY=64 \(0x40\), GRANT=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 447 Td (- Permissions: NONE=0 \(0x0\), CREATE=1 \(0x1\), READ=2 \(0x2\), UPDATE=4 \(0x4\), DELETE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 436 Td (WRITE=16 \(0x10\), EXTEND=32 \(0x20\), EXPIRE=64 \(0x40\), REVOKE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 423 Td (- Lifecycle: NONE=0 \(0x0\), NEW=1 \(0x1\), EXISTS=2 \(0x2\), UNIQUE=4 \(0x4\), COPY=8 \(0x8\), MOVE=16) Tj ET
-BT /F1 12 Tf 48 412 Td (\(0x10\), OPEN=32 \(0x20\), CLOSE=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 399 Td (- Controls: NONE=0 \(0x0\), SKIP=1 \(0x1\), NEXT=2 \(0x2\), REWIND=4 \(0x4\), FORWARD=8 \(0x8\), PLAY=16) Tj ET
-BT /F1 12 Tf 48 388 Td (\(0x10\), STOP=32 \(0x20\), RESTART=64 \(0x40\), RESET=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 375 Td (- Status: NONE=0 \(0x0\), OPEN=1 \(0x1\), CLOSED=2 \(0x2\), INIT=4 \(0x4\), IDLE=8 \(0x8\), BUSY=16 \(0x10\)) Tj ET
-BT /F1 12 Tf 40 362 Td (- Response: NONE=0 \(0x0\), OK=1 \(0x1\), ERROR=2 \(0x2\), CRITICAL=4 \(0x4\), SIGNAL=8 \(0x8\)) Tj ET
+BT /F1 10 Tf 40 471 Td (- Grants: NONE=0 \(0x0\), NO=1 \(0x1\), YES=2 \(0x2\), REJECT=4 \(0x4\), ACCEPT=8 \(0x8\), DROP=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 460 Td (TAKE=32 \(0x20\), DENY=64 \(0x40\), GRANT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 447 Td (- Permissions: NONE=0 \(0x0\), CREATE=1 \(0x1\), READ=2 \(0x2\), UPDATE=4 \(0x4\), DELETE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 436 Td (WRITE=16 \(0x10\), EXTEND=32 \(0x20\), EXPIRE=64 \(0x40\), REVOKE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 423 Td (- Lifecycle: NONE=0 \(0x0\), NEW=1 \(0x1\), EXISTS=2 \(0x2\), UNIQUE=4 \(0x4\), COPY=8 \(0x8\), MOVE=16) Tj ET
+BT /F1 10 Tf 48 412 Td (\(0x10\), OPEN=32 \(0x20\), CLOSE=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 399 Td (- Controls: NONE=0 \(0x0\), SKIP=1 \(0x1\), NEXT=2 \(0x2\), REWIND=4 \(0x4\), FORWARD=8 \(0x8\), PLAY=16) Tj ET
+BT /F1 10 Tf 48 388 Td (\(0x10\), STOP=32 \(0x20\), RESTART=64 \(0x40\), RESET=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 375 Td (- Status: NONE=0 \(0x0\), OPEN=1 \(0x1\), CLOSED=2 \(0x2\), INIT=4 \(0x4\), IDLE=8 \(0x8\), BUSY=16 \(0x10\)) Tj ET
+BT /F1 10 Tf 40 362 Td (- Response: NONE=0 \(0x0\), OK=1 \(0x1\), ERROR=2 \(0x2\), CRITICAL=4 \(0x4\), SIGNAL=8 \(0x8\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 343 Td (Spatio-Temporal & Policy Flags \(16-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 323 Td (- Times: NONE=0 \(0x0\), PAST=1 \(0x1\), FUTURE=2 \(0x2\), EARLY=4 \(0x4\), LATE=8 \(0x8\), ALWAYS=16) Tj ET
-BT /F1 12 Tf 48 312 Td (\(0x10\), NEVER=32 \(0x20\), PRESENT=64 \(0x40\), AT=128 \(0x80\), PASSED=256 \(0x100\), YOUNGER=512) Tj ET
-BT /F1 12 Tf 48 301 Td (\(0x200\), OLDER=1024 \(0x400\)) Tj ET
-BT /F1 12 Tf 40 288 Td (- Position: NONE=0 \(0x0\), BEGIN=1 \(0x1\), END=2 \(0x2\), START=4 \(0x4\), STOP=8 \(0x8\), FAR=16) Tj ET
-BT /F1 12 Tf 48 277 Td (\(0x10\), CLOSEBY=32 \(0x20\), HERE=64 \(0x40\), THERE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 264 Td (- State: NONE=0 \(0x0\), NEAR=1 \(0x1\), FAR=2 \(0x2\), FREE=4 \(0x4\), DETAINED=8 \(0x8\), BUSY=16) Tj ET
-BT /F1 12 Tf 48 253 Td (\(0x10\), DEFLECT=32 \(0x20\), ATTRACT=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 240 Td (- Kinetic: NONE=0 \(0x0\), INTERNAL=1 \(0x1\), EXTERNAL=2 \(0x2\), INSIDE=4 \(0x4\), OUTSIDE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 229 Td (INNER=16 \(0x10\), OUTER=32 \(0x20\), CORE=64 \(0x40\), LAYER=128 \(0x80\), INWARDS=256 \(0x100\),) Tj ET
-BT /F1 12 Tf 48 218 Td (OUTWARDS=512 \(0x200\)) Tj ET
-BT /F1 12 Tf 40 205 Td (- Age: NONE=0 \(0x0\), YOUNG=1 \(0x1\), OLD=2 \(0x2\), FRESH=4 \(0x4\), STALE=8 \(0x8\), NEW=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 194 Td (EXIST=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 181 Td (- Weights: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MINIMAL=4 \(0x4\), MAXIMAL=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 170 Td (LIGHT=16 \(0x10\), HEAVY=32 \(0x20\), ESTIMATED=64 \(0x40\), MODIFIER=128 \(0x80\), DOWNSIZE=256) Tj ET
-BT /F1 12 Tf 48 159 Td (\(0x100\), SCALE=512 \(0x200\)) Tj ET
-BT /F1 12 Tf 40 146 Td (- Policy: NONE=0 \(0x0\), ASK=1 \(0x1\), DEMAND=2 \(0x2\), RECOMMEND=4 \(0x4\), REQUIRE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 135 Td (POLICY=16 \(0x10\), BOUNDS=32 \(0x20\), LIMIT=64 \(0x40\), GRANT=128 \(0x80\), AVOID=256 \(0x100\),) Tj ET
-BT /F1 12 Tf 48 124 Td (PRELUDE=512 \(0x200\), INTRO=1024 \(0x400\), OUTRO=2048 \(0x800\), ABSOLUTE=4096 \(0x1000\)) Tj ET
+BT /F1 10 Tf 40 323 Td (- Times: NONE=0 \(0x0\), PAST=1 \(0x1\), FUTURE=2 \(0x2\), EARLY=4 \(0x4\), LATE=8 \(0x8\), ALWAYS=16) Tj ET
+BT /F1 10 Tf 48 312 Td (\(0x10\), NEVER=32 \(0x20\), PRESENT=64 \(0x40\), AT=128 \(0x80\), PASSED=256 \(0x100\), YOUNGER=512) Tj ET
+BT /F1 10 Tf 48 301 Td (\(0x200\), OLDER=1024 \(0x400\)) Tj ET
+BT /F1 10 Tf 40 288 Td (- Position: NONE=0 \(0x0\), BEGIN=1 \(0x1\), END=2 \(0x2\), START=4 \(0x4\), STOP=8 \(0x8\), FAR=16) Tj ET
+BT /F1 10 Tf 48 277 Td (\(0x10\), CLOSEBY=32 \(0x20\), HERE=64 \(0x40\), THERE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 264 Td (- State: NONE=0 \(0x0\), NEAR=1 \(0x1\), FAR=2 \(0x2\), FREE=4 \(0x4\), DETAINED=8 \(0x8\), BUSY=16) Tj ET
+BT /F1 10 Tf 48 253 Td (\(0x10\), DEFLECT=32 \(0x20\), ATTRACT=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 240 Td (- Kinetic: NONE=0 \(0x0\), INTERNAL=1 \(0x1\), EXTERNAL=2 \(0x2\), INSIDE=4 \(0x4\), OUTSIDE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 229 Td (INNER=16 \(0x10\), OUTER=32 \(0x20\), CORE=64 \(0x40\), LAYER=128 \(0x80\), INWARDS=256 \(0x100\),) Tj ET
+BT /F1 10 Tf 48 218 Td (OUTWARDS=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 205 Td (- Age: NONE=0 \(0x0\), YOUNG=1 \(0x1\), OLD=2 \(0x2\), FRESH=4 \(0x4\), STALE=8 \(0x8\), NEW=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 194 Td (EXIST=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 181 Td (- Weights: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MINIMAL=4 \(0x4\), MAXIMAL=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 170 Td (LIGHT=16 \(0x10\), HEAVY=32 \(0x20\), ESTIMATED=64 \(0x40\), MODIFIER=128 \(0x80\), DOWNSIZE=256) Tj ET
+BT /F1 10 Tf 48 159 Td (\(0x100\), SCALE=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 146 Td (- Policy: NONE=0 \(0x0\), ASK=1 \(0x1\), DEMAND=2 \(0x2\), RECOMMEND=4 \(0x4\), REQUIRE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 135 Td (POLICY=16 \(0x10\), BOUNDS=32 \(0x20\), LIMIT=64 \(0x40\), GRANT=128 \(0x80\), AVOID=256 \(0x100\),) Tj ET
+BT /F1 10 Tf 48 124 Td (PRELUDE=512 \(0x200\), INTRO=1024 \(0x400\), OUTRO=2048 \(0x800\), ABSOLUTE=4096 \(0x1000\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 105 Td (Datatypes & Metadata Flags \(16-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 85 Td (- Grouping: NONE=0 \(0x0\), SINGLE=1 \(0x1\), MULTIPLE=2 \(0x2\), SOLO=4 \(0x4\), DUO=8 \(0x8\), SELECT=16) Tj ET
-BT /F1 12 Tf 48 74 Td (\(0x10\), CHAIN=32 \(0x20\), AT_START=64 \(0x40\), AT_END=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 85 Td (- Grouping: NONE=0 \(0x0\), SINGLE=1 \(0x1\), MULTIPLE=2 \(0x2\), SOLO=4 \(0x4\), DUO=8 \(0x8\), SELECT=16) Tj ET
+BT /F1 10 Tf 48 74 Td (\(0x10\), CHAIN=32 \(0x20\), AT_START=64 \(0x40\), AT_END=128 \(0x80\)) Tj ET
 endstream
 endobj
 11 0 obj
@@ -269,26 +269,26 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference - v0.1.41) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 3 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-BT /F1 12 Tf 40 785 Td (- Store: NONE=0 \(0x0\), KEY=1 \(0x1\), VALUE=2 \(0x2\), FIELD=4 \(0x4\), RESULT=8 \(0x8\), SELECT=16) Tj ET
-BT /F1 12 Tf 48 774 Td (\(0x10\), STRUCTURE=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 761 Td (- Type: NONE=0 \(0x0\), ALPHA=1 \(0x1\), NUMERIC=2 \(0x2\), SINGLE=4 \(0x4\), MULTIPLE=8 \(0x8\), LIST=16) Tj ET
-BT /F1 12 Tf 48 750 Td (\(0x10\), DICT=32 \(0x20\), OBJECT=64 \(0x40\), COLLECTION=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 737 Td (- Integrity: NONE=0 \(0x0\), EXACT=1 \(0x1\), VERIFY=2 \(0x2\), AUDIT=4 \(0x4\), HASHED=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 726 Td (TSTAMPED=16 \(0x10\), NOTARIZED=32 \(0x20\), PUBLISHED=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 713 Td (- Crypto: NONE=0 \(0x0\), WITH=1 \(0x1\), TIMSTAMP=2 \(0x2\), LOCATION=4 \(0x4\), IDENTITY=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 702 Td (WITNESS=16 \(0x10\), SIGNED=32 \(0x20\), PRIVATE=64 \(0x40\), WITHOUT=128 \(0x80\), EXTRACT=256 \(0x100\),) Tj ET
-BT /F1 12 Tf 48 691 Td (INJECT=512 \(0x200\)) Tj ET
-BT /F1 12 Tf 40 678 Td (- Amount: NONE=0 \(0x0\), A1=1 \(0x1\), A2=2 \(0x2\), A4=4 \(0x4\), A8=8 \(0x8\), A16=16 \(0x10\), A32=32) Tj ET
-BT /F1 12 Tf 48 667 Td (\(0x20\), A64=64 \(0x40\), A128=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 654 Td (- Quantify: NONE=0 \(0x0\), Q1=1 \(0x1\), Q2=2 \(0x2\), Q3=4 \(0x4\), Q5=8 \(0x8\), Q10=16 \(0x10\), Q100=32) Tj ET
-BT /F1 12 Tf 48 643 Td (\(0x20\), Q1000=64 \(0x40\), Q10000=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 630 Td (- Datasize: NONE=0 \(0x0\), BOOL=1 \(0x1\), NIBBLE=2 \(0x2\), BYTE=4 \(0x4\), WORD=8 \(0x8\), DOUBLE=16) Tj ET
-BT /F1 12 Tf 48 619 Td (\(0x10\), DYNAMIC=32 \(0x20\), ARRAY=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 785 Td (- Store: NONE=0 \(0x0\), KEY=1 \(0x1\), VALUE=2 \(0x2\), FIELD=4 \(0x4\), RESULT=8 \(0x8\), SELECT=16) Tj ET
+BT /F1 10 Tf 48 774 Td (\(0x10\), STRUCTURE=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 761 Td (- Type: NONE=0 \(0x0\), ALPHA=1 \(0x1\), NUMERIC=2 \(0x2\), SINGLE=4 \(0x4\), MULTIPLE=8 \(0x8\), LIST=16) Tj ET
+BT /F1 10 Tf 48 750 Td (\(0x10\), DICT=32 \(0x20\), OBJECT=64 \(0x40\), COLLECTION=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 737 Td (- Integrity: NONE=0 \(0x0\), EXACT=1 \(0x1\), VERIFY=2 \(0x2\), AUDIT=4 \(0x4\), HASHED=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 726 Td (TSTAMPED=16 \(0x10\), NOTARIZED=32 \(0x20\), PUBLISHED=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 713 Td (- Crypto: NONE=0 \(0x0\), WITH=1 \(0x1\), TIMSTAMP=2 \(0x2\), LOCATION=4 \(0x4\), IDENTITY=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 702 Td (WITNESS=16 \(0x10\), SIGNED=32 \(0x20\), PRIVATE=64 \(0x40\), WITHOUT=128 \(0x80\), EXTRACT=256 \(0x100\),) Tj ET
+BT /F1 10 Tf 48 691 Td (INJECT=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 678 Td (- Amount: NONE=0 \(0x0\), A1=1 \(0x1\), A2=2 \(0x2\), A4=4 \(0x4\), A8=8 \(0x8\), A16=16 \(0x10\), A32=32) Tj ET
+BT /F1 10 Tf 48 667 Td (\(0x20\), A64=64 \(0x40\), A128=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 654 Td (- Quantify: NONE=0 \(0x0\), Q1=1 \(0x1\), Q2=2 \(0x2\), Q3=4 \(0x4\), Q5=8 \(0x8\), Q10=16 \(0x10\), Q100=32) Tj ET
+BT /F1 10 Tf 48 643 Td (\(0x20\), Q1000=64 \(0x40\), Q10000=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 630 Td (- Datasize: NONE=0 \(0x0\), BOOL=1 \(0x1\), NIBBLE=2 \(0x2\), BYTE=4 \(0x4\), WORD=8 \(0x8\), DOUBLE=16) Tj ET
+BT /F1 10 Tf 48 619 Td (\(0x10\), DYNAMIC=32 \(0x20\), ARRAY=64 \(0x40\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 600 Td (Networking & Telemetry Flags \(32-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 580 Td (- Boundary: NONE=0 \(0x0\), SRC=1 \(0x1\), DST=2 \(0x2\), SOURCE=4 \(0x4\), TARGET=8 \(0x8\), ORIGIN=16) Tj ET
-BT /F1 12 Tf 48 569 Td (\(0x10\)) Tj ET
-BT /F1 12 Tf 40 556 Td (- SourceTargetNet: NONE=0 \(0x0\), IP=1 \(0x1\), RANGE=2 \(0x2\), ASN=4 \(0x4\), ORG=8 \(0x8\), MEDIUM=16) Tj ET
-BT /F1 12 Tf 48 545 Td (\(0x10\)) Tj ET
+BT /F1 10 Tf 40 580 Td (- Boundary: NONE=0 \(0x0\), SRC=1 \(0x1\), DST=2 \(0x2\), SOURCE=4 \(0x4\), TARGET=8 \(0x8\), ORIGIN=16) Tj ET
+BT /F1 10 Tf 48 569 Td (\(0x10\)) Tj ET
+BT /F1 10 Tf 40 556 Td (- SourceTargetNet: NONE=0 \(0x0\), IP=1 \(0x1\), RANGE=2 \(0x2\), ASN=4 \(0x4\), ORG=8 \(0x8\), MEDIUM=16) Tj ET
+BT /F1 10 Tf 48 545 Td (\(0x10\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 526 Td (Modular Reality-Verification Addons \(modular_addons\)) Tj ET 0 g
 0.88 0.91 0.95 rg 40 495 515 15 re f 0 g
 BT /F2 8 Tf 44.0 500.0 Td (Addon Key) Tj ET
@@ -350,7 +350,7 @@ BT /F1 8 Tf 301.5 335.0 Td (R5, R7) Tj ET
 BT /F1 8 Tf 383.9 335.0 Td (Shifts.XOR, Crypto.PRIVATE,) Tj ET
 BT /F1 8 Tf 383.9 325.0 Td (Crypto.IDENTITY, Integrity.VERIFY) Tj ET
 0.75 G 0.6 w 40 288 m 555 288 l S 0 G
-0.92 0.94 0.97 rg 40 269 515 20 re f
+0.92 0.94 0.97 rg 40 269 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 274 Td (3. Typed Shortcuts, Opcodes & Permissions \(btlc_shortcuts.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 245 Td (Typed Field & I/O Keys) Tj ET 0 g
 0.88 0.91 0.95 rg 40 214 515 15 re f 0 g
@@ -1052,7 +1052,7 @@ BT /F1 8 Tf 275.8 704.0 Td (user_defined) Tj ET
 BT /F1 8 Tf 353.0 704.0 Td (Bitlife Custom field 9 \(user-definable) Tj ET
 BT /F1 8 Tf 353.0 694.0 Td (per program\)) Tj ET
 0.75 G 0.6 w 40 673 m 555 673 l S 0 G
-0.92 0.94 0.97 rg 40 654 515 20 re f
+0.92 0.94 0.97 rg 40 654 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 659 Td (4. Single-Cycle Instruction Fusion \(btlc_optimizer.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 630 Td (twins \(26 macros\)) Tj ET 0 g
 0.88 0.91 0.95 rg 40 599 515 15 re f 0 g
@@ -1670,7 +1670,7 @@ BT /F1 8 Tf 353.0 292.0 Td (Zero-residue ARX key-schedule step: fold) Tj ET
 BT /F1 8 Tf 353.0 282.0 Td (ephemeral secret, rotate state, wipe) Tj ET
 BT /F1 8 Tf 353.0 272.0 Td (source and latch) Tj ET
 0.75 G 0.6 w 40 241 m 555 241 l S 0 G
-0.92 0.94 0.97 rg 40 222 515 20 re f
+0.92 0.94 0.97 rg 40 222 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 227 Td (5. Network Security & Traffic Flags \(btlc_traffic.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 198 Td (traffic_action) Tj ET 0 g
 0.88 0.91 0.95 rg 40 167 515 15 re f 0 g
@@ -2222,14 +2222,14 @@ BT /F1 8 Tf 208.8 207.0 Td (0x00800000) Tj ET
 BT /F1 8 Tf 301.5 207.0 Td (listed) Tj ET
 BT /F1 8 Tf 383.9 207.0 Td (-) Tj ET
 0.75 G 0.6 w 40 186 m 555 186 l S 0 G
-0.92 0.94 0.97 rg 40 167 515 20 re f
+0.92 0.94 0.97 rg 40 167 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 172 Td (6. Perpetual Motion & PolyAmoric Engine \(btlc_perpetual.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 143 Td (- PerpetualMode \(8b\): NONE=0 \(0x0\), SINGLE_USE_BURN=1 \(0x1\), RATCHET_FORWARD=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 132 Td (MIRROR_EQUILIBRIUM=4 \(0x4\), ROLLING_SALT_XOR=8 \(0x8\), EPOCH_WINDOW_1M=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 121 Td (SELF_HEAL_LAG_T1=32 \(0x20\), LOCAL_VAULT_PERSIST=64 \(0x40\), DYNAMIC_ENDPOINT_MORPH=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 108 Td (- PolyAmoricState \(8b\): NONE=0 \(0x0\), GREEN_ALL_CLEAR=1 \(0x1\), ORANGE_DRIFT_WARN=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 97 Td (RED_LOCK_BREACH=4 \(0x4\), HONEY_SNARE_DEFLECT=8 \(0x8\), COOLDOWN_15S_ACTIVE=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 86 Td (SOFT_RESET_PENDING=32 \(0x20\), BRICKED_ZEROED=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 143 Td (- PerpetualMode \(8b\): NONE=0 \(0x0\), SINGLE_USE_BURN=1 \(0x1\), RATCHET_FORWARD=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 132 Td (MIRROR_EQUILIBRIUM=4 \(0x4\), ROLLING_SALT_XOR=8 \(0x8\), EPOCH_WINDOW_1M=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 121 Td (SELF_HEAL_LAG_T1=32 \(0x20\), LOCAL_VAULT_PERSIST=64 \(0x40\), DYNAMIC_ENDPOINT_MORPH=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 108 Td (- PolyAmoricState \(8b\): NONE=0 \(0x0\), GREEN_ALL_CLEAR=1 \(0x1\), ORANGE_DRIFT_WARN=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 97 Td (RED_LOCK_BREACH=4 \(0x4\), HONEY_SNARE_DEFLECT=8 \(0x8\), COOLDOWN_15S_ACTIVE=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 86 Td (SOFT_RESET_PENDING=32 \(0x20\), BRICKED_ZEROED=64 \(0x40\)) Tj ET
 endstream
 endobj
 31 0 obj
@@ -2241,66 +2241,66 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference - v0.1.41) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 13 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-BT /F1 12 Tf 40 785 Td (- EndpointMotionFlag \(16b\): NONE=0 \(0x0\), ADVERTISE_CHALLENGE=1 \(0x1\), RANDOM_FACTOR_ORDER=2) Tj ET
-BT /F1 12 Tf 48 774 Td (\(0x2\), ANY_ONE_FACTOR_SUFFICES=4 \(0x4\), ALL_FACTORS_REQUIRED=8 \(0x8\), UNFOLD_ON_TOUCH=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 763 Td (EMIT_NEXT_LOCAL_TOKEN=32 \(0x20\), EMIT_REDACTED_PAYLOAD=64 \(0x40\), TRIGGER_OUTBOUND_HOOK=128) Tj ET
-BT /F1 12 Tf 48 752 Td (\(0x80\), BIND_CLIENT_CONTEXT=256 \(0x100\), ROTATE_ENDPOINT_URI=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 785 Td (- EndpointMotionFlag \(16b\): NONE=0 \(0x0\), ADVERTISE_CHALLENGE=1 \(0x1\), RANDOM_FACTOR_ORDER=2) Tj ET
+BT /F1 10 Tf 48 774 Td (\(0x2\), ANY_ONE_FACTOR_SUFFICES=4 \(0x4\), ALL_FACTORS_REQUIRED=8 \(0x8\), UNFOLD_ON_TOUCH=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 763 Td (EMIT_NEXT_LOCAL_TOKEN=32 \(0x20\), EMIT_REDACTED_PAYLOAD=64 \(0x40\), TRIGGER_OUTBOUND_HOOK=128) Tj ET
+BT /F1 10 Tf 48 752 Td (\(0x80\), BIND_CLIENT_CONTEXT=256 \(0x100\), ROTATE_ENDPOINT_URI=512 \(0x200\)) Tj ET
 0.75 G 0.6 w 40 733 m 555 733 l S 0 G
-0.92 0.94 0.97 rg 40 714 515 20 re f
+0.92 0.94 0.97 rg 40 714 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 719 Td (7. PolyCrisis Handshake Protocol \(btlc_polycrisis.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 690 Td (- PolySizeFlag \(8b\): NONE=0 \(0x0\), SYSTEM_BINDING=1 \(0x1\), TOKEN_PREPARATION=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 679 Td (INTERMEDIATE_STEPS=4 \(0x4\), PROVISION_PAYLOAD=8 \(0x8\), ACTIVE_USAGE=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 668 Td (DYNAMIC_TRAILER=32 \(0x20\), ARGORITHM_CANARY=64 \(0x40\), COMPRESSED_BODY=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 655 Td (- PolyFieldFlag \(32b\): NONE=0 \(0x0\), NONCE_32=1 \(0x1\), MONOTONIC_COUNTER=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 644 Td (ISSUED_AT_EPOCH=4 \(0x4\), EXPIRES_AT_EPOCH=8 \(0x8\), WINDOW_STEP_64S=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 633 Td (MAX_USES_REMAINING=32 \(0x20\), ROLLING_SALT_32=64 \(0x40\), SESSION_EPOCH_HASH=128 \(0x80\),) Tj ET
-BT /F1 12 Tf 48 622 Td (METHOD_UUID_32=256 \(0x100\), RULE_CHAIN_REF=512 \(0x200\), TARGET_OBJECT_ID=1024 \(0x400\),) Tj ET
-BT /F1 12 Tf 48 611 Td (USER_REF_HASH_32=2048 \(0x800\), PAYLOAD_LEN_CRC16=4096 \(0x1000\), RATE_BUCKET_LIMIT=8192 \(0x2000\),) Tj ET
-BT /F1 12 Tf 48 600 Td (CANARY_VECTOR_32=16384 \(0x4000\), EXTENSION_WORDS=32768 \(0x8000\)) Tj ET
-BT /F1 12 Tf 40 587 Td (- PolyCrypto \(16b\): NONE=0 \(0x0\), HMAC_TAG_128=1 \(0x1\), AEAD_ENVELOPE=2 \(0x2\), HKDF_USER_BOUND=4) Tj ET
-BT /F1 12 Tf 48 576 Td (\(0x4\), XOR_SECRET_MASK=8 \(0x8\), ECDH_KEY_EXCHANGE=16 \(0x10\), CMS_PKCS7_SIGN=32 \(0x20\),) Tj ET
-BT /F1 12 Tf 48 565 Td (GPG_ARMORED=64 \(0x40\), ROLLING_SALT=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 552 Td (- PolyAlgorithm \(16b\): NONE=0 \(0x0\), CRC32=1 \(0x1\), MODULO_256=2 \(0x2\), SHA256=4 \(0x4\), SHA512=8) Tj ET
-BT /F1 12 Tf 48 541 Td (\(0x8\), BLAKE2B=16 \(0x10\), AES_256_GCM=32 \(0x20\), CHACHA20_POLY1305=64 \(0x40\), X25519_ED25519=128) Tj ET
-BT /F1 12 Tf 48 530 Td (\(0x80\)) Tj ET
-BT /F1 12 Tf 40 517 Td (- PolyVerify \(16b\): NONE=0 \(0x0\), CRC32_HEADER=1 \(0x1\), MOD256_INVARIANT=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 506 Td (ASN_REPUTATION=4 \(0x4\), DEVICE_ATTEST=8 \(0x8\), SECRET_KNOWLEDGE=16 \(0x10\), IDENTITY_WEBAUTHN=32) Tj ET
-BT /F1 12 Tf 48 495 Td (\(0x20\), REPLAY_COUNTER=64 \(0x40\), SCRIPT_SELF_HASH=128 \(0x80\), CANARY_HEARTBEAT=256 \(0x100\)) Tj ET
-BT /F1 12 Tf 40 482 Td (- PolyHandshake \(16b\): NONE=0 \(0x0\), STATELESS_SINGLE=1 \(0x1\), CHALLENGE_64S=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 471 Td (RADIUS_OOB_GATE=4 \(0x4\), DEVICE_CODE_QR=8 \(0x8\), WEBAUTHN_ASSERT=16 \(0x10\), OIDC_PKCE_EXCH=32) Tj ET
-BT /F1 12 Tf 48 460 Td (\(0x20\), NGINX_AUTH_REQ=64 \(0x40\), MUTUAL_TLS_CERT=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 447 Td (- PolyUsageFlag \(16b\): NONE=0 \(0x0\), ALWAYS_ON_DEMAND=1 \(0x1\), CONTINUOUS_ATTEST=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 436 Td (AUTO_KEY_ROTATION=4 \(0x4\), IDLE_TIMEOUT_LOCK=8 \(0x8\), BANDWIDTH_QUOTA=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 425 Td (USAGE_TELEMETRY=32 \(0x20\), SELF_HEAL_REBUILD=64 \(0x40\), REMOTE_KILL_SWITCH=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 412 Td (- PolyGlue \(16b\): NONE=0 \(0x0\), USER_SESSION_BIND=1 \(0x1\), OBLIVIOUS_XOR_MASK=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 401 Td (SILENT_HONEY_SNARE=4 \(0x4\), AUTO_ROLLING_SALT=8 \(0x8\), NGINX_CACHE_SYNC=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 390 Td (WEBFINGER_HYDRATE=32 \(0x20\), AUDIT_FORENSIC_LOG=64 \(0x40\), DUMB_CLIENT_SPLIT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 690 Td (- PolySizeFlag \(8b\): NONE=0 \(0x0\), SYSTEM_BINDING=1 \(0x1\), TOKEN_PREPARATION=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 679 Td (INTERMEDIATE_STEPS=4 \(0x4\), PROVISION_PAYLOAD=8 \(0x8\), ACTIVE_USAGE=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 668 Td (DYNAMIC_TRAILER=32 \(0x20\), ARGORITHM_CANARY=64 \(0x40\), COMPRESSED_BODY=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 655 Td (- PolyFieldFlag \(32b\): NONE=0 \(0x0\), NONCE_32=1 \(0x1\), MONOTONIC_COUNTER=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 644 Td (ISSUED_AT_EPOCH=4 \(0x4\), EXPIRES_AT_EPOCH=8 \(0x8\), WINDOW_STEP_64S=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 633 Td (MAX_USES_REMAINING=32 \(0x20\), ROLLING_SALT_32=64 \(0x40\), SESSION_EPOCH_HASH=128 \(0x80\),) Tj ET
+BT /F1 10 Tf 48 622 Td (METHOD_UUID_32=256 \(0x100\), RULE_CHAIN_REF=512 \(0x200\), TARGET_OBJECT_ID=1024 \(0x400\),) Tj ET
+BT /F1 10 Tf 48 611 Td (USER_REF_HASH_32=2048 \(0x800\), PAYLOAD_LEN_CRC16=4096 \(0x1000\), RATE_BUCKET_LIMIT=8192 \(0x2000\),) Tj ET
+BT /F1 10 Tf 48 600 Td (CANARY_VECTOR_32=16384 \(0x4000\), EXTENSION_WORDS=32768 \(0x8000\)) Tj ET
+BT /F1 10 Tf 40 587 Td (- PolyCrypto \(16b\): NONE=0 \(0x0\), HMAC_TAG_128=1 \(0x1\), AEAD_ENVELOPE=2 \(0x2\), HKDF_USER_BOUND=4) Tj ET
+BT /F1 10 Tf 48 576 Td (\(0x4\), XOR_SECRET_MASK=8 \(0x8\), ECDH_KEY_EXCHANGE=16 \(0x10\), CMS_PKCS7_SIGN=32 \(0x20\),) Tj ET
+BT /F1 10 Tf 48 565 Td (GPG_ARMORED=64 \(0x40\), ROLLING_SALT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 552 Td (- PolyAlgorithm \(16b\): NONE=0 \(0x0\), CRC32=1 \(0x1\), MODULO_256=2 \(0x2\), SHA256=4 \(0x4\), SHA512=8) Tj ET
+BT /F1 10 Tf 48 541 Td (\(0x8\), BLAKE2B=16 \(0x10\), AES_256_GCM=32 \(0x20\), CHACHA20_POLY1305=64 \(0x40\), X25519_ED25519=128) Tj ET
+BT /F1 10 Tf 48 530 Td (\(0x80\)) Tj ET
+BT /F1 10 Tf 40 517 Td (- PolyVerify \(16b\): NONE=0 \(0x0\), CRC32_HEADER=1 \(0x1\), MOD256_INVARIANT=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 506 Td (ASN_REPUTATION=4 \(0x4\), DEVICE_ATTEST=8 \(0x8\), SECRET_KNOWLEDGE=16 \(0x10\), IDENTITY_WEBAUTHN=32) Tj ET
+BT /F1 10 Tf 48 495 Td (\(0x20\), REPLAY_COUNTER=64 \(0x40\), SCRIPT_SELF_HASH=128 \(0x80\), CANARY_HEARTBEAT=256 \(0x100\)) Tj ET
+BT /F1 10 Tf 40 482 Td (- PolyHandshake \(16b\): NONE=0 \(0x0\), STATELESS_SINGLE=1 \(0x1\), CHALLENGE_64S=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 471 Td (RADIUS_OOB_GATE=4 \(0x4\), DEVICE_CODE_QR=8 \(0x8\), WEBAUTHN_ASSERT=16 \(0x10\), OIDC_PKCE_EXCH=32) Tj ET
+BT /F1 10 Tf 48 460 Td (\(0x20\), NGINX_AUTH_REQ=64 \(0x40\), MUTUAL_TLS_CERT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 447 Td (- PolyUsageFlag \(16b\): NONE=0 \(0x0\), ALWAYS_ON_DEMAND=1 \(0x1\), CONTINUOUS_ATTEST=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 436 Td (AUTO_KEY_ROTATION=4 \(0x4\), IDLE_TIMEOUT_LOCK=8 \(0x8\), BANDWIDTH_QUOTA=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 425 Td (USAGE_TELEMETRY=32 \(0x20\), SELF_HEAL_REBUILD=64 \(0x40\), REMOTE_KILL_SWITCH=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 412 Td (- PolyGlue \(16b\): NONE=0 \(0x0\), USER_SESSION_BIND=1 \(0x1\), OBLIVIOUS_XOR_MASK=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 401 Td (SILENT_HONEY_SNARE=4 \(0x4\), AUTO_ROLLING_SALT=8 \(0x8\), NGINX_CACHE_SYNC=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 390 Td (WEBFINGER_HYDRATE=32 \(0x20\), AUDIT_FORENSIC_LOG=64 \(0x40\), DUMB_CLIENT_SPLIT=128 \(0x80\)) Tj ET
 0.75 G 0.6 w 40 371 m 555 371 l S 0 G
-0.92 0.94 0.97 rg 40 352 515 20 re f
+0.92 0.94 0.97 rg 40 352 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 357 Td (8. Input Governance & Secrecy \(btlc_security.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 328 Td (- feature_secrecy: ALLOW_NONE \(0x00000000\), ALLOW_PUBLIC \(0x00000001\), ALLOW_GUEST \(0x00000002\),) Tj ET
-BT /F1 12 Tf 48 317 Td (ALLOW_STAFF \(0x00000004\), ALLOW_ADMIN \(0x00000008\), ALLOW_PRIVATE \(0x00000010\), ALLOW_SECRET) Tj ET
-BT /F1 12 Tf 48 306 Td (\(0x00000020\), ALLOW_SYSTEM \(0x00000040\)) Tj ET
-BT /F1 12 Tf 40 293 Td (- feature_special: SPECIAL_NONE \(0x00000000\), SPECIAL_VALIDATE \(0x00000001\), SPECIAL_VERIFY) Tj ET
-BT /F1 12 Tf 48 282 Td (\(0x00000002\), SPECIAL_SANITIZE \(0x00000004\), SPECIAL_DYNAMIC \(0x00000008\), SPECIAL_CONVERT) Tj ET
-BT /F1 12 Tf 48 271 Td (\(0x00000010\), SPECIAL_REQUIRED \(0x00000020\), SPECIAL_LOCKED \(0x00000040\), SPECIAL_IMMUTE) Tj ET
-BT /F1 12 Tf 48 260 Td (\(0x00000080\)) Tj ET
-BT /F1 12 Tf 40 247 Td (- feature_storage: STORE_NONE \(0x00000000\), STORE_ONCE \(0x00000001\), STORE_TEMP \(0x00000002\),) Tj ET
-BT /F1 12 Tf 48 236 Td (STORE_PERM \(0x00000004\), STORE_HASH \(0x00000008\), STORE_CHKSUM \(0x00000010\), STORE_ENCRYPT) Tj ET
-BT /F1 12 Tf 48 225 Td (\(0x00000020\), STORE_LOCAL \(0x00000040\), STORE_COOKIE \(0x00000080\), STORE_LOCKED \(0x00000100\),) Tj ET
-BT /F1 12 Tf 48 214 Td (STORE_REMOTE \(0x00000200\), STORE_STATE \(0x00000400\)) Tj ET
-BT /F1 12 Tf 40 201 Td (- feature_input: INPUT_NONE \(0x00000000\), INPUT_NEW \(0x00000001\), INPUT_READ \(0x00000002\),) Tj ET
-BT /F1 12 Tf 48 190 Td (INPUT_UPDATE \(0x00000004\), INPUT_DELETE \(0x00000008\), INPUT_FIELD \(0x00000010\), INPUT_MULTIPLE) Tj ET
-BT /F1 12 Tf 48 179 Td (\(0x00000020\), INPUT_EMULATE \(0x00000040\), INPUT_CURRENT \(0x00000080\), INPUT_REALITY) Tj ET
-BT /F1 12 Tf 48 168 Td (\(0x00000100\), INPUT_LIST \(0x00000200\), INPUT_EMPTY \(0x00004000\), INPUT_COMPARE \(0x00020000\),) Tj ET
-BT /F1 12 Tf 48 157 Td (INPUT_REFRESH \(0x00080000\), INPUT_RELOAD \(0x00100000\), INPUT_CHANGE_MAX_0 \(0x00200000\),) Tj ET
-BT /F1 12 Tf 48 146 Td (INPUT_CHANGE_MAX_1 \(0x00400000\), INPUT_CHANGE_MAX_2 \(0x00800000\), SHOW_API \(0x10000000\),) Tj ET
-BT /F1 12 Tf 48 135 Td (SHOW_VISUALIZER \(0x20000000\), SHOW_META \(0x40000000\), SHOW_DEFAULT \(0x80000000\)) Tj ET
+BT /F1 10 Tf 40 328 Td (- feature_secrecy: ALLOW_NONE \(0x00000000\), ALLOW_PUBLIC \(0x00000001\), ALLOW_GUEST \(0x00000002\),) Tj ET
+BT /F1 10 Tf 48 317 Td (ALLOW_STAFF \(0x00000004\), ALLOW_ADMIN \(0x00000008\), ALLOW_PRIVATE \(0x00000010\), ALLOW_SECRET) Tj ET
+BT /F1 10 Tf 48 306 Td (\(0x00000020\), ALLOW_SYSTEM \(0x00000040\)) Tj ET
+BT /F1 10 Tf 40 293 Td (- feature_special: SPECIAL_NONE \(0x00000000\), SPECIAL_VALIDATE \(0x00000001\), SPECIAL_VERIFY) Tj ET
+BT /F1 10 Tf 48 282 Td (\(0x00000002\), SPECIAL_SANITIZE \(0x00000004\), SPECIAL_DYNAMIC \(0x00000008\), SPECIAL_CONVERT) Tj ET
+BT /F1 10 Tf 48 271 Td (\(0x00000010\), SPECIAL_REQUIRED \(0x00000020\), SPECIAL_LOCKED \(0x00000040\), SPECIAL_IMMUTE) Tj ET
+BT /F1 10 Tf 48 260 Td (\(0x00000080\)) Tj ET
+BT /F1 10 Tf 40 247 Td (- feature_storage: STORE_NONE \(0x00000000\), STORE_ONCE \(0x00000001\), STORE_TEMP \(0x00000002\),) Tj ET
+BT /F1 10 Tf 48 236 Td (STORE_PERM \(0x00000004\), STORE_HASH \(0x00000008\), STORE_CHKSUM \(0x00000010\), STORE_ENCRYPT) Tj ET
+BT /F1 10 Tf 48 225 Td (\(0x00000020\), STORE_LOCAL \(0x00000040\), STORE_COOKIE \(0x00000080\), STORE_LOCKED \(0x00000100\),) Tj ET
+BT /F1 10 Tf 48 214 Td (STORE_REMOTE \(0x00000200\), STORE_STATE \(0x00000400\)) Tj ET
+BT /F1 10 Tf 40 201 Td (- feature_input: INPUT_NONE \(0x00000000\), INPUT_NEW \(0x00000001\), INPUT_READ \(0x00000002\),) Tj ET
+BT /F1 10 Tf 48 190 Td (INPUT_UPDATE \(0x00000004\), INPUT_DELETE \(0x00000008\), INPUT_FIELD \(0x00000010\), INPUT_MULTIPLE) Tj ET
+BT /F1 10 Tf 48 179 Td (\(0x00000020\), INPUT_EMULATE \(0x00000040\), INPUT_CURRENT \(0x00000080\), INPUT_REALITY) Tj ET
+BT /F1 10 Tf 48 168 Td (\(0x00000100\), INPUT_LIST \(0x00000200\), INPUT_EMPTY \(0x00004000\), INPUT_COMPARE \(0x00020000\),) Tj ET
+BT /F1 10 Tf 48 157 Td (INPUT_REFRESH \(0x00080000\), INPUT_RELOAD \(0x00100000\), INPUT_CHANGE_MAX_0 \(0x00200000\),) Tj ET
+BT /F1 10 Tf 48 146 Td (INPUT_CHANGE_MAX_1 \(0x00400000\), INPUT_CHANGE_MAX_2 \(0x00800000\), SHOW_API \(0x10000000\),) Tj ET
+BT /F1 10 Tf 48 135 Td (SHOW_VISUALIZER \(0x20000000\), SHOW_META \(0x40000000\), SHOW_DEFAULT \(0x80000000\)) Tj ET
 0.75 G 0.6 w 40 116 m 555 116 l S 0 G
-0.92 0.94 0.97 rg 40 97 515 20 re f
+0.92 0.94 0.97 rg 40 97 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 102 Td (9. Runtime Protection Modes & Cycle Weights \(btlc_config.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 73 Td (- PUBLIC_SANDBOX \(ring 7\): Community & guest profile execution with pure bitwise/hash operations) Tj ET
-BT /F1 12 Tf 48 62 Td (only.) Tj ET
+BT /F1 10 Tf 40 73 Td (- PUBLIC_SANDBOX \(ring 7\): Community & guest profile execution with pure bitwise/hash operations) Tj ET
+BT /F1 10 Tf 48 62 Td (only.) Tj ET
 endstream
 endobj
 33 0 obj
@@ -2312,13 +2312,13 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference - v0.1.41) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 14 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-BT /F1 12 Tf 40 785 Td (- VERIFIED_BUILDER \(ring 55\): Approved app builders permitted to bind allowlisted read-only) Tj ET
-BT /F1 12 Tf 48 774 Td (context add-ons.) Tj ET
-BT /F1 12 Tf 40 761 Td (- ADMIN_GOVERNED \(ring 246\): Full administrative clearance for custom add-ons, chain promotion,) Tj ET
-BT /F1 12 Tf 48 750 Td (and governance.) Tj ET
-BT /F1 12 Tf 40 737 Td (- Cycle Weights: envelope_unpack=12, envelope_pack=14, register_hydrate=4, step_base=3,) Tj ET
-BT /F1 12 Tf 48 726 Td (transform_NONE=1, transform_CRC32=8, transform_SHA256=32, transform_XOR_MASK=2,) Tj ET
-BT /F1 12 Tf 48 715 Td (transform_HKDF=48, transform_AES_256_GCM=64, ratchet_step=10) Tj ET
+BT /F1 10 Tf 40 785 Td (- VERIFIED_BUILDER \(ring 55\): Approved app builders permitted to bind allowlisted read-only) Tj ET
+BT /F1 10 Tf 48 774 Td (context add-ons.) Tj ET
+BT /F1 10 Tf 40 761 Td (- ADMIN_GOVERNED \(ring 246\): Full administrative clearance for custom add-ons, chain promotion,) Tj ET
+BT /F1 10 Tf 48 750 Td (and governance.) Tj ET
+BT /F1 10 Tf 40 737 Td (- Cycle Weights: envelope_unpack=12, envelope_pack=14, register_hydrate=4, step_base=3,) Tj ET
+BT /F1 10 Tf 48 726 Td (transform_NONE=1, transform_CRC32=8, transform_SHA256=32, transform_XOR_MASK=2,) Tj ET
+BT /F1 10 Tf 48 715 Td (transform_HKDF=48, transform_AES_256_GCM=64, ratchet_step=10) Tj ET
 endstream
 endobj
 35 0 obj
@@ -2330,14 +2330,14 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 1 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-0.12 0.16 0.24 rg 40 781 515 25 re f
+0.12 0.16 0.24 rg 40 781 515 23 re f
 1 1 1 rg BT /F2 13 Tf 48 788 Td (BitlifeCrisis \(btlc\) Language & Lexicon Reference) Tj ET 0 g
-BT /F1 12 Tf 40 751 Td (- Generated: 2026-12-18 18:50) Tj ET
-BT /F1 12 Tf 40 738 Td (- Files Audited: 9) Tj ET
-BT /F1 12 Tf 40 725 Td (- Validation Status: PASS \(0 errors\)) Tj ET
-BT /F1 12 Tf 40 712 Td (- License: PolyForm Noncommercial License 1.0.0 -- Copyright \(c\) 2009-2026 Gunther Voet) Tj ET
+BT /F1 10 Tf 40 751 Td (- Generated: 2026-12-18 18:53) Tj ET
+BT /F1 10 Tf 40 738 Td (- Files Audited: 9) Tj ET
+BT /F1 10 Tf 40 725 Td (- Validation Status: PASS \(0 errors\)) Tj ET
+BT /F1 10 Tf 40 712 Td (- License: PolyForm Noncommercial License 1.0.0 -- Copyright \(c\) 2009-2026 Gunther Voet) Tj ET
 0.75 G 0.6 w 40 693 m 555 693 l S 0 G
-0.92 0.94 0.97 rg 40 674 515 20 re f
+0.92 0.94 0.97 rg 40 674 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 679 Td (1. Core Lexicon & Governance Modules) Tj ET 0 g
 0.88 0.91 0.95 rg 40 639 515 15 re f 0 g
 BT /F2 8 Tf 44.0 644.0 Td (File) Tj ET
@@ -2408,7 +2408,7 @@ BT /F1 8 Tf 208.8 449.0 Td (btlc_traffic) Tj ET
 BT /F1 8 Tf 301.5 449.0 Td (0.1.40) Tj ET
 BT /F1 8 Tf 383.9 449.0 Td (Network Security Access) Tj ET
 0.75 G 0.6 w 40 428 m 555 428 l S 0 G
-0.92 0.94 0.97 rg 40 409 515 20 re f
+0.92 0.94 0.97 rg 40 409 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 414 Td (2. Universal Bitstream Lexicon & Register ABI \(btlc_lexicon.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 385 Td (Register Sub-Slices \(register_abi.sub_slices\)) Tj ET 0 g
 0.88 0.91 0.95 rg 40 354 515 15 re f 0 g
@@ -2505,54 +2505,54 @@ BT /F1 8 Tf 188.2 734.0 Td (addon_binding_a) Tj ET
 BT /F3 8 Tf 44.0 719.0 Td (R15) Tj ET
 BT /F1 8 Tf 188.2 719.0 Td (addon_binding_b) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 698 Td (ALU & Logic Flags \(8-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 678 Td (- Operators: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MIN=4 \(0x4\), MAX=8 \(0x8\), IN=16) Tj ET
-BT /F1 12 Tf 48 667 Td (\(0x10\), OUT=32 \(0x20\), INCLUDES=64 \(0x40\), EXCLUDES=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 654 Td (- Compares: NONE=0 \(0x0\), EQUAL=1 \(0x1\), APART=2 \(0x2\), SIMILAR=4 \(0x4\), DIFFERENT=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 643 Td (EVER=16 \(0x10\), NEVER=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 630 Td (- Shifts: NONE=0 \(0x0\), OR=1 \(0x1\), AND=2 \(0x2\), IS=4 \(0x4\), NOT=8 \(0x8\), XOR=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 619 Td (INVERT=32 \(0x20\), SHL=64 \(0x40\), SHR=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 606 Td (- Arithmics: NONE=0 \(0x0\), ADD=1 \(0x1\), INC=2 \(0x2\), SUB=4 \(0x4\), DEC=8 \(0x8\), UP=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 595 Td (DOWN=32 \(0x20\), MULTIPLY=64 \(0x40\), DIVIDE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 582 Td (- Evaluation: NONE=0 \(0x0\), LOWER=1 \(0x1\), HIGHER=2 \(0x2\), EQUAL=4 \(0x4\), ABOVE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 571 Td (BELOW=16 \(0x10\), ZERO=32 \(0x20\), NON=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 558 Td (- Execution: NONE=0 \(0x0\), JUMP=1 \(0x1\), RETURN=2 \(0x2\), GET=4 \(0x4\), PUT=8 \(0x8\), CALL=16) Tj ET
-BT /F1 12 Tf 48 547 Td (\(0x10\), RET=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 534 Td (- Memory: NONE=0 \(0x0\), NOP=1 \(0x1\), DROP=2 \(0x2\), ALLOC=4 \(0x4\), DEALLOC=8 \(0x8\), PUSH=16) Tj ET
-BT /F1 12 Tf 48 523 Td (\(0x10\), POP=32 \(0x20\), INGEST=64 \(0x40\), REMOVE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 510 Td (- Validate: NOP=0 \(0x0\), CMP=1 \(0x1\), NOT=2 \(0x2\)) Tj ET
+BT /F1 10 Tf 40 678 Td (- Operators: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MIN=4 \(0x4\), MAX=8 \(0x8\), IN=16) Tj ET
+BT /F1 10 Tf 48 667 Td (\(0x10\), OUT=32 \(0x20\), INCLUDES=64 \(0x40\), EXCLUDES=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 654 Td (- Compares: NONE=0 \(0x0\), EQUAL=1 \(0x1\), APART=2 \(0x2\), SIMILAR=4 \(0x4\), DIFFERENT=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 643 Td (EVER=16 \(0x10\), NEVER=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 630 Td (- Shifts: NONE=0 \(0x0\), OR=1 \(0x1\), AND=2 \(0x2\), IS=4 \(0x4\), NOT=8 \(0x8\), XOR=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 619 Td (INVERT=32 \(0x20\), SHL=64 \(0x40\), SHR=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 606 Td (- Arithmics: NONE=0 \(0x0\), ADD=1 \(0x1\), INC=2 \(0x2\), SUB=4 \(0x4\), DEC=8 \(0x8\), UP=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 595 Td (DOWN=32 \(0x20\), MULTIPLY=64 \(0x40\), DIVIDE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 582 Td (- Evaluation: NONE=0 \(0x0\), LOWER=1 \(0x1\), HIGHER=2 \(0x2\), EQUAL=4 \(0x4\), ABOVE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 571 Td (BELOW=16 \(0x10\), ZERO=32 \(0x20\), NON=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 558 Td (- Execution: NONE=0 \(0x0\), JUMP=1 \(0x1\), RETURN=2 \(0x2\), GET=4 \(0x4\), PUT=8 \(0x8\), CALL=16) Tj ET
+BT /F1 10 Tf 48 547 Td (\(0x10\), RET=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 534 Td (- Memory: NONE=0 \(0x0\), NOP=1 \(0x1\), DROP=2 \(0x2\), ALLOC=4 \(0x4\), DEALLOC=8 \(0x8\), PUSH=16) Tj ET
+BT /F1 10 Tf 48 523 Td (\(0x10\), POP=32 \(0x20\), INGEST=64 \(0x40\), REMOVE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 510 Td (- Validate: NOP=0 \(0x0\), CMP=1 \(0x1\), NOT=2 \(0x2\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 491 Td (Lifecycle & Permissions Flags \(8-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 471 Td (- Grants: NONE=0 \(0x0\), NO=1 \(0x1\), YES=2 \(0x2\), REJECT=4 \(0x4\), ACCEPT=8 \(0x8\), DROP=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 460 Td (TAKE=32 \(0x20\), DENY=64 \(0x40\), GRANT=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 447 Td (- Permissions: NONE=0 \(0x0\), CREATE=1 \(0x1\), READ=2 \(0x2\), UPDATE=4 \(0x4\), DELETE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 436 Td (WRITE=16 \(0x10\), EXTEND=32 \(0x20\), EXPIRE=64 \(0x40\), REVOKE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 423 Td (- Lifecycle: NONE=0 \(0x0\), NEW=1 \(0x1\), EXISTS=2 \(0x2\), UNIQUE=4 \(0x4\), COPY=8 \(0x8\), MOVE=16) Tj ET
-BT /F1 12 Tf 48 412 Td (\(0x10\), OPEN=32 \(0x20\), CLOSE=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 399 Td (- Controls: NONE=0 \(0x0\), SKIP=1 \(0x1\), NEXT=2 \(0x2\), REWIND=4 \(0x4\), FORWARD=8 \(0x8\), PLAY=16) Tj ET
-BT /F1 12 Tf 48 388 Td (\(0x10\), STOP=32 \(0x20\), RESTART=64 \(0x40\), RESET=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 375 Td (- Status: NONE=0 \(0x0\), OPEN=1 \(0x1\), CLOSED=2 \(0x2\), INIT=4 \(0x4\), IDLE=8 \(0x8\), BUSY=16 \(0x10\)) Tj ET
-BT /F1 12 Tf 40 362 Td (- Response: NONE=0 \(0x0\), OK=1 \(0x1\), ERROR=2 \(0x2\), CRITICAL=4 \(0x4\), SIGNAL=8 \(0x8\)) Tj ET
+BT /F1 10 Tf 40 471 Td (- Grants: NONE=0 \(0x0\), NO=1 \(0x1\), YES=2 \(0x2\), REJECT=4 \(0x4\), ACCEPT=8 \(0x8\), DROP=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 460 Td (TAKE=32 \(0x20\), DENY=64 \(0x40\), GRANT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 447 Td (- Permissions: NONE=0 \(0x0\), CREATE=1 \(0x1\), READ=2 \(0x2\), UPDATE=4 \(0x4\), DELETE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 436 Td (WRITE=16 \(0x10\), EXTEND=32 \(0x20\), EXPIRE=64 \(0x40\), REVOKE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 423 Td (- Lifecycle: NONE=0 \(0x0\), NEW=1 \(0x1\), EXISTS=2 \(0x2\), UNIQUE=4 \(0x4\), COPY=8 \(0x8\), MOVE=16) Tj ET
+BT /F1 10 Tf 48 412 Td (\(0x10\), OPEN=32 \(0x20\), CLOSE=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 399 Td (- Controls: NONE=0 \(0x0\), SKIP=1 \(0x1\), NEXT=2 \(0x2\), REWIND=4 \(0x4\), FORWARD=8 \(0x8\), PLAY=16) Tj ET
+BT /F1 10 Tf 48 388 Td (\(0x10\), STOP=32 \(0x20\), RESTART=64 \(0x40\), RESET=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 375 Td (- Status: NONE=0 \(0x0\), OPEN=1 \(0x1\), CLOSED=2 \(0x2\), INIT=4 \(0x4\), IDLE=8 \(0x8\), BUSY=16 \(0x10\)) Tj ET
+BT /F1 10 Tf 40 362 Td (- Response: NONE=0 \(0x0\), OK=1 \(0x1\), ERROR=2 \(0x2\), CRITICAL=4 \(0x4\), SIGNAL=8 \(0x8\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 343 Td (Spatio-Temporal & Policy Flags \(16-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 323 Td (- Times: NONE=0 \(0x0\), PAST=1 \(0x1\), FUTURE=2 \(0x2\), EARLY=4 \(0x4\), LATE=8 \(0x8\), ALWAYS=16) Tj ET
-BT /F1 12 Tf 48 312 Td (\(0x10\), NEVER=32 \(0x20\), PRESENT=64 \(0x40\), AT=128 \(0x80\), PASSED=256 \(0x100\), YOUNGER=512) Tj ET
-BT /F1 12 Tf 48 301 Td (\(0x200\), OLDER=1024 \(0x400\)) Tj ET
-BT /F1 12 Tf 40 288 Td (- Position: NONE=0 \(0x0\), BEGIN=1 \(0x1\), END=2 \(0x2\), START=4 \(0x4\), STOP=8 \(0x8\), FAR=16) Tj ET
-BT /F1 12 Tf 48 277 Td (\(0x10\), CLOSEBY=32 \(0x20\), HERE=64 \(0x40\), THERE=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 264 Td (- State: NONE=0 \(0x0\), NEAR=1 \(0x1\), FAR=2 \(0x2\), FREE=4 \(0x4\), DETAINED=8 \(0x8\), BUSY=16) Tj ET
-BT /F1 12 Tf 48 253 Td (\(0x10\), DEFLECT=32 \(0x20\), ATTRACT=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 240 Td (- Kinetic: NONE=0 \(0x0\), INTERNAL=1 \(0x1\), EXTERNAL=2 \(0x2\), INSIDE=4 \(0x4\), OUTSIDE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 229 Td (INNER=16 \(0x10\), OUTER=32 \(0x20\), CORE=64 \(0x40\), LAYER=128 \(0x80\), INWARDS=256 \(0x100\),) Tj ET
-BT /F1 12 Tf 48 218 Td (OUTWARDS=512 \(0x200\)) Tj ET
-BT /F1 12 Tf 40 205 Td (- Age: NONE=0 \(0x0\), YOUNG=1 \(0x1\), OLD=2 \(0x2\), FRESH=4 \(0x4\), STALE=8 \(0x8\), NEW=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 194 Td (EXIST=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 181 Td (- Weights: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MINIMAL=4 \(0x4\), MAXIMAL=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 170 Td (LIGHT=16 \(0x10\), HEAVY=32 \(0x20\), ESTIMATED=64 \(0x40\), MODIFIER=128 \(0x80\), DOWNSIZE=256) Tj ET
-BT /F1 12 Tf 48 159 Td (\(0x100\), SCALE=512 \(0x200\)) Tj ET
-BT /F1 12 Tf 40 146 Td (- Policy: NONE=0 \(0x0\), ASK=1 \(0x1\), DEMAND=2 \(0x2\), RECOMMEND=4 \(0x4\), REQUIRE=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 135 Td (POLICY=16 \(0x10\), BOUNDS=32 \(0x20\), LIMIT=64 \(0x40\), GRANT=128 \(0x80\), AVOID=256 \(0x100\),) Tj ET
-BT /F1 12 Tf 48 124 Td (PRELUDE=512 \(0x200\), INTRO=1024 \(0x400\), OUTRO=2048 \(0x800\), ABSOLUTE=4096 \(0x1000\)) Tj ET
+BT /F1 10 Tf 40 323 Td (- Times: NONE=0 \(0x0\), PAST=1 \(0x1\), FUTURE=2 \(0x2\), EARLY=4 \(0x4\), LATE=8 \(0x8\), ALWAYS=16) Tj ET
+BT /F1 10 Tf 48 312 Td (\(0x10\), NEVER=32 \(0x20\), PRESENT=64 \(0x40\), AT=128 \(0x80\), PASSED=256 \(0x100\), YOUNGER=512) Tj ET
+BT /F1 10 Tf 48 301 Td (\(0x200\), OLDER=1024 \(0x400\)) Tj ET
+BT /F1 10 Tf 40 288 Td (- Position: NONE=0 \(0x0\), BEGIN=1 \(0x1\), END=2 \(0x2\), START=4 \(0x4\), STOP=8 \(0x8\), FAR=16) Tj ET
+BT /F1 10 Tf 48 277 Td (\(0x10\), CLOSEBY=32 \(0x20\), HERE=64 \(0x40\), THERE=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 264 Td (- State: NONE=0 \(0x0\), NEAR=1 \(0x1\), FAR=2 \(0x2\), FREE=4 \(0x4\), DETAINED=8 \(0x8\), BUSY=16) Tj ET
+BT /F1 10 Tf 48 253 Td (\(0x10\), DEFLECT=32 \(0x20\), ATTRACT=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 240 Td (- Kinetic: NONE=0 \(0x0\), INTERNAL=1 \(0x1\), EXTERNAL=2 \(0x2\), INSIDE=4 \(0x4\), OUTSIDE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 229 Td (INNER=16 \(0x10\), OUTER=32 \(0x20\), CORE=64 \(0x40\), LAYER=128 \(0x80\), INWARDS=256 \(0x100\),) Tj ET
+BT /F1 10 Tf 48 218 Td (OUTWARDS=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 205 Td (- Age: NONE=0 \(0x0\), YOUNG=1 \(0x1\), OLD=2 \(0x2\), FRESH=4 \(0x4\), STALE=8 \(0x8\), NEW=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 194 Td (EXIST=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 181 Td (- Weights: NONE=0 \(0x0\), LESSER=1 \(0x1\), BIGGER=2 \(0x2\), MINIMAL=4 \(0x4\), MAXIMAL=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 170 Td (LIGHT=16 \(0x10\), HEAVY=32 \(0x20\), ESTIMATED=64 \(0x40\), MODIFIER=128 \(0x80\), DOWNSIZE=256) Tj ET
+BT /F1 10 Tf 48 159 Td (\(0x100\), SCALE=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 146 Td (- Policy: NONE=0 \(0x0\), ASK=1 \(0x1\), DEMAND=2 \(0x2\), RECOMMEND=4 \(0x4\), REQUIRE=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 135 Td (POLICY=16 \(0x10\), BOUNDS=32 \(0x20\), LIMIT=64 \(0x40\), GRANT=128 \(0x80\), AVOID=256 \(0x100\),) Tj ET
+BT /F1 10 Tf 48 124 Td (PRELUDE=512 \(0x200\), INTRO=1024 \(0x400\), OUTRO=2048 \(0x800\), ABSOLUTE=4096 \(0x1000\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 105 Td (Datatypes & Metadata Flags \(16-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 85 Td (- Grouping: NONE=0 \(0x0\), SINGLE=1 \(0x1\), MULTIPLE=2 \(0x2\), SOLO=4 \(0x4\), DUO=8 \(0x8\), SELECT=16) Tj ET
-BT /F1 12 Tf 48 74 Td (\(0x10\), CHAIN=32 \(0x20\), AT_START=64 \(0x40\), AT_END=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 85 Td (- Grouping: NONE=0 \(0x0\), SINGLE=1 \(0x1\), MULTIPLE=2 \(0x2\), SOLO=4 \(0x4\), DUO=8 \(0x8\), SELECT=16) Tj ET
+BT /F1 10 Tf 48 74 Td (\(0x10\), CHAIN=32 \(0x20\), AT_START=64 \(0x40\), AT_END=128 \(0x80\)) Tj ET
 endstream
 endobj
 39 0 obj
@@ -2564,26 +2564,26 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 3 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-BT /F1 12 Tf 40 785 Td (- Store: NONE=0 \(0x0\), KEY=1 \(0x1\), VALUE=2 \(0x2\), FIELD=4 \(0x4\), RESULT=8 \(0x8\), SELECT=16) Tj ET
-BT /F1 12 Tf 48 774 Td (\(0x10\), STRUCTURE=32 \(0x20\)) Tj ET
-BT /F1 12 Tf 40 761 Td (- Type: NONE=0 \(0x0\), ALPHA=1 \(0x1\), NUMERIC=2 \(0x2\), SINGLE=4 \(0x4\), MULTIPLE=8 \(0x8\), LIST=16) Tj ET
-BT /F1 12 Tf 48 750 Td (\(0x10\), DICT=32 \(0x20\), OBJECT=64 \(0x40\), COLLECTION=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 737 Td (- Integrity: NONE=0 \(0x0\), EXACT=1 \(0x1\), VERIFY=2 \(0x2\), AUDIT=4 \(0x4\), HASHED=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 726 Td (TSTAMPED=16 \(0x10\), NOTARIZED=32 \(0x20\), PUBLISHED=64 \(0x40\)) Tj ET
-BT /F1 12 Tf 40 713 Td (- Crypto: NONE=0 \(0x0\), WITH=1 \(0x1\), TIMSTAMP=2 \(0x2\), LOCATION=4 \(0x4\), IDENTITY=8 \(0x8\),) Tj ET
-BT /F1 12 Tf 48 702 Td (WITNESS=16 \(0x10\), SIGNED=32 \(0x20\), PRIVATE=64 \(0x40\), WITHOUT=128 \(0x80\), EXTRACT=256 \(0x100\),) Tj ET
-BT /F1 12 Tf 48 691 Td (INJECT=512 \(0x200\)) Tj ET
-BT /F1 12 Tf 40 678 Td (- Amount: NONE=0 \(0x0\), A1=1 \(0x1\), A2=2 \(0x2\), A4=4 \(0x4\), A8=8 \(0x8\), A16=16 \(0x10\), A32=32) Tj ET
-BT /F1 12 Tf 48 667 Td (\(0x20\), A64=64 \(0x40\), A128=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 654 Td (- Quantify: NONE=0 \(0x0\), Q1=1 \(0x1\), Q2=2 \(0x2\), Q3=4 \(0x4\), Q5=8 \(0x8\), Q10=16 \(0x10\), Q100=32) Tj ET
-BT /F1 12 Tf 48 643 Td (\(0x20\), Q1000=64 \(0x40\), Q10000=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 630 Td (- Datasize: NONE=0 \(0x0\), BOOL=1 \(0x1\), NIBBLE=2 \(0x2\), BYTE=4 \(0x4\), WORD=8 \(0x8\), DOUBLE=16) Tj ET
-BT /F1 12 Tf 48 619 Td (\(0x10\), DYNAMIC=32 \(0x20\), ARRAY=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 785 Td (- Store: NONE=0 \(0x0\), KEY=1 \(0x1\), VALUE=2 \(0x2\), FIELD=4 \(0x4\), RESULT=8 \(0x8\), SELECT=16) Tj ET
+BT /F1 10 Tf 48 774 Td (\(0x10\), STRUCTURE=32 \(0x20\)) Tj ET
+BT /F1 10 Tf 40 761 Td (- Type: NONE=0 \(0x0\), ALPHA=1 \(0x1\), NUMERIC=2 \(0x2\), SINGLE=4 \(0x4\), MULTIPLE=8 \(0x8\), LIST=16) Tj ET
+BT /F1 10 Tf 48 750 Td (\(0x10\), DICT=32 \(0x20\), OBJECT=64 \(0x40\), COLLECTION=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 737 Td (- Integrity: NONE=0 \(0x0\), EXACT=1 \(0x1\), VERIFY=2 \(0x2\), AUDIT=4 \(0x4\), HASHED=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 726 Td (TSTAMPED=16 \(0x10\), NOTARIZED=32 \(0x20\), PUBLISHED=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 713 Td (- Crypto: NONE=0 \(0x0\), WITH=1 \(0x1\), TIMSTAMP=2 \(0x2\), LOCATION=4 \(0x4\), IDENTITY=8 \(0x8\),) Tj ET
+BT /F1 10 Tf 48 702 Td (WITNESS=16 \(0x10\), SIGNED=32 \(0x20\), PRIVATE=64 \(0x40\), WITHOUT=128 \(0x80\), EXTRACT=256 \(0x100\),) Tj ET
+BT /F1 10 Tf 48 691 Td (INJECT=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 678 Td (- Amount: NONE=0 \(0x0\), A1=1 \(0x1\), A2=2 \(0x2\), A4=4 \(0x4\), A8=8 \(0x8\), A16=16 \(0x10\), A32=32) Tj ET
+BT /F1 10 Tf 48 667 Td (\(0x20\), A64=64 \(0x40\), A128=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 654 Td (- Quantify: NONE=0 \(0x0\), Q1=1 \(0x1\), Q2=2 \(0x2\), Q3=4 \(0x4\), Q5=8 \(0x8\), Q10=16 \(0x10\), Q100=32) Tj ET
+BT /F1 10 Tf 48 643 Td (\(0x20\), Q1000=64 \(0x40\), Q10000=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 630 Td (- Datasize: NONE=0 \(0x0\), BOOL=1 \(0x1\), NIBBLE=2 \(0x2\), BYTE=4 \(0x4\), WORD=8 \(0x8\), DOUBLE=16) Tj ET
+BT /F1 10 Tf 48 619 Td (\(0x10\), DYNAMIC=32 \(0x20\), ARRAY=64 \(0x40\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 600 Td (Networking & Telemetry Flags \(32-Bit\)) Tj ET 0 g
-BT /F1 12 Tf 40 580 Td (- Boundary: NONE=0 \(0x0\), SRC=1 \(0x1\), DST=2 \(0x2\), SOURCE=4 \(0x4\), TARGET=8 \(0x8\), ORIGIN=16) Tj ET
-BT /F1 12 Tf 48 569 Td (\(0x10\)) Tj ET
-BT /F1 12 Tf 40 556 Td (- SourceTargetNet: NONE=0 \(0x0\), IP=1 \(0x1\), RANGE=2 \(0x2\), ASN=4 \(0x4\), ORG=8 \(0x8\), MEDIUM=16) Tj ET
-BT /F1 12 Tf 48 545 Td (\(0x10\)) Tj ET
+BT /F1 10 Tf 40 580 Td (- Boundary: NONE=0 \(0x0\), SRC=1 \(0x1\), DST=2 \(0x2\), SOURCE=4 \(0x4\), TARGET=8 \(0x8\), ORIGIN=16) Tj ET
+BT /F1 10 Tf 48 569 Td (\(0x10\)) Tj ET
+BT /F1 10 Tf 40 556 Td (- SourceTargetNet: NONE=0 \(0x0\), IP=1 \(0x1\), RANGE=2 \(0x2\), ASN=4 \(0x4\), ORG=8 \(0x8\), MEDIUM=16) Tj ET
+BT /F1 10 Tf 48 545 Td (\(0x10\)) Tj ET
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 526 Td (Modular Reality-Verification Addons \(modular_addons\)) Tj ET 0 g
 0.88 0.91 0.95 rg 40 495 515 15 re f 0 g
 BT /F2 8 Tf 44.0 500.0 Td (Addon Key) Tj ET
@@ -2645,7 +2645,7 @@ BT /F1 8 Tf 301.5 335.0 Td (R5, R7) Tj ET
 BT /F1 8 Tf 383.9 335.0 Td (Shifts.XOR, Crypto.PRIVATE,) Tj ET
 BT /F1 8 Tf 383.9 325.0 Td (Crypto.IDENTITY, Integrity.VERIFY) Tj ET
 0.75 G 0.6 w 40 288 m 555 288 l S 0 G
-0.92 0.94 0.97 rg 40 269 515 20 re f
+0.92 0.94 0.97 rg 40 269 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 274 Td (3. Typed Shortcuts, Opcodes & Permissions \(btlc_shortcuts.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 245 Td (Typed Field & I/O Keys) Tj ET 0 g
 0.88 0.91 0.95 rg 40 214 515 15 re f 0 g
@@ -3347,7 +3347,7 @@ BT /F1 8 Tf 275.8 704.0 Td (user_defined) Tj ET
 BT /F1 8 Tf 353.0 704.0 Td (Bitlife Custom field 9 \(user-definable) Tj ET
 BT /F1 8 Tf 353.0 694.0 Td (per program\)) Tj ET
 0.75 G 0.6 w 40 673 m 555 673 l S 0 G
-0.92 0.94 0.97 rg 40 654 515 20 re f
+0.92 0.94 0.97 rg 40 654 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 659 Td (4. Single-Cycle Instruction Fusion \(btlc_optimizer.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 630 Td (twins \(26 macros\)) Tj ET 0 g
 0.88 0.91 0.95 rg 40 599 515 15 re f 0 g
@@ -3965,7 +3965,7 @@ BT /F1 8 Tf 353.0 292.0 Td (Zero-residue ARX key-schedule step: fold) Tj ET
 BT /F1 8 Tf 353.0 282.0 Td (ephemeral secret, rotate state, wipe) Tj ET
 BT /F1 8 Tf 353.0 272.0 Td (source and latch) Tj ET
 0.75 G 0.6 w 40 241 m 555 241 l S 0 G
-0.92 0.94 0.97 rg 40 222 515 20 re f
+0.92 0.94 0.97 rg 40 222 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 227 Td (5. Network Security & Traffic Flags \(btlc_traffic.json\)) Tj ET 0 g
 0.15 0.25 0.45 rg BT /F2 9.5 Tf 40 198 Td (traffic_action) Tj ET 0 g
 0.88 0.91 0.95 rg 40 167 515 15 re f 0 g
@@ -4517,14 +4517,14 @@ BT /F1 8 Tf 208.8 207.0 Td (0x00800000) Tj ET
 BT /F1 8 Tf 301.5 207.0 Td (listed) Tj ET
 BT /F1 8 Tf 383.9 207.0 Td (-) Tj ET
 0.75 G 0.6 w 40 186 m 555 186 l S 0 G
-0.92 0.94 0.97 rg 40 167 515 20 re f
+0.92 0.94 0.97 rg 40 167 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 172 Td (6. Perpetual Motion & PolyAmoric Engine \(btlc_perpetual.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 143 Td (- PerpetualMode \(8b\): NONE=0 \(0x0\), SINGLE_USE_BURN=1 \(0x1\), RATCHET_FORWARD=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 132 Td (MIRROR_EQUILIBRIUM=4 \(0x4\), ROLLING_SALT_XOR=8 \(0x8\), EPOCH_WINDOW_1M=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 121 Td (SELF_HEAL_LAG_T1=32 \(0x20\), LOCAL_VAULT_PERSIST=64 \(0x40\), DYNAMIC_ENDPOINT_MORPH=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 108 Td (- PolyAmoricState \(8b\): NONE=0 \(0x0\), GREEN_ALL_CLEAR=1 \(0x1\), ORANGE_DRIFT_WARN=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 97 Td (RED_LOCK_BREACH=4 \(0x4\), HONEY_SNARE_DEFLECT=8 \(0x8\), COOLDOWN_15S_ACTIVE=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 86 Td (SOFT_RESET_PENDING=32 \(0x20\), BRICKED_ZEROED=64 \(0x40\)) Tj ET
+BT /F1 10 Tf 40 143 Td (- PerpetualMode \(8b\): NONE=0 \(0x0\), SINGLE_USE_BURN=1 \(0x1\), RATCHET_FORWARD=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 132 Td (MIRROR_EQUILIBRIUM=4 \(0x4\), ROLLING_SALT_XOR=8 \(0x8\), EPOCH_WINDOW_1M=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 121 Td (SELF_HEAL_LAG_T1=32 \(0x20\), LOCAL_VAULT_PERSIST=64 \(0x40\), DYNAMIC_ENDPOINT_MORPH=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 108 Td (- PolyAmoricState \(8b\): NONE=0 \(0x0\), GREEN_ALL_CLEAR=1 \(0x1\), ORANGE_DRIFT_WARN=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 97 Td (RED_LOCK_BREACH=4 \(0x4\), HONEY_SNARE_DEFLECT=8 \(0x8\), COOLDOWN_15S_ACTIVE=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 86 Td (SOFT_RESET_PENDING=32 \(0x20\), BRICKED_ZEROED=64 \(0x40\)) Tj ET
 endstream
 endobj
 59 0 obj
@@ -4536,66 +4536,66 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 13 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-BT /F1 12 Tf 40 785 Td (- EndpointMotionFlag \(16b\): NONE=0 \(0x0\), ADVERTISE_CHALLENGE=1 \(0x1\), RANDOM_FACTOR_ORDER=2) Tj ET
-BT /F1 12 Tf 48 774 Td (\(0x2\), ANY_ONE_FACTOR_SUFFICES=4 \(0x4\), ALL_FACTORS_REQUIRED=8 \(0x8\), UNFOLD_ON_TOUCH=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 763 Td (EMIT_NEXT_LOCAL_TOKEN=32 \(0x20\), EMIT_REDACTED_PAYLOAD=64 \(0x40\), TRIGGER_OUTBOUND_HOOK=128) Tj ET
-BT /F1 12 Tf 48 752 Td (\(0x80\), BIND_CLIENT_CONTEXT=256 \(0x100\), ROTATE_ENDPOINT_URI=512 \(0x200\)) Tj ET
+BT /F1 10 Tf 40 785 Td (- EndpointMotionFlag \(16b\): NONE=0 \(0x0\), ADVERTISE_CHALLENGE=1 \(0x1\), RANDOM_FACTOR_ORDER=2) Tj ET
+BT /F1 10 Tf 48 774 Td (\(0x2\), ANY_ONE_FACTOR_SUFFICES=4 \(0x4\), ALL_FACTORS_REQUIRED=8 \(0x8\), UNFOLD_ON_TOUCH=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 763 Td (EMIT_NEXT_LOCAL_TOKEN=32 \(0x20\), EMIT_REDACTED_PAYLOAD=64 \(0x40\), TRIGGER_OUTBOUND_HOOK=128) Tj ET
+BT /F1 10 Tf 48 752 Td (\(0x80\), BIND_CLIENT_CONTEXT=256 \(0x100\), ROTATE_ENDPOINT_URI=512 \(0x200\)) Tj ET
 0.75 G 0.6 w 40 733 m 555 733 l S 0 G
-0.92 0.94 0.97 rg 40 714 515 20 re f
+0.92 0.94 0.97 rg 40 714 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 719 Td (7. PolyCrisis Handshake Protocol \(btlc_polycrisis.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 690 Td (- PolySizeFlag \(8b\): NONE=0 \(0x0\), SYSTEM_BINDING=1 \(0x1\), TOKEN_PREPARATION=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 679 Td (INTERMEDIATE_STEPS=4 \(0x4\), PROVISION_PAYLOAD=8 \(0x8\), ACTIVE_USAGE=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 668 Td (DYNAMIC_TRAILER=32 \(0x20\), ARGORITHM_CANARY=64 \(0x40\), COMPRESSED_BODY=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 655 Td (- PolyFieldFlag \(32b\): NONE=0 \(0x0\), NONCE_32=1 \(0x1\), MONOTONIC_COUNTER=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 644 Td (ISSUED_AT_EPOCH=4 \(0x4\), EXPIRES_AT_EPOCH=8 \(0x8\), WINDOW_STEP_64S=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 633 Td (MAX_USES_REMAINING=32 \(0x20\), ROLLING_SALT_32=64 \(0x40\), SESSION_EPOCH_HASH=128 \(0x80\),) Tj ET
-BT /F1 12 Tf 48 622 Td (METHOD_UUID_32=256 \(0x100\), RULE_CHAIN_REF=512 \(0x200\), TARGET_OBJECT_ID=1024 \(0x400\),) Tj ET
-BT /F1 12 Tf 48 611 Td (USER_REF_HASH_32=2048 \(0x800\), PAYLOAD_LEN_CRC16=4096 \(0x1000\), RATE_BUCKET_LIMIT=8192 \(0x2000\),) Tj ET
-BT /F1 12 Tf 48 600 Td (CANARY_VECTOR_32=16384 \(0x4000\), EXTENSION_WORDS=32768 \(0x8000\)) Tj ET
-BT /F1 12 Tf 40 587 Td (- PolyCrypto \(16b\): NONE=0 \(0x0\), HMAC_TAG_128=1 \(0x1\), AEAD_ENVELOPE=2 \(0x2\), HKDF_USER_BOUND=4) Tj ET
-BT /F1 12 Tf 48 576 Td (\(0x4\), XOR_SECRET_MASK=8 \(0x8\), ECDH_KEY_EXCHANGE=16 \(0x10\), CMS_PKCS7_SIGN=32 \(0x20\),) Tj ET
-BT /F1 12 Tf 48 565 Td (GPG_ARMORED=64 \(0x40\), ROLLING_SALT=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 552 Td (- PolyAlgorithm \(16b\): NONE=0 \(0x0\), CRC32=1 \(0x1\), MODULO_256=2 \(0x2\), SHA256=4 \(0x4\), SHA512=8) Tj ET
-BT /F1 12 Tf 48 541 Td (\(0x8\), BLAKE2B=16 \(0x10\), AES_256_GCM=32 \(0x20\), CHACHA20_POLY1305=64 \(0x40\), X25519_ED25519=128) Tj ET
-BT /F1 12 Tf 48 530 Td (\(0x80\)) Tj ET
-BT /F1 12 Tf 40 517 Td (- PolyVerify \(16b\): NONE=0 \(0x0\), CRC32_HEADER=1 \(0x1\), MOD256_INVARIANT=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 506 Td (ASN_REPUTATION=4 \(0x4\), DEVICE_ATTEST=8 \(0x8\), SECRET_KNOWLEDGE=16 \(0x10\), IDENTITY_WEBAUTHN=32) Tj ET
-BT /F1 12 Tf 48 495 Td (\(0x20\), REPLAY_COUNTER=64 \(0x40\), SCRIPT_SELF_HASH=128 \(0x80\), CANARY_HEARTBEAT=256 \(0x100\)) Tj ET
-BT /F1 12 Tf 40 482 Td (- PolyHandshake \(16b\): NONE=0 \(0x0\), STATELESS_SINGLE=1 \(0x1\), CHALLENGE_64S=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 471 Td (RADIUS_OOB_GATE=4 \(0x4\), DEVICE_CODE_QR=8 \(0x8\), WEBAUTHN_ASSERT=16 \(0x10\), OIDC_PKCE_EXCH=32) Tj ET
-BT /F1 12 Tf 48 460 Td (\(0x20\), NGINX_AUTH_REQ=64 \(0x40\), MUTUAL_TLS_CERT=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 447 Td (- PolyUsageFlag \(16b\): NONE=0 \(0x0\), ALWAYS_ON_DEMAND=1 \(0x1\), CONTINUOUS_ATTEST=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 436 Td (AUTO_KEY_ROTATION=4 \(0x4\), IDLE_TIMEOUT_LOCK=8 \(0x8\), BANDWIDTH_QUOTA=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 425 Td (USAGE_TELEMETRY=32 \(0x20\), SELF_HEAL_REBUILD=64 \(0x40\), REMOTE_KILL_SWITCH=128 \(0x80\)) Tj ET
-BT /F1 12 Tf 40 412 Td (- PolyGlue \(16b\): NONE=0 \(0x0\), USER_SESSION_BIND=1 \(0x1\), OBLIVIOUS_XOR_MASK=2 \(0x2\),) Tj ET
-BT /F1 12 Tf 48 401 Td (SILENT_HONEY_SNARE=4 \(0x4\), AUTO_ROLLING_SALT=8 \(0x8\), NGINX_CACHE_SYNC=16 \(0x10\),) Tj ET
-BT /F1 12 Tf 48 390 Td (WEBFINGER_HYDRATE=32 \(0x20\), AUDIT_FORENSIC_LOG=64 \(0x40\), DUMB_CLIENT_SPLIT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 690 Td (- PolySizeFlag \(8b\): NONE=0 \(0x0\), SYSTEM_BINDING=1 \(0x1\), TOKEN_PREPARATION=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 679 Td (INTERMEDIATE_STEPS=4 \(0x4\), PROVISION_PAYLOAD=8 \(0x8\), ACTIVE_USAGE=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 668 Td (DYNAMIC_TRAILER=32 \(0x20\), ARGORITHM_CANARY=64 \(0x40\), COMPRESSED_BODY=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 655 Td (- PolyFieldFlag \(32b\): NONE=0 \(0x0\), NONCE_32=1 \(0x1\), MONOTONIC_COUNTER=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 644 Td (ISSUED_AT_EPOCH=4 \(0x4\), EXPIRES_AT_EPOCH=8 \(0x8\), WINDOW_STEP_64S=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 633 Td (MAX_USES_REMAINING=32 \(0x20\), ROLLING_SALT_32=64 \(0x40\), SESSION_EPOCH_HASH=128 \(0x80\),) Tj ET
+BT /F1 10 Tf 48 622 Td (METHOD_UUID_32=256 \(0x100\), RULE_CHAIN_REF=512 \(0x200\), TARGET_OBJECT_ID=1024 \(0x400\),) Tj ET
+BT /F1 10 Tf 48 611 Td (USER_REF_HASH_32=2048 \(0x800\), PAYLOAD_LEN_CRC16=4096 \(0x1000\), RATE_BUCKET_LIMIT=8192 \(0x2000\),) Tj ET
+BT /F1 10 Tf 48 600 Td (CANARY_VECTOR_32=16384 \(0x4000\), EXTENSION_WORDS=32768 \(0x8000\)) Tj ET
+BT /F1 10 Tf 40 587 Td (- PolyCrypto \(16b\): NONE=0 \(0x0\), HMAC_TAG_128=1 \(0x1\), AEAD_ENVELOPE=2 \(0x2\), HKDF_USER_BOUND=4) Tj ET
+BT /F1 10 Tf 48 576 Td (\(0x4\), XOR_SECRET_MASK=8 \(0x8\), ECDH_KEY_EXCHANGE=16 \(0x10\), CMS_PKCS7_SIGN=32 \(0x20\),) Tj ET
+BT /F1 10 Tf 48 565 Td (GPG_ARMORED=64 \(0x40\), ROLLING_SALT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 552 Td (- PolyAlgorithm \(16b\): NONE=0 \(0x0\), CRC32=1 \(0x1\), MODULO_256=2 \(0x2\), SHA256=4 \(0x4\), SHA512=8) Tj ET
+BT /F1 10 Tf 48 541 Td (\(0x8\), BLAKE2B=16 \(0x10\), AES_256_GCM=32 \(0x20\), CHACHA20_POLY1305=64 \(0x40\), X25519_ED25519=128) Tj ET
+BT /F1 10 Tf 48 530 Td (\(0x80\)) Tj ET
+BT /F1 10 Tf 40 517 Td (- PolyVerify \(16b\): NONE=0 \(0x0\), CRC32_HEADER=1 \(0x1\), MOD256_INVARIANT=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 506 Td (ASN_REPUTATION=4 \(0x4\), DEVICE_ATTEST=8 \(0x8\), SECRET_KNOWLEDGE=16 \(0x10\), IDENTITY_WEBAUTHN=32) Tj ET
+BT /F1 10 Tf 48 495 Td (\(0x20\), REPLAY_COUNTER=64 \(0x40\), SCRIPT_SELF_HASH=128 \(0x80\), CANARY_HEARTBEAT=256 \(0x100\)) Tj ET
+BT /F1 10 Tf 40 482 Td (- PolyHandshake \(16b\): NONE=0 \(0x0\), STATELESS_SINGLE=1 \(0x1\), CHALLENGE_64S=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 471 Td (RADIUS_OOB_GATE=4 \(0x4\), DEVICE_CODE_QR=8 \(0x8\), WEBAUTHN_ASSERT=16 \(0x10\), OIDC_PKCE_EXCH=32) Tj ET
+BT /F1 10 Tf 48 460 Td (\(0x20\), NGINX_AUTH_REQ=64 \(0x40\), MUTUAL_TLS_CERT=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 447 Td (- PolyUsageFlag \(16b\): NONE=0 \(0x0\), ALWAYS_ON_DEMAND=1 \(0x1\), CONTINUOUS_ATTEST=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 436 Td (AUTO_KEY_ROTATION=4 \(0x4\), IDLE_TIMEOUT_LOCK=8 \(0x8\), BANDWIDTH_QUOTA=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 425 Td (USAGE_TELEMETRY=32 \(0x20\), SELF_HEAL_REBUILD=64 \(0x40\), REMOTE_KILL_SWITCH=128 \(0x80\)) Tj ET
+BT /F1 10 Tf 40 412 Td (- PolyGlue \(16b\): NONE=0 \(0x0\), USER_SESSION_BIND=1 \(0x1\), OBLIVIOUS_XOR_MASK=2 \(0x2\),) Tj ET
+BT /F1 10 Tf 48 401 Td (SILENT_HONEY_SNARE=4 \(0x4\), AUTO_ROLLING_SALT=8 \(0x8\), NGINX_CACHE_SYNC=16 \(0x10\),) Tj ET
+BT /F1 10 Tf 48 390 Td (WEBFINGER_HYDRATE=32 \(0x20\), AUDIT_FORENSIC_LOG=64 \(0x40\), DUMB_CLIENT_SPLIT=128 \(0x80\)) Tj ET
 0.75 G 0.6 w 40 371 m 555 371 l S 0 G
-0.92 0.94 0.97 rg 40 352 515 20 re f
+0.92 0.94 0.97 rg 40 352 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 357 Td (8. Input Governance & Secrecy \(btlc_security.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 328 Td (- feature_secrecy: ALLOW_NONE \(0x00000000\), ALLOW_PUBLIC \(0x00000001\), ALLOW_GUEST \(0x00000002\),) Tj ET
-BT /F1 12 Tf 48 317 Td (ALLOW_STAFF \(0x00000004\), ALLOW_ADMIN \(0x00000008\), ALLOW_PRIVATE \(0x00000010\), ALLOW_SECRET) Tj ET
-BT /F1 12 Tf 48 306 Td (\(0x00000020\), ALLOW_SYSTEM \(0x00000040\)) Tj ET
-BT /F1 12 Tf 40 293 Td (- feature_special: SPECIAL_NONE \(0x00000000\), SPECIAL_VALIDATE \(0x00000001\), SPECIAL_VERIFY) Tj ET
-BT /F1 12 Tf 48 282 Td (\(0x00000002\), SPECIAL_SANITIZE \(0x00000004\), SPECIAL_DYNAMIC \(0x00000008\), SPECIAL_CONVERT) Tj ET
-BT /F1 12 Tf 48 271 Td (\(0x00000010\), SPECIAL_REQUIRED \(0x00000020\), SPECIAL_LOCKED \(0x00000040\), SPECIAL_IMMUTE) Tj ET
-BT /F1 12 Tf 48 260 Td (\(0x00000080\)) Tj ET
-BT /F1 12 Tf 40 247 Td (- feature_storage: STORE_NONE \(0x00000000\), STORE_ONCE \(0x00000001\), STORE_TEMP \(0x00000002\),) Tj ET
-BT /F1 12 Tf 48 236 Td (STORE_PERM \(0x00000004\), STORE_HASH \(0x00000008\), STORE_CHKSUM \(0x00000010\), STORE_ENCRYPT) Tj ET
-BT /F1 12 Tf 48 225 Td (\(0x00000020\), STORE_LOCAL \(0x00000040\), STORE_COOKIE \(0x00000080\), STORE_LOCKED \(0x00000100\),) Tj ET
-BT /F1 12 Tf 48 214 Td (STORE_REMOTE \(0x00000200\), STORE_STATE \(0x00000400\)) Tj ET
-BT /F1 12 Tf 40 201 Td (- feature_input: INPUT_NONE \(0x00000000\), INPUT_NEW \(0x00000001\), INPUT_READ \(0x00000002\),) Tj ET
-BT /F1 12 Tf 48 190 Td (INPUT_UPDATE \(0x00000004\), INPUT_DELETE \(0x00000008\), INPUT_FIELD \(0x00000010\), INPUT_MULTIPLE) Tj ET
-BT /F1 12 Tf 48 179 Td (\(0x00000020\), INPUT_EMULATE \(0x00000040\), INPUT_CURRENT \(0x00000080\), INPUT_REALITY) Tj ET
-BT /F1 12 Tf 48 168 Td (\(0x00000100\), INPUT_LIST \(0x00000200\), INPUT_EMPTY \(0x00004000\), INPUT_COMPARE \(0x00020000\),) Tj ET
-BT /F1 12 Tf 48 157 Td (INPUT_REFRESH \(0x00080000\), INPUT_RELOAD \(0x00100000\), INPUT_CHANGE_MAX_0 \(0x00200000\),) Tj ET
-BT /F1 12 Tf 48 146 Td (INPUT_CHANGE_MAX_1 \(0x00400000\), INPUT_CHANGE_MAX_2 \(0x00800000\), SHOW_API \(0x10000000\),) Tj ET
-BT /F1 12 Tf 48 135 Td (SHOW_VISUALIZER \(0x20000000\), SHOW_META \(0x40000000\), SHOW_DEFAULT \(0x80000000\)) Tj ET
+BT /F1 10 Tf 40 328 Td (- feature_secrecy: ALLOW_NONE \(0x00000000\), ALLOW_PUBLIC \(0x00000001\), ALLOW_GUEST \(0x00000002\),) Tj ET
+BT /F1 10 Tf 48 317 Td (ALLOW_STAFF \(0x00000004\), ALLOW_ADMIN \(0x00000008\), ALLOW_PRIVATE \(0x00000010\), ALLOW_SECRET) Tj ET
+BT /F1 10 Tf 48 306 Td (\(0x00000020\), ALLOW_SYSTEM \(0x00000040\)) Tj ET
+BT /F1 10 Tf 40 293 Td (- feature_special: SPECIAL_NONE \(0x00000000\), SPECIAL_VALIDATE \(0x00000001\), SPECIAL_VERIFY) Tj ET
+BT /F1 10 Tf 48 282 Td (\(0x00000002\), SPECIAL_SANITIZE \(0x00000004\), SPECIAL_DYNAMIC \(0x00000008\), SPECIAL_CONVERT) Tj ET
+BT /F1 10 Tf 48 271 Td (\(0x00000010\), SPECIAL_REQUIRED \(0x00000020\), SPECIAL_LOCKED \(0x00000040\), SPECIAL_IMMUTE) Tj ET
+BT /F1 10 Tf 48 260 Td (\(0x00000080\)) Tj ET
+BT /F1 10 Tf 40 247 Td (- feature_storage: STORE_NONE \(0x00000000\), STORE_ONCE \(0x00000001\), STORE_TEMP \(0x00000002\),) Tj ET
+BT /F1 10 Tf 48 236 Td (STORE_PERM \(0x00000004\), STORE_HASH \(0x00000008\), STORE_CHKSUM \(0x00000010\), STORE_ENCRYPT) Tj ET
+BT /F1 10 Tf 48 225 Td (\(0x00000020\), STORE_LOCAL \(0x00000040\), STORE_COOKIE \(0x00000080\), STORE_LOCKED \(0x00000100\),) Tj ET
+BT /F1 10 Tf 48 214 Td (STORE_REMOTE \(0x00000200\), STORE_STATE \(0x00000400\)) Tj ET
+BT /F1 10 Tf 40 201 Td (- feature_input: INPUT_NONE \(0x00000000\), INPUT_NEW \(0x00000001\), INPUT_READ \(0x00000002\),) Tj ET
+BT /F1 10 Tf 48 190 Td (INPUT_UPDATE \(0x00000004\), INPUT_DELETE \(0x00000008\), INPUT_FIELD \(0x00000010\), INPUT_MULTIPLE) Tj ET
+BT /F1 10 Tf 48 179 Td (\(0x00000020\), INPUT_EMULATE \(0x00000040\), INPUT_CURRENT \(0x00000080\), INPUT_REALITY) Tj ET
+BT /F1 10 Tf 48 168 Td (\(0x00000100\), INPUT_LIST \(0x00000200\), INPUT_EMPTY \(0x00004000\), INPUT_COMPARE \(0x00020000\),) Tj ET
+BT /F1 10 Tf 48 157 Td (INPUT_REFRESH \(0x00080000\), INPUT_RELOAD \(0x00100000\), INPUT_CHANGE_MAX_0 \(0x00200000\),) Tj ET
+BT /F1 10 Tf 48 146 Td (INPUT_CHANGE_MAX_1 \(0x00400000\), INPUT_CHANGE_MAX_2 \(0x00800000\), SHOW_API \(0x10000000\),) Tj ET
+BT /F1 10 Tf 48 135 Td (SHOW_VISUALIZER \(0x20000000\), SHOW_META \(0x40000000\), SHOW_DEFAULT \(0x80000000\)) Tj ET
 0.75 G 0.6 w 40 116 m 555 116 l S 0 G
-0.92 0.94 0.97 rg 40 97 515 20 re f
+0.92 0.94 0.97 rg 40 97 515 18 re f
 0.10 0.15 0.25 rg BT /F2 10.5 Tf 46 102 Td (9. Runtime Protection Modes & Cycle Weights \(btlc_config.json\)) Tj ET 0 g
-BT /F1 12 Tf 40 73 Td (- PUBLIC_SANDBOX \(ring 7\): Community & guest profile execution with pure bitwise/hash operations) Tj ET
-BT /F1 12 Tf 48 62 Td (only.) Tj ET
+BT /F1 10 Tf 40 73 Td (- PUBLIC_SANDBOX \(ring 7\): Community & guest profile execution with pure bitwise/hash operations) Tj ET
+BT /F1 10 Tf 48 62 Td (only.) Tj ET
 endstream
 endobj
 61 0 obj
@@ -4607,13 +4607,13 @@ stream
 0.5 G BT /F1 7.5 Tf 40 815 Td (BitlifeCrisis Language & Lexicon Reference) Tj ET
 BT /F1 7.5 Tf 485 815 Td (Page 14 of 14) Tj ET 0 G
 0.8 G 0.5 w 40 810 m 555 810 l S 0 G
-BT /F1 12 Tf 40 785 Td (- VERIFIED_BUILDER \(ring 55\): Approved app builders permitted to bind allowlisted read-only) Tj ET
-BT /F1 12 Tf 48 774 Td (context add-ons.) Tj ET
-BT /F1 12 Tf 40 761 Td (- ADMIN_GOVERNED \(ring 246\): Full administrative clearance for custom add-ons, chain promotion,) Tj ET
-BT /F1 12 Tf 48 750 Td (and governance.) Tj ET
-BT /F1 12 Tf 40 737 Td (- Cycle Weights: envelope_unpack=12, envelope_pack=14, register_hydrate=4, step_base=3,) Tj ET
-BT /F1 12 Tf 48 726 Td (transform_NONE=1, transform_CRC32=8, transform_SHA256=32, transform_XOR_MASK=2,) Tj ET
-BT /F1 12 Tf 48 715 Td (transform_HKDF=48, transform_AES_256_GCM=64, ratchet_step=10) Tj ET
+BT /F1 10 Tf 40 785 Td (- VERIFIED_BUILDER \(ring 55\): Approved app builders permitted to bind allowlisted read-only) Tj ET
+BT /F1 10 Tf 48 774 Td (context add-ons.) Tj ET
+BT /F1 10 Tf 40 761 Td (- ADMIN_GOVERNED \(ring 246\): Full administrative clearance for custom add-ons, chain promotion,) Tj ET
+BT /F1 10 Tf 48 750 Td (and governance.) Tj ET
+BT /F1 10 Tf 40 737 Td (- Cycle Weights: envelope_unpack=12, envelope_pack=14, register_hydrate=4, step_base=3,) Tj ET
+BT /F1 10 Tf 48 726 Td (transform_NONE=1, transform_CRC32=8, transform_SHA256=32, transform_XOR_MASK=2,) Tj ET
+BT /F1 10 Tf 48 715 Td (transform_HKDF=48, transform_AES_256_GCM=64, ratchet_step=10) Tj ET
 endstream
 endobj
 63 0 obj
