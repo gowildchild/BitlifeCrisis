@@ -862,7 +862,7 @@ def build_all(out_dir: pathlib.Path) -> None:
 </urlset>
 """
     (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
-    (out_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: /sitemap.xml\n", encoding="utf-8")
+    (out_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
